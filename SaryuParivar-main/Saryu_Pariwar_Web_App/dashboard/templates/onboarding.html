@@ -74,7 +74,7 @@
 
 
     <div class="page_wrapper">
-      <div class="page-content p-4">
+      <div class="page-content p-4 pt-16 lg:pt-4">
         <h1 class="text-2xl font-bold montserrat mb-2">Onboard a new member</h1>
         <p class="text-gray-600 poppins text-[0.9375rem] mb-4">Enter their name and mobile number. They will receive an invite link and finish the full registration themselves after OTP login.</p>
 
@@ -107,29 +107,65 @@
         {% endif %}
 
         <h2 class="text-xl montserrat mb-3">People you have referred</h2>
-        <div class="bg-white border border-orange-300 rounded-3xl overflow-hidden">
-          <table class="w-full poppins text-sm">
-            <thead class="bg-orange-50">
-              <tr>
-                <th class="text-left p-3">Name</th>
-                <th class="text-left p-3">Phone</th>
-                <th class="text-left p-3">Profile</th>
-                <th class="text-left p-3">Invite</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for invite in referrals %}
-                <tr class="border-t">
-                  <td class="p-3">{{ invite.member.show_username }}</td>
-                  <td class="p-3">{{ invite.member.phone_number }}</td>
-                  <td class="p-3">{% if invite.member.is_profile_complete %}Complete{% else %}Incomplete{% endif %}</td>
-                  <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">Send message</a></td>
+
+        <!-- Mobile Cards -->
+        <div class="md:hidden space-y-3">
+          {% for invite in referrals %}
+            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm shadow-sm">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div class="font-semibold text-base text-slate-900">{{ invite.member.show_username }}</div>
+                  <div class="text-slate-600 flex items-center gap-1 mt-0.5">
+                    <i class="bx bx-phone text-orange-600"></i>
+                    <span>{{ invite.member.phone_number }}</span>
+                  </div>
+                </div>
+                {% if invite.member.is_profile_complete %}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap">Complete</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">Incomplete</span>
+                {% endif %}
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-orange-100">
+                <a class="flex-1 text-center bg-[#f97718] text-white py-2 px-3 rounded-2xl text-xs font-medium no-underline" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">
+                  Send WhatsApp Invite
+                </a>
+                <button type="button" class="border border-orange-300 text-slate-700 py-2 px-3 rounded-2xl text-xs font-medium" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          {% empty %}
+            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm text-slate-600">No referrals yet.</div>
+          {% endfor %}
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block bg-white border border-orange-300 rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full poppins text-sm">
+              <thead class="bg-orange-50">
+                <tr>
+                  <th class="text-left p-3">Name</th>
+                  <th class="text-left p-3">Phone</th>
+                  <th class="text-left p-3">Profile</th>
+                  <th class="text-left p-3">Invite</th>
                 </tr>
-              {% empty %}
-                <tr><td class="p-3" colspan="4">No referrals yet.</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {% for invite in referrals %}
+                  <tr class="border-t">
+                    <td class="p-3">{{ invite.member.show_username }}</td>
+                    <td class="p-3">{{ invite.member.phone_number }}</td>
+                    <td class="p-3">{% if invite.member.is_profile_complete %}Complete{% else %}Incomplete{% endif %}</td>
+                    <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">Send message</a></td>
+                  </tr>
+                {% empty %}
+                  <tr><td class="p-3" colspan="4">No referrals yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
