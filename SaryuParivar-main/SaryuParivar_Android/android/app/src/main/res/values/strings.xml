@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Saryu Parivar</string>
+    <string name="title_activity_main">Saryu Parivar</string>
+    <string name="package_name">com.saryuparivar.app</string>
+    <string name="custom_url_scheme">com.saryuparivar.app</string>
+</resources>

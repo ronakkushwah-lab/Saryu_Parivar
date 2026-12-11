@@ -1,0 +1,432 @@
+﻿<!doctype html>
+{% load static %}
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - Home</title>
+  <link rel="stylesheet" href="https://unpkg.com/simplebar@latest/dist/simplebar.css"/>
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=1">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=13">
+  <style>
+      .messages {
+          margin: 10px 0;
+      }
+
+      .message {
+          padding: 10px;
+          border-radius: 5px;
+          margin-bottom: 10px;
+          position: relative; 
+      }
+
+      .message.success {
+          background-color: #d4edda;
+          color: #155724;
+          border: 1px solid #c3e6cb;
+      }
+
+      .message.error {
+          background-color: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+      }
+
+      .message .close-btn {
+          position: absolute;  /* Position it relative to the .message container */
+          top: 10px;           /* Distance from the top */
+          right: 10px;         /* Distance from the right */
+          background: none;    /* No background */
+          border: none;        /* Remove border */
+          color: inherit;      /* Inherit text color */
+          font-size: 16px;     /* Set the size of the '×' symbol */
+          cursor: pointer;     /* Change cursor to pointer on hover */
+      }
+
+      .message .close-btn:hover {
+          color: #aaa;  /* Change color when the button is hovered */
+      }
+  </style>
+</head>
+<body>
+  <!-- logo and banner -->
+  <section class="logo-banner">
+    <div class="container m-auto">
+      <div class="grid grid-cols-2 items-center py-3">
+        <a href="/">
+          <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36">
+        </a>
+        <div class="btns text-end sm:flex sm:justify-end block">
+          <button class="border-solid border-[1px] border-[#f97718] py-2.5 px-5 rounded-3xl bg-[#f97718] text-[#fff] items-stretch hover:bg-white hover:text-[#f97718] transition ease-in-out sm:me-2 mb-[8px] sm:mb-0 login" type="button" data-bs-toggle="modal" data-bs-target="#loginForm">Login</button>
+        </div>
+        <p class="col-span-2 text-end poppins text-sm text-gray-600 mb-0">New members join by invitation from an existing member.</p>
+        {% if messages %}
+          {% for message in messages %}
+            <p class="col-span-2 text-end poppins text-sm mb-0">{{ message }}</p>
+          {% endfor %}
+        {% endif %}        
+      </div>
+      <p id="csrf-token-for-forms" hidden>{% csrf_token %}</p>  
+    </div>
+  </section>
+  <!-- end logo and banner -->
+  
+  <!-- dual-frame hero slider -->
+  <section class="home-hero-strip">
+    <div class="container m-auto">
+      <div class="owl-carousel owl-theme home-hero-slider">
+        {% for slide in home_slides %}
+          <div class="home-hero-slide">
+            <figure class="home-hero-frame">
+              <img src="{{ slide.image }}" alt="{{ slide.title }}">
+            </figure>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <!-- end of slider -->
+  
+  <!-- event -->
+  <section class="events py-[100px]">
+    <div class="container m-auto">
+      <div class="grid">
+        <div class="mx-3">
+          <h2 class="text-4xl font-medium montserrat mb-5 text-center mb-10">Upcoming Events</h2>
+        </div>
+      </div>
+      <div class="grid lg:grid-cols-2 md:grid-cols-1">
+        {% for samaj_event in samaj_events %}
+          <div class="mx-3 mb-3 sm:flex block">
+            <div class="time bg-[#f97718] text-center text-white content-center poppins sm:w-2/6 w-full p-3 sm:py-0">
+              <h2 class="text-3xl date">{{samaj_event.date_of_event}}</h2>
+              <!-- <h2 class="text-3xl month">January</h2> -->
+            </div>
+            <div class="content bg-[#ffecce] px-10 sm:py-5 py-3 poppins sm:w-4/6 w-full content-center">
+              <h2 class="text-2xl mb-0">{{samaj_event.title}}</h2>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <!-- end of event -->
+
+  <!-- gallery -->
+  <section class="gallery py-[100px] bg-[#f97718]">
+    <div class="container m-auto">
+      <div class="grid">
+        <div class="mx-3">
+          <h2 class="text-4xl font-medium montserrat mb-5 text-center text-[#fff] mb-10">Promotions</h2>
+        </div>
+      </div>
+      
+      <div class="mx-3">
+        <div class="owl-carousel owl-theme gallery-slider">
+          {% for slide in home_slides %}
+            <div class="item">
+              <img src="{{ slide.image }}" class="img-fluid h-64 w-full object-cover" alt="{{ slide.title }}">
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- end of gallery -->
+
+  <!-- testimonials -->
+  <section class="testimonials py-[100px]">
+    <div class="container m-auto">
+      <div class="grid">
+        <div class="mx-3">
+          <h2 class="text-4xl font-medium montserrat mb-5 text-center mb-10">Testimonials</h2>
+        </div>
+      </div>
+      <div class="mx-3">
+        <div class="owl-carousel owl-theme testimonial-slider relative">
+          {% for testimonial in testimonials %}
+            <div class="item bg-[#ffecce] p-10">
+              <svg width="50" heigth="50" viewBox="0 0 24 24" fill="#f97718">
+                <path d="M4.58341 17.3211C3.55316 16.2274 3 15 3 13.0103C3 9.51086 5.45651 6.37366 9.03059 4.82318L9.92328 6.20079C6.58804 8.00539 5.93618 10.346 5.67564 11.822C6.21263 11.5443 6.91558 11.4466 7.60471 11.5105C9.40908 11.6778 10.8312 13.159 10.8312 15C10.8312 16.933 9.26416 18.5 7.33116 18.5C6.2581 18.5 5.23196 18.0095 4.58341 17.3211ZM14.5834 17.3211C13.5532 16.2274 13 15 13 13.0103C13 9.51086 15.4565 6.37366 19.0306 4.82318L19.9233 6.20079C16.588 8.00539 15.9362 10.346 15.6756 11.822C16.2126 11.5443 16.9156 11.4466 17.6047 11.5105C19.4091 11.6778 20.8312 13.159 20.8312 15C20.8312 16.933 19.2642 18.5 17.3312 18.5C16.2581 18.5 15.232 18.0095 14.5834 17.3211Z"></path>
+              </svg>          
+              <p class="poppins">{{testimonial.testimony}}</p>
+              <div class="lg:flex lg:items-center mt-3 montserrat">
+                <div class="img me-3">
+                  <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="rounded-full object-cover h-full" alt="{{ testimonial.made_by }}">
+                </div>
+                <h6 class="text-xl font-medium">{{testimonial.made_by}}</h6>
+              </div>
+            </div>
+          {% endfor %}   
+          </div>
+      </div>
+    </div>
+  </section>
+  <!-- end of testimonials -->
+  
+  <!-- footer -->
+  <section class="footer bg-black py-2 text-white poppins">
+    <div class="container m-auto">
+      <div class="grid">
+        <div class="mx-3">
+          <p class="text-center mb-0">Copyright &copy; 2024 Saryu Parivar. All Rights Reserved.</p>
+          <p class="text-center mb-0">Proudly designed and developed by Eagle in Cloud</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- end of footer -->
+
+  <!-- login popup -->
+  <div class="modal fade" id="loginForm" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="loginFormLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="text-2xl font-semibold montserrat mb-0">Login</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body poppins">
+          {% if referrer_name %}
+            <p class="mx-1 mb-3 text-sm">Namaste {{ invited_name }}. Referred by <strong>{{ referrer_name }}</strong>. Use first-time OTP login to set your password.</p>
+          {% endif %}
+          <p id="otp_send_status" class="mx-1 text-sm text-red-600" hidden></p>
+
+          <div class="flex gap-2 mb-3 mx-1">
+            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="password-panel" id="tab-password">Password</button>
+            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="otp-panel" id="tab-otp">First-time OTP</button>
+            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="forgot-panel" id="tab-forgot">Forgot</button>
+          </div>
+
+          <!-- Password login -->
+          <div id="password-panel" class="auth-panel mx-1">
+            <form method="post" action="{% url 'login_with_password' %}">
+              {% csrf_token %}
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Mobile number (10 digits)</label>
+              <input type="text" name="phone_number" id="login-phone" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Password</label>
+              <input type="password" name="password" class="w-full p-2 border rounded-xl mb-3" placeholder="Your password" minlength="8" required>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A">Login</button>
+              <p class="text-xs text-gray-500 mt-3 mb-0 text-center">New member? Use <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('otp-panel')">First-time OTP</button></p>
+            </form>
+          </div>
+
+          <!-- First-time OTP -->
+          <div id="otp-panel" class="auth-panel mx-1" hidden>
+            <form method="post" action="{% url 'verify_otp' %}">
+              {% csrf_token %}
+              <input type="hidden" name="purpose" value="first">
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
+              <input type="text" name="otp_phone_number" id="phone-number" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" id="otp-label" hidden>OTP</label>
+              <input type="text" name="otp" id="otp_box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
+              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="request-otp-button" onclick="request_otp('first')">Request OTP</button>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="verify-otp-button" hidden>Verify OTP & set password</button>
+            </form>
+          </div>
+
+          <!-- Forgot password -->
+          <div id="forgot-panel" class="auth-panel mx-1" hidden>
+            <form method="post" action="{% url 'verify_otp' %}">
+              {% csrf_token %}
+              <input type="hidden" name="purpose" value="forgot">
+              <p class="text-xs text-gray-500 mb-3">OTP is sent only to your registered mobile number.</p>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
+              <input type="text" name="otp_phone_number" id="forgot-phone" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" id="forgot-otp-label" hidden>OTP</label>
+              <input type="text" name="otp" id="forgot-otp-box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
+              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="forgot-request-otp-button" onclick="request_otp('forgot')">Send OTP</button>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="forgot-verify-otp-button" hidden>Verify OTP & reset password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- end of login popup -->
+
+  <!-- end of register popup -->
+
+  <!-- <p id="csrf-token-for-forms" hidden>{% csrf_token %}</p> -->
+  <div class="modal fade" id="errorpopup" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="errorpopupLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- create_user.html -->
+          {% if messages %}
+          <div class="messages">
+              {% for message in messages %}
+                  <div class="message {{ message.tags }}">
+                      <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                      fff
+                  </div>
+              {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+  <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="https://unpkg.com/boxicons@2.1.2/dist/boxicons.js"></script>
+  <script src="{% static 'js/script.js' %}?v=9"></script>
+  <script>
+    const baseUrl = `${window.location.protocol}//${window.location.hostname}${window.location.port ? `:${window.location.port}` : ''}`;
+
+    function showAuthPanel(panelId) {
+      document.querySelectorAll('.auth-panel').forEach(function (el) { el.hidden = true; });
+      document.querySelectorAll('.auth-tab').forEach(function (el) {
+        el.style.background = '#fff';
+        el.style.color = '#64748B';
+        el.style.borderColor = '#E2E6EC';
+      });
+      var panel = document.getElementById(panelId);
+      if (panel) panel.hidden = false;
+      var tab = document.querySelector('.auth-tab[data-panel="' + panelId + '"]');
+      if (tab) {
+        tab.style.background = '#FFF3EB';
+        tab.style.color = '#C8520E';
+        tab.style.borderColor = '#F0C9A8';
+      }
+    }
+
+    document.querySelectorAll('.auth-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        showAuthPanel(btn.getAttribute('data-panel'));
+      });
+    });
+    showAuthPanel('password-panel');
+
+    function request_otp(purpose) {
+      purpose = purpose || 'first';
+      var phoneInput = purpose === 'forgot'
+        ? document.getElementById('forgot-phone')
+        : document.getElementById('phone-number');
+      var otp_send_status = document.getElementById('otp_send_status');
+      var phone_number = (phoneInput.value || '').trim();
+
+      if (!/^\d{10}$/.test(phone_number)) {
+        otp_send_status.textContent = 'Enter a valid 10-digit mobile number.';
+        otp_send_status.hidden = false;
+        return;
+      }
+
+      var csrfToken = document.getElementById('csrf-token-for-forms').getElementsByTagName('input')[0].value;
+      fetch(`${baseUrl}/send_otp/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ phone_number: phone_number, purpose: purpose })
+      }).then(function (response) { return response.json(); })
+        .then(function (data) {
+          otp_send_status.textContent = data.message || '';
+          otp_send_status.hidden = false;
+          otp_send_status.className = data.success
+            ? 'mx-1 text-sm text-emerald-700'
+            : 'mx-1 text-sm text-red-600';
+          if (!data.success) return;
+
+          if (purpose === 'forgot') {
+            document.getElementById('forgot-request-otp-button').hidden = true;
+            document.getElementById('forgot-verify-otp-button').hidden = false;
+            document.getElementById('forgot-otp-label').hidden = false;
+            document.getElementById('forgot-otp-box').hidden = false;
+          } else {
+            document.getElementById('request-otp-button').hidden = true;
+            document.getElementById('verify-otp-button').hidden = false;
+            document.getElementById('otp-label').hidden = false;
+            document.getElementById('otp_box').hidden = false;
+          }
+        })
+        .catch(function (error) {
+          console.log('Error in OTP generation:', error);
+          otp_send_status.textContent = 'Could not send OTP. Try again.';
+          otp_send_status.hidden = false;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var params = new URLSearchParams(window.location.search);
+      var loginModal = document.getElementById('loginForm');
+      var openLogin = function (panel) {
+        if (!loginModal || !window.bootstrap) return;
+        showAuthPanel(panel || 'password-panel');
+        bootstrap.Modal.getOrCreateInstance(loginModal).show();
+      };
+      {% if invite_phone %}
+      openLogin('otp-panel');
+      {% elif messages %}
+      openLogin(params.get('login') === 'otp' ? 'otp-panel' : (params.get('login') === 'forgot' ? 'forgot-panel' : 'password-panel'));
+      {% endif %}
+      if (params.get('login') === 'otp') openLogin('otp-panel');
+      if (params.get('login') === 'forgot') openLogin('forgot-panel');
+    });
+  </script>
+  <!-- <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDvTx-BM22DTP-fDxzOP8k0S5WBeV2_FP4",
+      authDomain: "saryu-parivar.firebaseapp.com",
+      projectId: "saryu-parivar",
+      storageBucket: "saryu-parivar.firebasestorage.app",
+      messagingSenderId: "343369284715",
+      appId: "1:343369284715:web:fee0269834b8ac572b452e",
+      measurementId: "G-5V21G3ZXTP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    // Initialize Messaging
+    const messaging = getMessaging(app);
+
+    navigator.serviceWorker.register('./firebase-messaging-sw.js')
+    .then(function(registration) {
+      console.log("Service Worker registered: ", registration);
+    })
+    .catch(function(error) {
+      console.error("Service Worker registration failed: ", error);
+    });
+
+
+    // Request permission and get token
+    function getDeviceToken() {
+      getToken(messaging, { vapidKey: "BKfI1DRX-qq_ggNfgeRJI-E5L0-EvUFlliGmIpBoMr6Wr6qVIVu697OR7Io9CmzvkxA9gAt0_xpUA3EJTkrayxs" })
+        .then((currentToken) => {
+          if (currentToken) {
+            console.log("Device Token: ", currentToken);
+          } else {
+            console.warn("No device token available.");
+          }
+        })
+        .catch((error) => {
+          console.error("Error retrieving token: ", error);
+        });
+    }
+
+    getDeviceToken();
+  </script> -->
+</body>
+</html>

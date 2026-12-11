@@ -1,0 +1,249 @@
+import datetime
+from . import models
+from .bulk_users import CSV_COLUMNS, register_from_csv, register_member
+from django import forms
+from django.contrib import admin
+from django.shortcuts import redirect, render
+from django.urls import path
+
+
+class ReferralFilter(admin.SimpleListFilter):
+    title = 'referral'
+    parameter_name = 'referral'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('referred', 'Referred by a member'),
+            ('not_referred', 'Not referred'),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == 'referred':
+            return queryset.filter(referred_by__isnull=False)
+        if self.value() == 'not_referred':
+            return queryset.filter(referred_by__isnull=True)
+        return queryset
+
+
+class ReferralInline(admin.TabularInline):
+    model = models.CustomUser
+    fk_name = 'referred_by'
+    verbose_name = 'Person this member referred'
+    verbose_name_plural = 'People this member referred'
+    fields = ('id', 'first_name', 'last_name', 'phone_number', 'is_profile_complete', 'date_joined')
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+    show_change_link = True
+
+
+class AdminMemberForm(forms.ModelForm):
+    class Meta:
+        model = models.CustomUser
+        fields = (
+            'first_name',
+            'last_name',
+            'father_name',
+            'native_village',
+            'district',
+            'tehsil',
+            'current_address',
+            'phone_number',
+            'business_address',
+            'business_phone_number',
+            'profile_pic',
+            'referred_by',
+            'is_profile_complete',
+        )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['first_name'].required = True
+        self.fields['phone_number'].required = True
+        self.fields['is_profile_complete'].help_text = (
+            'Turn this off when you only have a name and phone. '
+            'The member will complete the remaining details on first login.'
+        )
+        for name in (
+            'last_name', 'father_name', 'native_village', 'district', 'tehsil',
+            'current_address', 'business_address', 'business_phone_number',
+            'profile_pic', 'referred_by',
+        ):
+            if name in self.fields:
+                self.fields[name].required = False
+
+    def clean_phone_number(self):
+        phone = ''.join(ch for ch in (self.cleaned_data.get('phone_number') or '') if ch.isdigit())
+        if len(phone) != 10:
+            raise forms.ValidationError('Enter a 10-digit mobile number.')
+        existing = models.CustomUser.objects.filter(phone_number=phone)
+        if self.instance.pk:
+            existing = existing.exclude(pk=self.instance.pk)
+        if existing.exists():
+            raise forms.ValidationError('This mobile number is already registered.')
+        return phone
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if not user.username:
+            user.username = user.generate_unique_username()
+        if not user.pk:
+            user.set_unusable_password()
+            user.ensure_invite_token()
+        if commit:
+            user.save()
+            self.save_m2m()
+        return user
+
+
+class UserAdmin(admin.ModelAdmin):
+    form = AdminMemberForm
+    change_list_template = 'admin/customuser_change_list.html'
+    list_display = ('id', 'show_name', 'phone_number', 'referrer', 'is_profile_complete', 'date_joined')
+    list_display_links = ('id', 'show_name')
+    list_filter = (ReferralFilter, 'is_profile_complete')
+    search_fields = (
+        'id',
+        'first_name',
+        'last_name',
+        'phone_number',
+        'username',
+        'invite_token',
+        'referred_by__id',
+        'referred_by__first_name',
+        'referred_by__last_name',
+        'referred_by__phone_number',
+    )
+    list_select_related = ('referred_by',)
+    ordering = ('-date_joined',)
+    inlines = (ReferralInline,)
+    fields = (
+        'id',
+        'first_name',
+        'last_name',
+        'father_name',
+        'native_village',
+        'district',
+        'tehsil',
+        'current_address',
+        'phone_number',
+        'business_address',
+        'business_phone_number',
+        'profile_pic',
+        'referred_by',
+        'is_profile_complete',
+        'invite_token',
+    )
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path(
+                'bulk-register/',
+                self.admin_site.admin_view(self.bulk_register_view),
+                name='administration_customuser_bulk_register',
+            ),
+        ]
+        return custom + urls
+
+    def bulk_register_view(self, request):
+        result = None
+        error = None
+        if request.method == 'POST' and request.POST.get('mode') == 'one':
+            try:
+                user = register_member(
+                    request.POST.get('name', ''),
+                    request.POST.get('phone_number', ''),
+                    details=request.POST,
+                )
+            except ValueError as exc:
+                error = str(exc)
+            else:
+                return redirect('admin:administration_customuser_change', user.pk)
+        elif request.method == 'POST' and request.FILES.get('csv_file'):
+            try:
+                created, errors = register_from_csv(request.FILES['csv_file'])
+            except (ValueError, UnicodeDecodeError) as exc:
+                error = 'Upload a UTF-8 CSV file. ' + str(exc)
+            else:
+                result = {'created': created, 'errors': errors}
+        elif request.method == 'POST':
+            error = 'Choose a CSV file to upload.'
+
+        context = {
+            **self.admin_site.each_context(request),
+            'title': 'Bulk register members',
+            'opts': self.model._meta,
+            'columns': CSV_COLUMNS,
+            'result': result,
+            'error': error,
+        }
+        return render(request, 'admin/bulk_register.html', context)
+
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if obj is None:
+            fields.remove('id')
+        return fields
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = ['invite_token']
+        if obj is not None:
+            readonly.insert(0, 'id')
+        return readonly
+
+    @admin.display(description='Name', ordering='first_name')
+    def show_name(self, obj):
+        return obj.show_username()
+
+    @admin.display(description='Referred by', ordering='referred_by')
+    def referrer(self, obj):
+        if not obj.referred_by_id:
+            return '—'
+        return f'{obj.referred_by.show_username()} (ID {obj.referred_by_id})'
+
+class SamajEventForm(forms.ModelForm):
+    class Meta:
+        model = models.SamajEvent
+        fields = '__all__'
+        widgets = {
+            'date_of_event': forms.DateTimeInput(attrs={'type': 'datetime-local'})
+        }
+
+    def clean_date_of_event(self):
+        date_of_event = self.cleaned_data.get('date_of_event')
+        if isinstance(date_of_event, str):
+            date_of_event = datetime.datetime.strptime(date_of_event, '%Y-%m-%dT%H:%M')
+        return date_of_event
+
+class SamajEventAdmin(admin.ModelAdmin):
+    fields = ('title', 'date_of_event', 'remarks', 'created_at', 'updated_at')
+    readonly_fields = ('created_at', 'updated_at')
+    # form = SamajEventForm
+
+    # def formatted_date_of_event(self, obj):
+        # return obj.date_of_event.strftime('%I:%M %p')  # 12-hour format with AM/PM
+
+    # formatted_date_of_event.short_description = 'Date of Event (12-hour format)'
+
+
+class SamajGalleryAdmin(admin.ModelAdmin):
+    fields = ('title', 'image', 'remarks', 'created_at', 'updated_at')
+    readonly_fields = ('created_at', 'updated_at')
+    # fieldsets = (
+    #     (None, {
+    #         'fields': ('title', 'image', 'remarks')
+    #     }),
+    #     ('Timestamps', {
+    #         'fields': ('created_at', 'updated_at'),
+    #         'classes': ('collapse',),
+    #     }),
+    # )
+
+admin.site.register(models.CustomUser, UserAdmin)
+admin.site.register(models.SamajGallery, SamajGalleryAdmin)
+admin.site.register(models.SamajEvent, SamajEventAdmin)
+# admin.site.register(models.UserOTP)
+admin.site.register(models.Promotion)
+admin.site.register(models.Testimonial)
+# admin.site.register(UserOTP)

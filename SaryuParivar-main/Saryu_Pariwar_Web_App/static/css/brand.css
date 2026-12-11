@@ -1,0 +1,495 @@
+/*
+  Saryu Parivar brand palette — use these tokens across the project.
+  Do not invent new hex colours for UI chrome; extend this file instead.
+*/
+:root {
+  --brand-primary: #EA6A1A;       /* Saffron Orange — buttons, active nav, hero start */
+  --brand-primary-dark: #C8520E;  /* Deep Rust — hover, hero end, strong accents */
+  --brand-secondary: #2B4C7E;     /* Warm Slate Blue — secondary links, info badges */
+  --brand-surface: #FFF6EF;       /* Warm saffron mist — page + sidebar canvas */
+  --brand-card: #FFFCF9;          /* Soft ivory white — cards / inputs */
+  --brand-text: #1E242B;          /* Charcoal — headings and body */
+  --brand-text-muted: #5C6672;    /* Muted Slate — subtitles, inactive labels */
+  --brand-border: #E8DFD6;        /* Warm mist — outlines, dividers */
+  --brand-success: #1E7E48;       /* Forest Green — verified / active status */
+
+  /* Soft helpers derived from primary (for chips and soft fills) */
+  --brand-primary-soft: #FFF3EB;
+  --brand-primary-soft-2: #FFE4D1;
+  --brand-secondary-soft: #EAF0F7;
+  --brand-success-soft: #E8F6EE;
+  --brand-glass: rgba(255, 246, 239, 0.58);
+  --brand-glass-strong: rgba(255, 252, 249, 0.55);
+
+  /* Type scale — keep heading / body in proportion */
+  --type-page: 1.5rem;       /* ~24px page titles */
+  --type-section: 1.25rem;   /* ~20px section titles */
+  --type-card: 1.0625rem;    /* ~17px card titles */
+  --type-body: 0.9375rem;    /* ~15px readable body */
+  --type-muted: 0.875rem;    /* ~14px supporting copy */
+  --type-meta: 0.8125rem;    /* ~13px chips / meta */
+  --type-lh-tight: 1.3;
+  --type-lh-body: 1.65;
+}
+
+body {
+  background:
+    radial-gradient(1100px 520px at 8% -8%, rgba(234, 106, 26, 0.10), transparent 58%),
+    radial-gradient(900px 480px at 100% 0%, rgba(43, 76, 126, 0.05), transparent 52%),
+    var(--brand-surface);
+  color: var(--brand-text);
+  font-size: var(--type-body);
+  line-height: var(--type-lh-body);
+}
+
+/* Balanced page typography (overrides oversized Tailwind utilities) */
+.page_wrapper .page-content h1:not(.newspaper-font),
+.page_wrapper h1:not(.newspaper-font) {
+  font-size: clamp(1.35rem, 1.2rem + 0.55vw, var(--type-page)) !important;
+  line-height: var(--type-lh-tight);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.page_wrapper .page-content h2:not(.newspaper-font),
+.page_wrapper h2:not(.newspaper-font) {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, var(--type-section)) !important;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page_wrapper .page-content h3:not(.newspaper-font),
+.page_wrapper h3:not(.newspaper-font) {
+  font-size: var(--type-card) !important;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.page_wrapper .page-content h4 {
+  font-size: 1rem !important;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+/* Lead / subheading that sits under a title */
+.page_wrapper .page-content h1 + p,
+.page_wrapper .page-content h2 + p,
+.page_wrapper .page-content h3 + p,
+.page_wrapper h1 + p,
+.page_wrapper h2 + p {
+  font-size: var(--type-muted) !important;
+  line-height: var(--type-lh-body);
+  margin-top: 0.35rem;
+}
+
+.page_wrapper .page-content p {
+  line-height: var(--type-lh-body);
+}
+
+.page_wrapper .page-content .text-xs.leading-relaxed,
+.page_wrapper .page-content p.leading-relaxed {
+  font-size: var(--type-muted) !important;
+  line-height: var(--type-lh-body);
+}
+
+.bg-brand-surface { background-color: var(--brand-surface) !important; }
+.bg-brand-card { background-color: var(--brand-card) !important; }
+.bg-brand-primary { background-color: var(--brand-primary) !important; }
+.bg-brand-primary-dark { background-color: var(--brand-primary-dark) !important; }
+.bg-brand-soft { background-color: var(--brand-primary-soft) !important; }
+.text-brand { color: var(--brand-primary) !important; }
+.text-brand-dark { color: var(--brand-primary-dark) !important; }
+.text-brand-ink { color: var(--brand-text) !important; }
+.text-brand-muted { color: var(--brand-text-muted) !important; }
+.text-brand-secondary { color: var(--brand-secondary) !important; }
+.text-brand-success { color: var(--brand-success) !important; }
+.border-brand { border-color: var(--brand-border) !important; }
+.border-brand-primary { border-color: var(--brand-primary) !important; }
+.btn-brand {
+  background: var(--brand-primary);
+  color: #fff;
+  border: 1px solid var(--brand-primary);
+}
+.btn-brand:hover {
+  background: var(--brand-primary-dark);
+  border-color: var(--brand-primary-dark);
+  color: #fff;
+}
+.hero-brand-gradient {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, #F08A3C 48%, var(--brand-primary-dark) 100%);
+}
+
+/* Frosted glass neo top bar */
+.wrapper header .topbar,
+.neo-topbar {
+  background: var(--brand-glass) !important;
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-bottom: 1px solid rgba(226, 230, 236, 0.55) !important;
+  box-shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+}
+
+.neo-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 8px 20px rgba(30, 36, 43, 0.05);
+}
+
+.neo-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--brand-text-muted);
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.neo-nav a:hover {
+  background: rgba(234, 106, 26, 0.12);
+  color: var(--brand-primary-dark);
+  border-color: rgba(234, 106, 26, 0.65);
+  box-shadow:
+    0 0 0 1px rgba(234, 106, 26, 0.18),
+    0 6px 14px rgba(234, 106, 26, 0.12);
+  transform: translateY(-1px);
+}
+
+.neo-nav a.is-active,
+.neo-nav a.neo-active {
+  background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-dark));
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 16px rgba(234, 106, 26, 0.28);
+}
+
+.neo-nav a.is-active:hover,
+.neo-nav a.neo-active:hover {
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 8px 18px rgba(234, 106, 26, 0.34);
+  transform: translateY(-1px);
+}
+
+.neo-nav a.is-active i,
+.neo-nav a.neo-active i {
+  color: #fff !important;
+}
+
+.neo-user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border-radius: 999px;
+  padding: 3px;
+  min-width: 42px;
+  min-height: 42px;
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* Top-right: profile icon only — hide name / role text */
+.neo-user .user-info,
+.neo-user .user-name,
+.neo-user > .poppins {
+  display: none !important;
+}
+
+.neo-user .user-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.neo-user:hover {
+  border-color: rgba(234, 106, 26, 0.65);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(234, 106, 26, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.neo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: var(--brand-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.neo-chip:hover {
+  border-color: rgba(234, 106, 26, 0.55);
+  box-shadow: 0 0 0 1px rgba(234, 106, 26, 0.14);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Motion polish — hover / click / page enter (big impact)
+   ========================================================= */
+:root {
+  --motion-fast: 160ms;
+  --motion-med: 280ms;
+  --motion-slow: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes brand-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes brand-soft-pop {
+  0% { transform: scale(0.96); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes brand-icon-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes brand-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes brand-ripple {
+  to { transform: scale(2.4); opacity: 0; }
+}
+
+/* Page enter */
+.page_wrapper .page-content {
+  animation: brand-fade-up var(--motion-slow) var(--ease-out) both;
+}
+
+.page_wrapper .page-content > * {
+  animation: brand-fade-up var(--motion-slow) var(--ease-out) both;
+}
+
+.page_wrapper .page-content > *:nth-child(1) { animation-delay: 40ms; }
+.page_wrapper .page-content > *:nth-child(2) { animation-delay: 90ms; }
+.page_wrapper .page-content > *:nth-child(3) { animation-delay: 140ms; }
+.page_wrapper .page-content > *:nth-child(4) { animation-delay: 190ms; }
+.page_wrapper .page-content > *:nth-child(5) { animation-delay: 240ms; }
+.page_wrapper .page-content > *:nth-child(6) { animation-delay: 290ms; }
+
+/* Cards & interactive blocks */
+.card-hover,
+.page_wrapper .rounded-3xl.border,
+.page_wrapper .rounded-2xl.border,
+.page_wrapper .rounded-xl.border,
+#profile-list .profile-card {
+  transition:
+    transform var(--motion-med) var(--ease-out),
+    box-shadow var(--motion-med) var(--ease-out),
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-med) ease !important;
+}
+
+.card-hover:hover,
+.page_wrapper .rounded-3xl.border:hover,
+.page_wrapper .rounded-2xl.border:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(234, 106, 26, 0.14);
+}
+
+.card-hover:active,
+.page_wrapper .rounded-3xl.border:active,
+#profile-list .profile-card:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+/* Buttons / CTAs */
+.page_wrapper a[class*="rounded"],
+.page_wrapper button[class*="rounded"],
+.page_wrapper .btn,
+.btn-brand,
+button.bg-orange-600,
+a.bg-orange-600,
+button.bg-emerald-600,
+a.bg-emerald-600,
+button.bg-blue-600,
+a.bg-blue-600 {
+  transition:
+    transform var(--motion-fast) var(--ease-spring),
+    box-shadow var(--motion-med) var(--ease-out),
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    filter var(--motion-fast) ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.page_wrapper a[class*="rounded"]:hover,
+.page_wrapper button[class*="rounded"]:hover,
+.btn-brand:hover,
+button.bg-orange-600:hover,
+a.bg-orange-600:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 18px rgba(234, 106, 26, 0.22);
+  filter: brightness(1.03);
+}
+
+.page_wrapper a[class*="rounded"]:active,
+.page_wrapper button[class*="rounded"]:active,
+.btn-brand:active,
+.neo-nav a:active,
+.neo-user:active,
+.neo-chip:active {
+  transform: translateY(0) scale(0.96) !important;
+}
+
+/* Neo nav polish */
+.neo-nav a {
+  transition:
+    background var(--motion-med) var(--ease-out),
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-med) var(--ease-out),
+    transform var(--motion-fast) var(--ease-spring) !important;
+}
+
+.neo-nav a i {
+  transition: transform var(--motion-fast) var(--ease-spring);
+}
+
+.neo-nav a:hover i {
+  animation: brand-icon-nudge 420ms var(--ease-out);
+}
+
+.neo-nav a.neo-active,
+.neo-nav a.is-active {
+  animation: brand-soft-pop var(--motion-med) var(--ease-spring);
+}
+
+.neo-user,
+.neo-chip {
+  transition:
+    transform var(--motion-fast) var(--ease-spring),
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-med) ease,
+    background var(--motion-med) ease !important;
+}
+
+.neo-user:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+
+/* Inputs focus glow */
+.page_wrapper input,
+.page_wrapper select,
+.page_wrapper textarea {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-med) var(--ease-out),
+    background-color var(--motion-fast) ease !important;
+}
+
+.page_wrapper input:focus,
+.page_wrapper select:focus,
+.page_wrapper textarea:focus {
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 0 0 3px rgba(234, 106, 26, 0.18) !important;
+  outline: none;
+}
+
+/* Sidebar icons react on hover */
+.sidebar_wrapper .metismenu a .parent-icon,
+.sidebar_wrapper .metisMenu a .parent-icon {
+  transition:
+    transform var(--motion-fast) var(--ease-spring),
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-med) ease;
+}
+
+.sidebar_wrapper .metismenu a:hover .parent-icon,
+.sidebar_wrapper .metisMenu a:hover .parent-icon {
+  transform: scale(1.12) rotate(-4deg);
+  box-shadow: 0 6px 12px rgba(234, 106, 26, 0.2);
+}
+
+.sidebar_wrapper .metismenu a:active .parent-icon,
+.sidebar_wrapper .metisMenu a:active .parent-icon {
+  transform: scale(0.94);
+}
+
+/* Topbar soft settle */
+.wrapper header .topbar,
+.neo-topbar {
+  transition: box-shadow var(--motion-med) ease, background var(--motion-med) ease;
+}
+
+.wrapper header .topbar:hover,
+.neo-topbar:hover {
+  box-shadow: 0 12px 30px rgba(30, 36, 43, 0.08);
+}
+
+/* Click ripple (JS adds .brand-ripple) */
+.brand-ripple {
+  position: absolute;
+  border-radius: 999px;
+  transform: scale(0);
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  animation: brand-ripple 520ms var(--ease-out) forwards;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  z-index: 2;
+}
+
+/* Subtle saffron sheen on primary solid buttons */
+.hero-brand-gradient,
+.btn-brand,
+button.bg-orange-600,
+a.bg-orange-600 {
+  background-size: 160% 160%;
+}
+
+.hero-brand-gradient:hover {
+  animation: brand-shimmer 1.2s linear infinite;
+}

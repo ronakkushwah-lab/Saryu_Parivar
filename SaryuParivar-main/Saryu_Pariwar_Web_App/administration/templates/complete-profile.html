@@ -1,0 +1,115 @@
+<!doctype html>
+{% load static %}
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - Complete your profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=1"></script>
+  <style>
+    .poppins { font-family: 'Poppins', sans-serif; }
+    .montserrat { font-family: 'Montserrat', sans-serif; }
+  </style>
+</head>
+<body class="bg-brand-surface">
+  <section class="logo-banner bg-brand-card border-b border-brand">
+    <div class="container m-auto">
+      <div class="grid grid-cols-2 items-center py-3">
+        <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Parivar">
+        <div class="text-end">
+          <a href="{% url 'logout_user' %}" class="border border-brand-primary py-2.5 px-5 rounded-3xl text-brand poppins">Logout</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-10">
+    <div class="container m-auto max-w-4xl bg-white rounded-3xl p-4 sm:p-8">
+      <h1 class="text-4xl font-medium montserrat text-center mb-2">Complete your profile</h1>
+      <p class="text-center poppins mb-6">
+        {% if referrer_name %}
+          You were referred by <strong>{{ referrer_name }}</strong>.
+        {% endif %}
+        Your name and mobile number are already saved. Fill in the rest of the registration details.
+      </p>
+      {% if form.errors %}
+        <div class="mx-3 mb-4 p-3 border border-red-300 text-red-700 poppins">
+          {{ form.errors }}
+        </div>
+      {% endif %}
+      <form method="POST" action="{% url 'complete_profile' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="block sm:flex">
+          <div class="mx-3 mb-3 w-full sm:w-1/2">
+            <label for="first_name" class="poppins">नाम (स्पष्ट अक्षरों में)</label>
+            <input type="text" name="first_name" id="first-name" value="{{ form.first_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="First Name" required />
+          </div>
+          <div class="mx-3 mb-3 w-full sm:w-1/2">
+            <label for="last_name" class="poppins">उपनाम (स्पष्ट अक्षरों में)</label>
+            <input type="text" name="last_name" id="last-name" value="{{ form.last_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Last Name" required />
+          </div>
+        </div>
+        <div class="block sm:flex">
+          <div class="mx-3 mb-3 w-full sm:w-1/2">
+            <label for="father_name" class="poppins">पिता का नाम</label>
+            <input type="text" name="father_name" id="father-name" value="{{ form.father_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's Name" required />
+          </div>
+        </div>
+        <div class="block sm:flex">
+          <div class="mx-3 mb-3 w-full w-2/6">
+            <label for="native_village" class="poppins">मूल निवासी गाँव</label>
+            <input type="text" name="native_village" id="native-village" value="{{ form.native_village.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Native Village" required />
+          </div>
+          <div class="mx-3 mb-3 w-full w-2/6">
+            <label for="district" class="poppins">जिला</label>
+            <input type="text" name="district" id="dist" value="{{ form.district.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Dist." required />
+          </div>
+          <div class="mx-3 mb-3 w-full w-2/6">
+            <label for="tehsil" class="poppins">तहसील</label>
+            <input type="text" name="tehsil" id="tehsil" value="{{ form.tehsil.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Tehsil" required />
+          </div>
+        </div>
+        <div class="block sm:flex">
+          <div class="mx-3 mb-3 w-full w-1/2">
+            <label for="current_address" class="poppins">वर्तमान पता</label>
+            <input type="text" name="current_address" id="current-address" value="{{ form.current_address.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Current Address" required />
+          </div>
+          <div class="mx-3 mb-3 w-full w-1/2">
+            <label for="phone_number" class="poppins">फोन</label>
+            <input type="text" name="phone_number" id="phone-number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Phone Number" minlength="10" maxlength="10" pattern="\d{10}" readonly required />
+          </div>
+        </div>
+        <div class="block sm:flex">
+          <div class="mx-3 mb-3 w-full w-1/2">
+            <label for="email" class="poppins">ईमेल</label>
+            <input type="email" name="email" id="email" value="{{ form.email.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="name@example.com" />
+            {% if form.email.errors %}<p class="text-sm text-red-600">{{ form.email.errors|striptags }}</p>{% endif %}
+          </div>
+          <div class="mx-3 mb-3 w-full w-1/2">
+            <label for="business_address" class="poppins">व्यवसाय का पता</label>
+            <input type="text" name="business_address" id="business-address" value="{{ form.business_address.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Business Address"/>
+          </div>
+          <div class="mx-3 mb-3 w-full w-1/2">
+            <label for="business_phone_number" class="poppins">व्यवसाय फोन</label>
+            <input type="text" name="business_phone_number" id="business-phone-number" value="{{ form.business_phone_number.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="10-digit Business Phone" minlength="10" maxlength="10" pattern="\d{10}"/>
+          </div>
+        </div>
+        <div class="block">
+          <div class="mx-3 mb-3 w-full">
+            <label for="profile_pic" class="poppins">Upload Picture Here</label>
+            <input type="file" name="profile_pic" id="upload-pic" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required />
+          </div>
+        </div>
+        <button type="submit" class="block bg-black text-[#fff] mb-3 hover:bg-white hover:text-black py-2.5 px-10 border-solid border-[1px] border-black rounded-3xl focus:outline-none focus:shadow-outline poppins m-auto">Submit</button>
+      </form>
+    </div>
+  </section>
+</body>
+</html>

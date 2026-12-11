@@ -1,0 +1,398 @@
+<!doctype html>
+{% load static %}
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - Candidate Form</title>
+  <link rel="stylesheet" href="https://unpkg.com/simplebar@latest/dist/simplebar.css"/>
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=6">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=11">
+</head>
+<body class=" bg-[#ffecce]">
+
+  <!-- dashboard -->
+  <section class="wrapper">
+    <div class="sidebar_wrapper" data-simplebar>
+      <div class="simplebar-wrapper">
+        <div class="simplebar-height-auto-observer-wrapper">
+          <div class="simplebar-height-auto-observer"></div>
+        </div>
+        <div class="simplebar-mask">
+          <div class="simplebar-offset">
+            <div class="simplebar-content-wrapper">
+              <div class="simplebar-content mm-active">
+                <div class="sidebar-header">
+                  <div>
+                    <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36">
+                  </div>
+                  <div class="toggle-icon m-auto">
+                    <i class="bx bx-arrow-to-left" id="btn"></i>
+                  </div>
+                </div>
+                <ul class="metisMenu mm-show" id="menu">
+                  <!-- 1. Home -->
+                  <li>
+                    <a href="{% url 'dashboard_home' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-home-circle"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Home (मुख्य पृष्ठ)</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <!-- 2. Matrimonial -->
+                  <li>
+                    <a href="{% url 'all_profiles' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-heart"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Matrimonial</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <!-- 3. Newspaper -->
+                  <li>
+                    <a href="{% url 'newspaper' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-news"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Newspaper (पत्रिका)</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <!-- 4. Directory -->
+                  <li>
+                    <a href="{% url 'directory' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-contact"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Directory (निर्देशिका)</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <li>
+                    <a href="{% url 'jobs' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-briefcase"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Jobs (रोजगार)</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <li>
+                    <a href="{% url 'onboarding' %}">
+                      <div class="parent-icon">
+                        <i class="bx bxs-user-plus"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Onboarding (आमंत्रण)</span>
+                      </div>
+                    </a>
+                  </li>
+
+                  <li class="border-t border-orange-200 mt-3 pt-2"></li>
+
+                  <li>
+                    <a href="{% url 'logout_user' %}" class="text-red-500 hover:text-red-700">
+                      <div class="parent-icon">
+                        <i class="bx bx-log-out-circle text-red-500"></i>
+                      </div>
+                      <div class="menu-title">
+                        <span>Logout</span>
+                      </div>
+                    </a>
+                  </li>
+                </ul>
+              </div>              
+            </div>
+          </div>
+        </div>
+        <div class="simplebar-placeholder"></div>
+      </div>
+      <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
+        <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
+      </div>
+      <div class="simplebar-track simplebar-vertical" style="visibility: visible;">
+        <div class="simplebar-scrollbar" style="height: 83px; transform: translate3d(0px, 0px, 0px); display: block;"></div>
+      </div>
+    </div>
+    {% comment %}TOPBAR_DISABLED
+<header>
+      <div class="topbar neo-topbar d-flex align-items-center justify-content-between px-3">
+        <div class="d-flex align-items-center">
+          <span class="neo-chip text-brand me-3">
+            <i class="bx bxs-heart"></i>
+            वैवाहिक प्रोफाइल (My Profile)
+          </span>
+        </div>
+
+        <div class="hidden md:flex neo-nav">
+          <a href="{% url 'dashboard_home' %}"><i class="bx bxs-home-circle"></i> Home</a>
+          <a href="{% url 'all_profiles' %}" class="neo-active"><i class="bx bxs-heart"></i> Matrimonial</a>
+          <a href="{% url 'newspaper' %}"><i class="bx bxs-news"></i> Newspaper</a>
+          <a href="{% url 'directory' %}"><i class="bx bxs-contact"></i> Directory</a>
+          <a href="{% url 'onboarding' %}"><i class="bx bxs-user-plus"></i> Onboarding</a>
+        </div>
+
+        <div class="user-box dropdown">
+          <a class="neo-user nav-link dropdown-toggle dropdown-toggle-nocaret" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="{{user_avatar}}" class="user-img" alt="user avatar">
+            <div class="user-info">
+              <p class="user-name mb-0">{{username}}</p>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-2xl p-2 mt-2">
+            <li>
+              <a href="{% url 'edit_account' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-edit text-lg text-orange-500'></i> Edit Account Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'profile' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bxs-heart text-lg text-pink-500'></i> My Matrimonial Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'directory' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-id-card text-lg text-emerald-500'></i> Member Directory
+              </a>
+            </li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <a href="{% url 'logout_user' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-red-600 hover:bg-red-50">
+                <i class='bx bx-log-out-circle text-lg'></i> Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+{% endcomment %}
+
+    {# Mobile sidebar opener (top neo bar is disabled) #}
+    <button type="button" class="btn btn-sm text-2xl text-orange-600 floating-menu-btn" id="mobile-toggle">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <div class="page_wrapper">
+      <div class="page-content">
+        <div class="register-form-form bg-white p-10">
+          <div class="flex justify-end mb-3">
+            <a href="{% url 'all_profiles' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-orange-300 text-orange-700 text-sm font-semibold shadow-sm">
+              <i class="bx bx-search-alt"></i> All Profiles (सभी बायोडाटा)
+            </a>
+          </div>
+          {% if profile_exists == True %}:
+              <h2 class="text-2xl font-semibold montserrat text-center mb-5">Edit Profile</h2>
+            {% else %}
+              <h2 class="text-2xl font-semibold montserrat text-center mb-5">Create Profile</h2>
+          {% endif %}
+          <!-- <h2 class="text-4xl font-medium montserrat text-center mb-5">Candidate Form</h2> -->
+          <form method="POST" action="/dashboard/my_profile/" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="block sm:flex">
+              {% if profile_exists == True %}:
+                <div class="mx-3 mb-3 w-full sm:w-1/2">
+                  {% if form.instance.marriage_profile_pic %}
+                    <img src="{{ form.instance.marriage_profile_pic.url }}" alt="" width="200" data-gender="{{ form.instance.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<div class=&quot;flex items-center justify-center border-2&quot; style=&quot;width:200px;height:200px;background:#fce7f3;color:#db2777&quot;><i class=&quot;bx bx-female&quot; style=&quot;font-size:84px&quot;></i></div>':'<div class=&quot;flex items-center justify-center border-2&quot; style=&quot;width:200px;height:200px;background:#dbeafe;color:#2563eb&quot;><i class=&quot;bx bx-male&quot; style=&quot;font-size:84px&quot;></i></div>'">
+                  {% elif form.instance.gender == 'Female' %}
+                    <div class="flex items-center justify-center border-2" style="width:200px;height:200px;background:#fce7f3;color:#db2777"><i class="bx bx-female" style="font-size:84px"></i></div>
+                  {% else %}
+                    <div class="flex items-center justify-center border-2" style="width:200px;height:200px;background:#dbeafe;color:#2563eb"><i class="bx bx-male" style="font-size:84px"></i></div>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="candidate_name" class="poppins">प्रत्याशी का नाम</label>
+                {{form.candidate_name}}
+                <!-- <input type="text" name="applicant-name" id="applicant-name" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Candidate's Name" required /> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="father_name" class="poppins">पिता का नाम</label>
+                {{form.father_name}}
+                <!-- <input type="text" name="father-mother-name" id="father-mother-name" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's Name" required /> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="education" class="poppins">शिक्षा</label>
+                <!-- <input type="text" name="education" id="education" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Education" required /> -->
+                {{form.education}}
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="gender" class="poppins">लिंग</label>
+                {{form.gender}}
+                <!-- <select name="gender" id="gender" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required>
+                    <option value="Male" selected>Male</option>
+                    <option value="Female">Female</option>
+                </select> -->
+              </div>
+            </div>
+            <div class="block sm:flex">
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="height" class="poppins">ऊँचाई</label>
+                <!-- <input type="text" name="height" id="height" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Height" required /> -->
+                {{form.height}}
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="color" class="poppins">रंग</label>
+                {{form.color}}
+                <!-- <input type="text" name="color-complexion" id="color-complexion" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Color (Complexion)" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="occupation" class="poppins">प्रत्याशी का व्यवसाय</label>
+                {{form.occupation}}
+                <!-- <input type="text" name="applicant-occupation" id="applicant-occupation" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Applicant's Occupation" required /> -->
+              </div>
+            </div>
+            <div class="block sm:flex">                
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="annual_income" class="poppins">वार्षिक आय</label>
+                {{form.annual_income}}
+                <!-- <input type="text" name="annual-income" id="annual-income" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Annual Income" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="gotra" class="poppins">गोत्र</label>
+                <!-- <input type="text" name="gotra" id="gotra" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Gotra" required /> -->
+                {{form.gotra}}
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="is_manglik" class="poppins">मांगलिक</label>
+                {{form.is_manglik}}
+                <!-- <div class="flex space-x-4">
+                  <label class="poppins">
+                    <input type="radio" name="manglik" value="yes" class="mr-1">Yes
+                  </label>
+                  <label class="poppins">
+                    <input type="radio" name="manglik" value="no" class="mr-1">No
+                  </label>
+                </div> -->
+              </div>
+            </div>
+            <div class="block sm:flex">
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="DOB" class="poppins">जन्म दिनांक</label>
+                {{form.date_of_birth}}
+                <!-- <input type="date" name="DOB" id="DOB" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="time_of_birth" class="poppins">जन्म समय</label>
+                {{form.time_of_birth}}
+                <!-- <input type="time" name="TOB" id="TOB" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="birth_place" class="poppins">जन्म स्थान</label>
+                {{form.birth_place}}
+                <!-- <input type="text" name="birth-place" id="birth-place" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Place of Birth" required /> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="father_or_guardian_occupation" class="poppins">पिता / पालक का व्यवसाय</label>
+                {{form.father_or_guardian_occupation}}
+                <!-- <input type="text" name="father-guardian-occupation" id="father-guardian-occupation" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's/Guardian's Occupation" required /> -->
+              </div>
+            </div>
+            <div class="block sm:flex">
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="city" class="poppins">शहर</label>
+                {{form.city}}
+                <!-- <input type="text" name="residential-address" id="residential-address" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Residential Address" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="current_address" class="poppins">निवास का पता</label>
+                {{form.current_address}}
+                <!-- <input type="text" name="residential-address" id="residential-address" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Residential Address" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="pincode" class="poppins">पिन</label>
+                {{form.pincode}}
+                <!-- <input type="text" name="pin" id="pin" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Pin" required /> -->
+              </div>
+            </div>
+            <div class="block sm:flex">
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="phone_number" class="poppins">संपर्क सूत्र-मोबाईल</label>
+                {{form.phone_number}}
+                <!-- <input type="tel" name="mobile-number" id="mobile-number" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Mobile Number" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="email_id" class="poppins">Email</label>
+                {{form.email_id}}
+                <!-- <input type="email" name="email" id="email" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Email" required /> -->
+              </div>
+              <div class="mx-3 mb-3 w-full w-2/6">
+                <label for="whatsapp" class="poppins">What's App</label>
+                {{form.whatsapp_phone_number}}
+                <!-- <input type="tel" name="whatsapp" id="whatsapp" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="What's App" required /> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="partner_preference" class="poppins">वर/वधु हेतु प्राथमिकता</label>
+                {{form.partner_preference}}
+                <!-- <textarea id="preference" name="preference" rows="3" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Preference for Bride/Groom"></textarea> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="if_candidate_is_widow_widower_divorced_or_disabled" class="poppins">यदि प्रत्याशी विधुर, विधवा, विकलांग, तलाकशुदा हो तो कृपया स्पष्ट रूप से बॉक्स में लिखें</label>
+                {{form.if_candidate_is_widow_widower_divorced_or_disabled}}
+                <!-- <textarea id="personal-info" name="personal-info" rows="3" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="If the applicant is a Widower, Widow, Disabled, Divorced, please clearly write in the box"></textarea> -->
+              </div>
+            </div>
+            <div class="block">
+              <div class="mx-3 mb-3 w-full">
+                <label for="marriage_profile_pic" class="poppins">Upload Picture Here</label>
+                {{form.marriage_profile_pic}}
+                <!-- <input type="file" name="upload-pic" id="upload-pic" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
+              </div>
+            </div>
+            <button type="submit" class="block bg-[#000] text-[#fff] mb-3 hover:bg-white hover:text-[#000] py-2.5 px-10 border-solid border-[1px] border-[#000] rounded-3xl focus:outline-none focus:shadow-outline poppins m-auto">Submit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <footer class="poppins">
+      <p>Copyright &copy; 2026 सरयूपारीण ब्राह्मण परिवार (Saryu Pariwar). सर्वाधिकार सुरक्षित।</p>
+    </footer>
+  </section>
+  <!-- end of dashboard -->
+ 
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+  <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="https://unpkg.com/boxicons@2.1.2/dist/boxicons.js"></script>
+  <script src="{% static 'js/script.js' %}?v=7"></script>
+</body>
+</html>

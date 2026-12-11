@@ -1,0 +1,15 @@
+{
+  "name": "saryu-parivar-android",
+  "version": "1.0.0",
+  "description": "Capacitor Android wrapper for Saryu Parivar Web App",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android",
+    "build:apk": "cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  }
+}

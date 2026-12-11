@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+  <p>
+    Register one member with a name and mobile number, and add the rest of the registration details if you have them.
+    Or upload a CSV. Columns: {{ columns|join:", " }}. Only name and phone_number are required.
+    A member with father name, district, and current address is marked complete. Everyone else finishes the profile on first login.
+  </p>
+  {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+  {% if result %}
+  <p>{{ result.created|length }} member{{ result.created|length|pluralize }} registered.</p>
+  <ul>
+    {% for user in result.created %}
+    <li><a href="{% url 'admin:administration_customuser_change' user.pk %}">{{ user }} — {{ user.phone_number }}</a></li>
+    {% endfor %}
+  </ul>
+  {% if result.errors %}
+  <ul class="errorlist">
+    {% for item in result.errors %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+
+  <fieldset class="module aligned">
+    <h2>One member</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="one">
+      <div class="form-row"><label>Name</label><input name="name" required class="vTextField"></div>
+      <div class="form-row"><label>Phone number</label><input name="phone_number" required maxlength="10" class="vTextField"></div>
+      <div class="form-row"><label>Father name</label><input name="father_name" class="vTextField"></div>
+      <div class="form-row"><label>Native village</label><input name="native_village" class="vTextField"></div>
+      <div class="form-row"><label>District</label><input name="district" class="vTextField"></div>
+      <div class="form-row"><label>Tehsil</label><input name="tehsil" class="vTextField"></div>
+      <div class="form-row"><label>Current address</label><textarea name="current_address" rows="2" class="vLargeTextField"></textarea></div>
+      <div class="form-row"><label>Business address</label><textarea name="business_address" rows="2" class="vLargeTextField"></textarea></div>
+      <div class="form-row"><label>Business phone</label><input name="business_phone_number" maxlength="10" class="vTextField"></div>
+      <div class="submit-row"><input type="submit" value="Register member" class="default"></div>
+    </form>
+  </fieldset>
+
+  <fieldset class="module aligned">
+    <h2>CSV upload</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-row"><label>CSV file</label><input type="file" name="csv_file" accept=".csv,text/csv" required></div>
+      <div class="submit-row"><input type="submit" value="Upload and register" class="default"></div>
+    </form>
+    <pre style="margin-top:12px;">name,phone_number,father_name,native_village,district,tehsil,current_address,business_address,business_phone_number
+Ramesh Tiwari,9000000091,Suresh Tiwari,Ayodhya,Ayodhya,Ayodhya,12 Main Road,,,
+Sita Sharma,9000000092,,,,,,</pre>
+  </fieldset>
+  <p><a href="{% url 'admin:administration_customuser_changelist' %}">Back to users</a></p>
+</div>
+{% endblock %}

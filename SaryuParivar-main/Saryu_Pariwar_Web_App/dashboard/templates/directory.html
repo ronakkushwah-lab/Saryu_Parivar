@@ -1,0 +1,590 @@
+<!doctype html>
+{% load static %}
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - परिवार निर्देशिका (Member Directory)</title>
+  <link rel="stylesheet" href="https://unpkg.com/simplebar@latest/dist/simplebar.css"/>
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=6">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=11">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=2"></script>
+  <style>
+    .poppins { font-family: 'Poppins', sans-serif; }
+    .montserrat { font-family: 'Montserrat', sans-serif; }
+    .card-hover {
+      transition: all 0.25s ease-in-out;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -5px rgba(5, 150, 105, 0.15);
+      border-color: #6ee7b7;
+    }
+    .sidebar_wrapper {
+      background: var(--brand-card);
+      border-right: 1px solid var(--brand-border);
+    }
+    .metisMenu li a {
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      padding: 10px 18px;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      border-radius: 10px;
+      margin: 4px 10px;
+      transition: all 0.2s ease;
+    }
+    .metisMenu li a:hover, .metisMenu li.mm-active > a {
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary-dark);
+      font-weight: 600;
+    }
+    .metisMenu li.mm-active > a .parent-icon {
+      color: var(--brand-primary);
+    }
+    #member-map {
+      height: 460px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(232, 217, 200, 0.8);
+    }
+    .map-stage.is-fullscreen,
+    #member-map-stage.is-fullscreen {
+      position: fixed;
+      inset: 12px;
+      z-index: 80;
+      background: var(--brand-card);
+      margin: 0;
+    }
+    #member-map-stage.is-fullscreen #member-map { height: calc(100vh - 110px); }
+    .maplibregl-popup-content {
+      border-radius: 14px !important;
+      padding: 10px 12px !important;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 12px 28px rgba(30, 36, 43, 0.16) !important;
+      border: 1px solid #EFE4D8;
+    }
+    .maplibregl-popup-close-button {
+      font-size: 16px;
+      padding: 4px 8px;
+    }
+    .maplibregl-ctrl-group {
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(30, 36, 43, 0.12) !important;
+    }
+    .member-dot {
+      background: linear-gradient(145deg, #F08A3C, #C8520E);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 8px 16px rgba(200, 82, 14, 0.35), 0 2px 0 rgba(255,255,255,0.35) inset;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .member-dot:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 22px rgba(200, 82, 14, 0.42);
+    }
+  </style>
+</head>
+<body class="bg-brand-surface">
+
+  <section class="wrapper">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar_wrapper" data-simplebar>
+      <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-b border-orange-100">
+        <a href="{% url 'dashboard_home' %}">
+          <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar">
+        </a>
+        <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
+          <i class="bx bx-menu"></i>
+        </div>
+      </div>
+
+      <ul class="metisMenu mm-show pt-3" id="menu">
+        <!-- 1. Home -->
+        <li>
+          <a href="{% url 'dashboard_home' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600">
+              <i class="bx bxs-home-circle"></i>
+            </div>
+            <div class="menu-title">
+              <span>Home (मुख्य पृष्ठ)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 2. Matrimonial -->
+        <li>
+          <a href="{% url 'all_profiles' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-pink-600">
+              <i class="bx bxs-heart"></i>
+            </div>
+            <div class="menu-title">
+              <span>Matrimonial (वैवाहिक)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 3. Newspaper -->
+        <li>
+          <a href="{% url 'newspaper' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-blue-600">
+              <i class="bx bxs-news"></i>
+            </div>
+            <div class="menu-title">
+              <span>Newspaper (पत्रिका)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 4. Directory -->
+        <li class="mm-active">
+          <a href="{% url 'directory' %}" class="flex items-center gap-3 font-semibold text-orange-600 bg-orange-50">
+            <div class="parent-icon text-xl text-emerald-600">
+              <i class="bx bxs-contact"></i>
+            </div>
+            <div class="menu-title">
+              <span>Directory (निर्देशिका)</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'jobs' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600">
+              <i class="bx bxs-briefcase"></i>
+            </div>
+            <div class="menu-title">
+              <span>Jobs (रोजगार)</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'onboarding' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-amber-600">
+              <i class="bx bxs-user-plus"></i>
+            </div>
+            <div class="menu-title">
+              <span>Onboarding (आमंत्रण)</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="border-t border-orange-100 my-2 pt-2"></li>
+
+        <li>
+          <a href="{% url 'logout_user' %}" class="flex items-center gap-3 text-red-600 hover:bg-red-50">
+            <div class="parent-icon text-xl text-red-600">
+              <i class="bx bx-log-out-circle"></i>
+            </div>
+            <div class="menu-title">
+              <span>Logout (लॉग आउट)</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Header Topbar -->
+    {% comment %}TOPBAR_DISABLED
+<header>
+      <div class="topbar neo-topbar px-4 py-2 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm text-2xl text-orange-600 d-lg-none" id="mobile-toggle">
+            <i class="bx bx-menu"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="neo-chip text-brand">
+              <i class="bx bxs-contact"></i>
+              सरयूपारीण परिवार संपर्क निर्देशिका
+            </span>
+          </div>
+        </div>
+
+        <div class="hidden md:flex neo-nav">
+          <a href="{% url 'dashboard_home' %}"><i class="bx bxs-home-circle"></i> Home</a>
+          <a href="{% url 'all_profiles' %}"><i class="bx bxs-heart"></i> Matrimonial</a>
+          <a href="{% url 'newspaper' %}"><i class="bx bxs-news"></i> Newspaper</a>
+          <a href="{% url 'directory' %}" class="neo-active"><i class="bx bxs-contact"></i> Directory</a>
+          <a href="{% url 'jobs' %}"><i class="bx bxs-briefcase"></i> Jobs</a>
+          <a href="{% url 'onboarding' %}"><i class="bx bxs-user-plus"></i> Onboarding</a>
+        </div>
+
+        <!-- User Profile Dropdown -->
+        <div class="user-box dropdown">
+          <a class="neo-user nav-link dropdown-toggle dropdown-toggle-nocaret text-dark p-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="w-9 h-9 rounded-full overflow-hidden border border-orange-300 bg-orange-100 flex items-center justify-center text-orange-600 font-bold">
+              {% if user_avatar %}
+                <img src="{{ user_avatar }}" class="w-full h-full object-cover" alt="{{ username }}">
+              {% else %}
+                <i class="bx bx-user text-xl"></i>
+              {% endif %}
+            </div>
+            <div class="user-info hidden sm:block text-start pe-1">
+              <p class="user-name mb-0 font-semibold text-sm text-gray-800 leading-tight">{{ username }}</p>
+              <span class="text-[11px] text-gray-500 font-medium">मान्य सदस्य</span>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-2xl p-2 mt-2">
+            <li>
+              <a href="{% url 'edit_account' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-edit text-lg text-orange-500'></i> Edit Account Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'profile' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bxs-heart text-lg text-pink-500'></i> My Matrimonial Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'directory' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-id-card text-lg text-emerald-500'></i> Member Directory
+              </a>
+            </li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <a href="{% url 'logout_user' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-red-600 hover:bg-red-50">
+                <i class='bx bx-log-out-circle text-lg'></i> Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+{% endcomment %}
+
+    {# Mobile sidebar opener (top neo bar is disabled) #}
+    <button type="button" class="btn btn-sm text-2xl text-orange-600 floating-menu-btn" id="mobile-toggle">
+      <i class="bx bx-menu"></i>
+    </button>
+
+
+    <!-- Page Content -->
+    <div class="page_wrapper">
+      <div class="page-content p-4 md:p-6 max-w-7xl mx-auto">
+
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-orange-200">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-orange-600 font-semibold mb-1">
+              <a href="{% url 'dashboard_home' %}" class="hover:underline">Home</a>
+              <i class="bx bx-chevron-right"></i>
+              <span>Directory (परिवार निर्देशिका)</span>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 montserrat flex items-center gap-2">
+              <i class="bx bxs-contact text-emerald-600"></i> सरयूपारीण परिवार निर्देशिका (Community Directory)
+            </h1>
+            <p class="text-[0.9375rem] text-gray-600">समस्त विप्र समाज बंधुओं के संपर्क, मूल गाँव, तहसील व जिले का प्रामाणिक विवरण</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+              <i class="bx bx-check-circle text-emerald-600"></i> {{ total_count }} प्रमाणित सदस्य उपलब्ध
+            </span>
+          </div>
+        </div>
+
+        <section class="bg-white rounded-3xl border border-orange-300 shadow-sm mb-8" id="member-map-stage">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-orange-100">
+            <div>
+              <h2 class="text-lg font-bold text-gray-900 montserrat mb-0">समाज कहाँ-कहाँ है (Where our members are)</h2>
+              <p class="text-[0.875rem] text-gray-500 mb-0">{{ mapped_member_count }} सदस्य, {{ map_place_count }} जिलों में। बिंदु पर लिखी संख्या उस जिले के सदस्यों की गिनती है।</p>
+            </div>
+            <button type="button" id="map-fullscreen" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold">
+              <i class="bx bx-fullscreen"></i> पूर्ण स्क्रीन
+            </button>
+          </div>
+          <div class="p-3">
+            <div id="member-map"></div>
+            {% if unmapped_members %}
+              <p class="text-xs text-gray-500 mt-2 mb-0">{{ unmapped_members }} सदस्यों का जिला मानचित्र पर नहीं है, क्योंकि जिला खाली है या अभी उस स्थान का नक्शा बिंदु नहीं जोड़ा गया।</p>
+            {% endif %}
+          </div>
+        </section>
+        {{ map_places|json_script:"member-map-data" }}
+
+        <!-- Search and Filters Card -->
+        <div class="bg-white rounded-3xl p-5 md:p-6 border border-orange-300 shadow-sm mb-8">
+          <form method="GET" action="{% url 'directory' %}" id="search-filter-form" class="space-y-4">
+            <!-- Search Input -->
+            <div class="relative">
+              <i class="bx bx-search absolute left-4 top-1/2 -translate-y-1/2 text-2xl text-gray-400"></i>
+              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="नाम, पिता का नाम, मूल गाँव, जिला, तहसील या फ़ोन नंबर से खोजें..." class="w-full pl-12 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-orange-500 focus:bg-white transition">
+            </div>
+
+            <!-- Dropdown Filters Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">जिला (District)</label>
+                <select name="district" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
+                  <option value="">सभी जिले (All Districts)</option>
+                  {% for dist in districts %}
+                    <option value="{{ dist }}" {% if selected_district == dist %}selected{% endif %}>{{ dist }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">मूल निवासी गाँव (Native Village)</label>
+                <select name="village" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
+                  <option value="">सभी गाँव (All Villages)</option>
+                  {% for vill in villages %}
+                    <option value="{{ vill }}" {% if selected_village == vill %}selected{% endif %}>{{ vill }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">तहसील (Tehsil)</label>
+                <select name="tehsil" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
+                  <option value="">सभी तहसील (All Tehsils)</option>
+                  {% for teh in tehsils %}
+                    <option value="{{ teh }}" {% if selected_tehsil == teh %}selected{% endif %}>{{ teh }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-xs text-gray-500">
+                {% if search_query or selected_district or selected_village or selected_tehsil %}
+                  फ़िल्टर सक्रिय: <strong>{{ total_count }}</strong> परिणाम
+                {% else %}
+                  कुल <strong>{{ total_count }}</strong> सदस्य सूची में
+                {% endif %}
+              </span>
+              <div class="flex gap-2">
+                {% if search_query or selected_district or selected_village or selected_tehsil %}
+                  <a href="{% url 'directory' %}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 transition">
+                    रीसेट (Clear)
+                  </a>
+                {% endif %}
+                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
+                  <i class="bx bx-filter-alt"></i> खोजें (Filter)
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Members Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8" id="members-list">
+          {% for member in members %}
+            <div class="card-hover bg-white rounded-3xl p-5 border border-orange-300 shadow-sm flex flex-col justify-between">
+              <div>
+                <!-- Top Row: Avatar & Name -->
+                <div class="flex items-start gap-4 mb-4">
+                  <div class="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center shrink-0 border-2 border-emerald-100 shadow-sm font-bold text-2xl">
+                    {% if member.profile_pic %}
+                      <img src="{{ member.profile_pic.url }}" class="w-full h-full object-cover" alt="{{ member.show_username }}">
+                    {% else %}
+                      {{ member.first_name|first|default:"वि" }}
+                    {% endif %}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-base font-bold text-gray-900 truncate montserrat">{{ member.show_username }}</h3>
+                      <span class="text-emerald-600 text-lg" title="प्रमाणित सदस्य"><i class="bx bxs-badge-check"></i></span>
+                    </div>
+                    {% if member.father_name %}
+                      <p class="text-xs text-gray-500 truncate mb-1">
+                        <span class="font-medium text-gray-600">पिता:</span> {{ member.father_name }}
+                      </p>
+                    {% endif %}
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-100">
+                      सरयूपारीण ब्राह्मण सदस्य
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Native Roots Info Chip -->
+                <div class="bg-amber-50/70 border border-amber-200/60 rounded-2xl p-3 mb-3 text-xs space-y-1">
+                  <div class="flex items-center text-amber-900 font-semibold">
+                    <i class="bx bxs-map-pin text-orange-600 me-1.5 text-sm"></i>
+                    <span>मूल गाँव:</span>
+                    <span class="ms-1 text-gray-800 font-bold">{{ member.native_village|default:"विवरण उपलब्ध नहीं" }}</span>
+                  </div>
+                  <div class="flex items-center text-gray-600 text-[11px] ps-5">
+                    <span>तहसील: <strong class="text-gray-800">{{ member.tehsil|default:"--" }}</strong></span>
+                    <span class="mx-2">•</span>
+                    <span>जिला: <strong class="text-gray-800">{{ member.district|default:"--" }}</strong></span>
+                  </div>
+                </div>
+
+                <!-- Addresses Details -->
+                <div class="space-y-1.5 text-xs text-gray-600 mb-4 ps-1">
+                  {% if member.current_address %}
+                    <div class="flex items-start gap-2">
+                      <i class="bx bx-home text-gray-400 mt-0.5"></i>
+                      <span class="line-clamp-2"><strong class="text-gray-700">वर्तमान पता:</strong> {{ member.current_address }}</span>
+                    </div>
+                  {% endif %}
+
+                  {% if member.business_address %}
+                    <div class="flex items-start gap-2">
+                      <i class="bx bx-briefcase text-gray-400 mt-0.5"></i>
+                      <span class="line-clamp-2"><strong class="text-gray-700">व्यवसाय पता:</strong> {{ member.business_address }}</span>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Action & Contact Buttons -->
+              <div class="pt-3 border-t border-gray-100 flex flex-wrap gap-2 items-center">
+                {% if member.phone_number %}
+                  <a href="tel:{{ member.phone_number }}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="bx bxs-phone-call text-base"></i> कॉल करें ({{ member.phone_number }})
+                  </a>
+                  <a href="https://wa.me/91{{ member.phone_number }}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1">
+                    <i class="bx bxl-whatsapp text-lg text-emerald-600"></i> WhatsApp
+                  </a>
+                {% else %}
+                  <span class="text-xs text-gray-400 italic">फ़ोन नंबर उपलब्ध नहीं</span>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-span-2 text-center py-16 bg-white rounded-3xl border border-dashed border-gray-300">
+              <i class="bx bx-user-x text-5xl text-gray-300 mb-2"></i>
+              <h4 class="text-base font-bold text-gray-700">कोई सदस्य नहीं मिला</h4>
+              <p class="text-xs text-gray-400 mt-1">कृपया भिन्न खोज शब्द अथवा फ़िल्टर का चयन करें।</p>
+              <a href="{% url 'directory' %}" class="mt-4 inline-block px-4 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-orange-700">
+                सभी सदस्य देखें
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if members.has_other_pages %}
+          <div class="flex justify-center mb-10">
+            <nav class="inline-flex rounded-2xl shadow-sm bg-white p-1 border border-orange-300 gap-1">
+              {% if members.has_previous %}
+                <a href="?page={{ members.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
+                  &laquo; पिछला
+                </a>
+              {% endif %}
+
+              {% for page_num in total_pages %}
+                {% if members.number == page_num %}
+                  <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white shadow-sm">
+                    {{ page_num }}
+                  </span>
+                {% else %}
+                  <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
+                    {{ page_num }}
+                  </a>
+                {% endif %}
+              {% endfor %}
+
+              {% if members.has_next %}
+                <a href="?page={{ members.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
+                  अगला &raquo;
+                </a>
+              {% endif %}
+            </nav>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="poppins">
+      <p>Copyright &copy; 2026 सरयूपारीण ब्राह्मण परिवार (Saryu Pariwar). सर्वाधिकार सुरक्षित।</p>
+    </footer>
+  </section>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="{% static 'js/script.js' %}?v=7"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script>
+    (function () {
+      var dataNode = document.getElementById('member-map-data');
+      var places = dataNode ? JSON.parse(dataNode.textContent) : [];
+
+      var map = new maplibregl.Map({
+        container: 'member-map',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [78.5, 23.5],
+        zoom: 4.6,
+        attributionControl: true,
+        scrollZoom: false
+      });
+
+      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 120 }), 'bottom-left');
+
+      var bounds = new maplibregl.LngLatBounds();
+      var hasPoints = false;
+
+      places.forEach(function (place) {
+        if (place.lng == null || place.lat == null) return;
+        hasPoints = true;
+        bounds.extend([place.lng, place.lat]);
+
+        var size = Math.min(46, Math.max(30, 26 + Number(place.count || 1) * 2));
+        var el = document.createElement('div');
+        el.className = 'member-dot';
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.fontSize = size > 36 ? '13px' : '12px';
+        el.textContent = place.count;
+
+        var popup = new maplibregl.Popup({ offset: 18, closeButton: true, maxWidth: '240px' })
+          .setHTML(
+            '<div style="min-width:140px">' +
+              '<div style="font-weight:700;color:#1E293B;margin-bottom:2px">' + place.name + '</div>' +
+              '<div style="color:#64748B;font-size:12px">' + place.count + ' सदस्य इस जिले में</div>' +
+            '</div>'
+          );
+
+        new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([place.lng, place.lat])
+          .setPopup(popup)
+          .addTo(map);
+      });
+
+      map.on('load', function () {
+        if (hasPoints) {
+          map.fitBounds(bounds, { padding: 56, maxZoom: 7.2, duration: 900 });
+        } else {
+          map.flyTo({ center: [78.5, 23.5], zoom: 4.6, duration: 700 });
+        }
+      });
+
+      var stage = document.getElementById('member-map-stage');
+      var button = document.getElementById('map-fullscreen');
+      button.addEventListener('click', function () {
+        var open = stage.classList.toggle('is-fullscreen');
+        button.innerHTML = open
+          ? '<i class="bx bx-exit-fullscreen"></i> छोटा करें'
+          : '<i class="bx bx-fullscreen"></i> पूर्ण स्क्रीन';
+        setTimeout(function () { map.resize(); }, 180);
+      });
+    })();
+  </script>
+</body>
+</html>

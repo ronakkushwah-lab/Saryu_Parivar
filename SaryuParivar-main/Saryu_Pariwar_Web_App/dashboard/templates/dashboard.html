@@ -1,0 +1,500 @@
+<!doctype html>
+{% load static %}
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - सदस्य होम (Member Home)</title>
+  <link rel="stylesheet" href="https://unpkg.com/simplebar@latest/dist/simplebar.css"/>
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=6">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=11">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=2"></script>
+  <style>
+    .poppins { font-family: 'Poppins', sans-serif; }
+    .montserrat { font-family: 'Montserrat', sans-serif; }
+    .hero-gradient { background: linear-gradient(135deg, var(--brand-primary) 0%, #F08A3C 50%, var(--brand-primary-dark) 100%); }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -5px rgba(234, 106, 26, 0.22); }
+    .sidebar_wrapper { background: var(--brand-card); border-right: 1px solid var(--brand-border); }
+    .metisMenu li a { font-family: 'Poppins', sans-serif; font-size: 15px; padding: 10px 18px; color: var(--brand-text-muted); display: flex; align-items: center; border-radius: 10px; margin: 4px 10px; transition: all 0.2s ease; }
+    .metisMenu li a:hover, .metisMenu li.mm-active > a { background: var(--brand-primary-soft); color: var(--brand-primary-dark); font-weight: 600; }
+    .metisMenu li.mm-active > a .parent-icon { color: var(--brand-primary); }
+  </style>
+</head>
+<body class="bg-brand-surface">
+
+  <section class="wrapper">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar_wrapper" data-simplebar>
+      <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-b border-orange-100">
+        <a href="{% url 'dashboard_home' %}">
+          <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar">
+        </a>
+        <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
+          <i class="bx bx-menu"></i>
+        </div>
+      </div>
+
+      <ul class="metisMenu mm-show pt-3" id="menu">
+        <!-- 1. Home -->
+        <li class="mm-active">
+          <a href="{% url 'dashboard_home' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600">
+              <i class="bx bxs-home-circle"></i>
+            </div>
+            <div class="menu-title">
+              <span>Home (मुख्य पृष्ठ)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 2. Matrimonial -->
+        <li>
+          <a href="{% url 'all_profiles' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-pink-600">
+              <i class="bx bxs-heart"></i>
+            </div>
+            <div class="menu-title">
+              <span>Matrimonial (वैवाहिक)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 3. Newspaper -->
+        <li>
+          <a href="{% url 'newspaper' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-blue-600">
+              <i class="bx bxs-news"></i>
+            </div>
+            <div class="menu-title">
+              <span>Newspaper (पत्रिका)</span>
+            </div>
+          </a>
+        </li>
+
+        <!-- 4. Directory -->
+        <li>
+          <a href="{% url 'directory' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-emerald-600">
+              <i class="bx bxs-contact"></i>
+            </div>
+            <div class="menu-title">
+              <span>Directory (निर्देशिका)</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'jobs' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600">
+              <i class="bx bxs-briefcase"></i>
+            </div>
+            <div class="menu-title">
+              <span>Jobs (रोजगार)</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'onboarding' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-amber-600">
+              <i class="bx bxs-user-plus"></i>
+            </div>
+            <div class="menu-title">
+              <span>Onboarding (आमंत्रण)</span>
+            </div>
+          </a>
+        </li>
+
+        <li class="border-t border-orange-100 my-2 pt-2"></li>
+
+        <li>
+          <a href="{% url 'logout_user' %}" class="flex items-center gap-3 text-red-600 hover:bg-red-50">
+            <div class="parent-icon text-xl text-red-600">
+              <i class="bx bx-log-out-circle"></i>
+            </div>
+            <div class="menu-title">
+              <span>Logout (लॉग आउट)</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Header Topbar -->
+    {% comment %}TOPBAR_DISABLED
+<header>
+      <div class="topbar neo-topbar px-4 py-2 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm text-2xl text-orange-600 d-lg-none" id="mobile-toggle">
+            <i class="bx bx-menu"></i>
+          </button>
+          <div class="hidden sm:flex items-center gap-2">
+            <span class="neo-chip text-brand">
+              <span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span>
+              सरयूपारीण ब्राह्मण परिवार
+            </span>
+          </div>
+        </div>
+
+        <div class="hidden md:flex neo-nav">
+          <a href="{% url 'dashboard_home' %}" class="neo-active">
+            <i class="bx bxs-home-circle"></i> Home
+          </a>
+          <a href="{% url 'all_profiles' %}">
+            <i class="bx bxs-heart"></i> Matrimonial
+          </a>
+          <a href="{% url 'newspaper' %}">
+            <i class="bx bxs-news"></i> Newspaper
+          </a>
+          <a href="{% url 'directory' %}">
+            <i class="bx bxs-contact"></i> Directory
+          </a>
+          <a href="{% url 'jobs' %}">
+            <i class="bx bxs-briefcase"></i> Jobs
+          </a>
+          <a href="{% url 'onboarding' %}">
+            <i class="bx bxs-user-plus"></i> Onboarding
+          </a>
+        </div>
+
+        <div class="user-box dropdown">
+          <a class="neo-user nav-link dropdown-toggle dropdown-toggle-nocaret text-dark p-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="w-9 h-9 rounded-full overflow-hidden border border-orange-300 bg-orange-100 flex items-center justify-center text-orange-600 font-bold">
+              {% if user_avatar %}
+                <img src="{{ user_avatar }}" class="w-full h-full object-cover" alt="{{ username }}">
+              {% else %}
+                <i class="bx bx-user text-xl"></i>
+              {% endif %}
+            </div>
+            <div class="user-info hidden sm:block text-start pe-1">
+              <p class="user-name mb-0 font-semibold text-sm text-gray-800 leading-tight">{{ username }}</p>
+              <span class="text-[11px] text-gray-500 font-medium">मान्य सदस्य</span>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-2xl p-2 mt-2">
+            <li>
+              <a href="{% url 'edit_account' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-edit text-lg text-orange-500'></i> Edit Account Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'profile' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bxs-heart text-lg text-pink-500'></i> My Matrimonial Profile
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'directory' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600">
+                <i class='bx bx-id-card text-lg text-emerald-500'></i> Member Directory
+              </a>
+            </li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <a href="{% url 'logout_user' %}" class="dropdown-item rounded-xl py-2 flex items-center gap-2 text-red-600 hover:bg-red-50">
+                <i class='bx bx-log-out-circle text-lg'></i> Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+{% endcomment %}
+
+    {# Mobile sidebar opener (top neo bar is disabled) #}
+    <button type="button" class="btn btn-sm text-2xl text-orange-600 floating-menu-btn" id="mobile-toggle">
+      <i class="bx bx-menu"></i>
+    </button>
+
+
+    <!-- Main Content Body -->
+    <div class="page_wrapper">
+      <div class="page-content p-4 md:p-6 max-w-7xl mx-auto">
+
+        <!-- Member Welcome Hero Banner -->
+        <div class="hero-gradient rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden mb-8">
+          <div class="absolute -right-10 -bottom-10 opacity-15 pointer-events-none">
+            <i class="bx bxs-sun text-[220px]"></i>
+          </div>
+          <div class="relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <span class="inline-block bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
+                  🙏 सादर जय परशुराम • स्वागतम्
+                </span>
+                <h1 class="text-2xl font-bold montserrat tracking-tight mb-2">
+                  नमस्ते, {{ username }} जी!
+                </h1>
+                <p class="text-orange-100 text-[0.9375rem] max-w-2xl leading-relaxed">
+                  सरयूपारीण ब्राह्मण समाज के डिजिटल मंच पर आपका हार्दिक स्वागत है। यहाँ से आप वैवाहिक संबंध, समाज समाचार पत्र व परिवार निर्देशिका का लाभ प्राप्त कर सकते हैं।
+                </p>
+              </div>
+
+              <!-- Profile Status Badge -->
+              <div class="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl flex flex-col items-center md:items-end justify-center shrink-0">
+                <span class="text-xs text-orange-200 uppercase font-medium">वैवाहिक बायोडाटा स्थिति</span>
+                {% if has_candidate_profile %}
+                  <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-sm">
+                    <i class="bx bx-check-circle"></i> प्रोफाइल सक्रिय (Active)
+                  </span>
+                  <a href="{% url 'profile' %}" class="mt-2 text-xs text-white underline hover:text-orange-200">
+                    बायोडाटा संपादित करें &rarr;
+                  </a>
+                {% else %}
+                  <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-gray-900 shadow-sm">
+                    <i class="bx bx-error-circle"></i> प्रोफाइल अपूर्ण
+                  </span>
+                  <a href="{% url 'profile' %}" class="mt-2 inline-block px-3 py-1 bg-white text-orange-600 rounded-lg text-xs font-bold shadow hover:bg-orange-50 transition">
+                    + बायोडाटा बनाएं
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mt-6 pt-6 border-t border-white/20">
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div class="text-xl font-extrabold">{{ total_members }}</div>
+                <div class="text-[0.8125rem] text-orange-100 font-medium mt-0.5">पंजीकृत सदस्य</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div class="text-xl font-extrabold">{{ total_candidates }}</div>
+                <div class="text-[0.8125rem] text-orange-100 font-medium mt-0.5">वैवाहिक प्रत्याशी</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div class="text-xl font-extrabold">{{ total_newspapers }}</div>
+                <div class="text-[0.8125rem] text-orange-100 font-medium mt-0.5">पत्रिका संस्करण</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div class="text-xl font-extrabold">{{ latest_events.count }}</div>
+                <div class="text-[0.8125rem] text-orange-100 font-medium mt-0.5">आगामी आयोजन</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Primary Module Navigation Cards (The Core 4 User Pages) -->
+        <div class="mb-10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-gray-900 montserrat">प्रमुख सेवाएं व अनुभाग</h2>
+              <p class="text-[0.875rem] text-gray-500">सरयूपारीण ब्राह्मण समाज के सभी मुख्य पृष्ठों पर सीधे पहुँचें</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Card 1: Matrimonial -->
+            <div class="card-hover bg-white rounded-3xl p-6 border border-orange-300 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-pink-100/60 rounded-full blur-2xl group-hover:scale-125 transition duration-500"></div>
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center text-3xl shadow-md shadow-pink-200 mb-5">
+                  <i class="bx bxs-heart"></i>
+                </div>
+                <span class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-md uppercase tracking-wider">
+                  विप्र वैवाहिक मंच
+                </span>
+                <h3 class="text-lg font-bold text-gray-900 mt-2 mb-2 montserrat">Matrimonial (वैवाहिक)</h3>
+                <p class="text-gray-600 text-[0.9375rem] leading-relaxed mb-6">
+                  समाज के सुयोग्य युवक व युवतियों के विस्तृत बायोडाटा देखें, मनपसंद जीवनसाथी खोजें तथा अपनी वैवाहिक प्रोफाइल प्रबंधित करें।
+                </p>
+              </div>
+              <div class="pt-4 border-t border-gray-100 flex flex-wrap gap-2">
+                <a href="{% url 'all_profiles' %}" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-orange-600 text-white font-semibold text-xs md:text-sm hover:bg-orange-700 shadow-sm transition">
+                  <i class="bx bx-search-alt me-1"></i> All Profiles
+                </a>
+                <a href="{% url 'profile' %}" class="py-2.5 px-4 rounded-xl bg-orange-50 text-orange-700 font-semibold text-xs md:text-sm hover:bg-orange-100 transition">
+                  <i class="bx bx-edit me-1"></i> My Profile
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 2: Newspaper -->
+            <div class="card-hover bg-white rounded-3xl p-6 border border-orange-300 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-blue-100/60 rounded-full blur-2xl group-hover:scale-125 transition duration-500"></div>
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center text-3xl shadow-md shadow-blue-200 mb-5">
+                  <i class="bx bxs-news"></i>
+                </div>
+                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md uppercase tracking-wider">
+                  ई-समाचार पत्र एवं पत्रिका
+                </span>
+                <h3 class="text-lg font-bold text-gray-900 mt-2 mb-2 montserrat">Newspaper (पत्रिका)</h3>
+                <p class="text-gray-600 text-[0.9375rem] leading-relaxed mb-6">
+                  "सरयूपारीण ब्राह्मण संदेश" पत्रिका के सभी मासिक व विशेषांक ऑनलाइन पढ़ें, संपादकीय लेख देखें और पीडीएफ डाउनलोड करें।
+                </p>
+              </div>
+              <div class="pt-4 border-t border-gray-100">
+                <a href="{% url 'newspaper' %}" class="w-full block text-center py-2.5 px-4 rounded-xl bg-blue-600 text-white font-semibold text-xs md:text-sm hover:bg-blue-700 shadow-sm transition">
+                  <i class="bx bx-book-open me-1"></i> Read Newspaper (पत्रिका पढ़ें) &rarr;
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 3: Directory -->
+            <div class="card-hover bg-white rounded-3xl p-6 border border-orange-300 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-100/60 rounded-full blur-2xl group-hover:scale-125 transition duration-500"></div>
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-3xl shadow-md shadow-emerald-200 mb-5">
+                  <i class="bx bxs-contact"></i>
+                </div>
+                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md uppercase tracking-wider">
+                  परिवार निर्देशिका
+                </span>
+                <h3 class="text-lg font-bold text-gray-900 mt-2 mb-2 montserrat">Directory (निर्देशिका)</h3>
+                <p class="text-gray-600 text-[0.9375rem] leading-relaxed mb-6">
+                  विप्र समाज के सदस्यों, उनके मूल गाँवों, तहसीलों, वर्तमान पतों व संपर्क सूत्रों की संपूर्ण निर्देशिका में खोज करें।
+                </p>
+              </div>
+              <div class="pt-4 border-t border-gray-100">
+                <a href="{% url 'directory' %}" class="w-full block text-center py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-xs md:text-sm hover:bg-emerald-700 shadow-sm transition">
+                  <i class="bx bx-group me-1"></i> Open Directory (सदस्य खोजें) &rarr;
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Live Feeds & Spotlights Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+          <!-- Left 2 Cols: Matrimonial Profiles Showcase -->
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-orange-300 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-xl">
+                  <i class="bx bxs-user-detail"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-gray-900 montserrat">नवीनतम वैवाहिक प्रत्याशी (Recent Profiles)</h3>
+                  <p class="text-xs text-gray-500">हाल ही में पंजीकृत बायोडाटा</p>
+                </div>
+              </div>
+              <a href="{% url 'all_profiles' %}" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1">
+                सभी {{ total_candidates }} देखें <i class="bx bx-right-arrow-alt"></i>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {% for candidate in recent_candidates %}
+                <div class="border border-orange-300 rounded-2xl p-3.5 bg-orange-50/30 hover:bg-white hover:shadow-md transition">
+                  <div class="flex items-start gap-3">
+                    <div class="w-16 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-orange-200">
+                      {% if candidate.marriage_profile_pic %}
+                        <img src="{{ candidate.marriage_profile_pic.url }}" class="w-full h-full object-cover" alt="" data-gender="{{ candidate.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#fce7f3;color:#db2777&quot;><i class=&quot;bx bx-female text-3xl&quot;></i></div>':'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#dbeafe;color:#2563eb&quot;><i class=&quot;bx bx-male text-3xl&quot;></i></div>'">
+                      {% elif candidate.gender == 'Female' %}
+                        <div class="w-full h-full flex items-center justify-center" style="background:#fce7f3;color:#db2777" title="Female">
+                          <i class="bx bx-female text-3xl"></i>
+                        </div>
+                      {% else %}
+                        <div class="w-full h-full flex items-center justify-center" style="background:#dbeafe;color:#2563eb" title="Male">
+                          <i class="bx bx-male text-3xl"></i>
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h4 class="text-sm font-bold text-gray-900 truncate">{{ candidate.candidate_name }}</h4>
+                      <p class="text-xs text-gray-500 mb-1">
+                        {% if candidate.age %}{{ candidate.age }} वर्ष • {% endif %}
+                        {{ candidate.gender }}
+                      </p>
+                      <div class="text-[11px] text-gray-600 space-y-0.5">
+                        <div class="truncate"><span class="font-medium">शिक्षा:</span> {{ candidate.education|truncatechars:22 }}</div>
+                        <div class="truncate"><span class="font-medium">गोत्र:</span> {{ candidate.gotra|default:"--" }}</div>
+                        <div class="truncate"><span class="font-medium">स्थान:</span> {{ candidate.city|default:"--" }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="col-span-2 text-center py-8 text-gray-400 text-sm">
+                  कोई प्रत्याशी उपलब्ध नहीं है।
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Right Col: Newspaper & Community Bulletin Spotlight -->
+          <div class="bg-white rounded-3xl p-6 border border-orange-300 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">
+                    <i class="bx bxs-news"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-gray-900 montserrat">पत्रिका विशेषांक</h3>
+                    <p class="text-[11px] text-gray-500">सरयूपारीण संदेश नवीनतम अंक</p>
+                  </div>
+                </div>
+                <a href="{% url 'newspaper' %}" class="text-xs font-bold text-blue-600 hover:text-blue-700">
+                  सभी अंक &rarr;
+                </a>
+              </div>
+
+              {% if featured_newspaper %}
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50/50 p-4 rounded-2xl border border-blue-100 mb-4">
+                  <div class="flex items-center gap-2 text-blue-700 text-xs font-semibold mb-1">
+                    <i class="bx bxs-badge-check"></i> {{ featured_newspaper.title }}
+                  </div>
+                  <h4 class="text-sm font-bold text-gray-900 mb-1">{{ featured_newspaper.edition_name }}</h4>
+                  <p class="text-xs text-gray-600 line-clamp-3 mb-3">{{ featured_newspaper.description }}</p>
+                  <a href="{% url 'newspaper' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+                    <i class="bx bx-book-reader"></i> अभी पढ़ें
+                  </a>
+                </div>
+              {% endif %}
+
+              <!-- Upcoming Events List -->
+              <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 mt-4">आगामी समाज कार्यक्रम</h4>
+              <div class="space-y-2.5">
+                {% for event in latest_events %}
+                  <div class="flex items-start gap-3 p-2.5 rounded-xl bg-orange-50/40 border border-orange-300/60">
+                    <div class="bg-orange-500 text-white rounded-lg px-2 py-1 text-center min-w-[50px] shrink-0">
+                      <span class="block text-[10px] font-bold uppercase">{{ event.date_of_event|date:"M" }}</span>
+                      <span class="block text-sm font-extrabold leading-none">{{ event.date_of_event|date:"d" }}</span>
+                    </div>
+                    <div class="min-w-0">
+                      <h5 class="text-xs font-bold text-gray-900 truncate">{{ event.title }}</h5>
+                      <p class="text-[11px] text-gray-500 truncate">{{ event.remarks|default:"समस्त समाज बंधु सादर आमंत्रित हैं।" }}</p>
+                    </div>
+                  </div>
+                {% empty %}
+                  <p class="text-xs text-gray-400 py-2">कोई आगामी कार्यक्रम दर्ज नहीं है।</p>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 mt-4">
+              <a href="{% url 'directory' %}" class="w-full block text-center py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">
+                <i class="bx bx-search-alt me-1"></i> निर्देशिका में स्वजनों को खोजें
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="poppins">
+      <p>Copyright &copy; 2026 सरयूपारीण ब्राह्मण परिवार (Saryu Pariwar). सर्वाधिकार सुरक्षित।</p>
+    </footer>
+  </section>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="{% static 'js/script.js' %}?v=7"></script>
+</body>
+</html>
