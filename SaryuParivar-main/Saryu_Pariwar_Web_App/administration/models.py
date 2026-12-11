@@ -2,6 +2,7 @@
 import string
 import random
 import uuid
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth import get_user_model
@@ -118,8 +119,10 @@ class UserOTP(models.Model):
 
     @staticmethod
     def generate_otp(user):
-        otp_code = '123456'
-        # otp_code = generate_otp_code()
+        if getattr(settings, 'FAST2SMS_API_KEY', ''):
+            otp_code = generate_otp_code()
+        else:
+            otp_code = '123456'
         expires_at = timezone.now() + timezone.timedelta(minutes=5)
         otp = UserOTP.objects.create(
             user=user,

@@ -54,6 +54,10 @@ AWS_STORAGE_BUCKET_NAME = get_env('AWS_STORAGE_BUCKET_NAME')
 AWS_S3_REGION_NAME = get_env('AWS_S3_REGION_NAME')
 AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
 
+# Fast2SMS OTP Configuration
+FAST2SMS_API_KEY = get_env('FAST2SMS_API_KEY', '')
+FAST2SMS_ROUTE = get_env('FAST2SMS_ROUTE', 'otp')
+
 
 # Application definition
 INSTALLED_APPS = [
