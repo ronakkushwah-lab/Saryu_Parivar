@@ -113,17 +113,17 @@
           {% for invite in referrals %}
             <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm shadow-sm">
               <div class="flex items-start justify-between gap-2 mb-2">
-                <div>
-                  <div class="font-semibold text-base text-slate-900">{{ invite.member.show_username }}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-base text-slate-900" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</div>
                   <div class="text-slate-600 flex items-center gap-1 mt-0.5">
-                    <i class="bx bx-phone text-orange-600"></i>
+                    <i class="bx bx-phone text-orange-600 shrink-0"></i>
                     <span>{{ invite.member.phone_number }}</span>
                   </div>
                 </div>
                 {% if invite.member.is_profile_complete %}
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap">Complete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap">Complete</span>
                 {% else %}
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">Incomplete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">Incomplete</span>
                 {% endif %}
               </div>
               <div class="flex flex-wrap gap-2 pt-2 border-t border-orange-100">
@@ -155,8 +155,8 @@
               <tbody>
                 {% for invite in referrals %}
                   <tr class="border-t">
-                    <td class="p-3">{{ invite.member.show_username }}</td>
-                    <td class="p-3">{{ invite.member.phone_number }}</td>
+                    <td class="p-3 max-w-[220px]" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</td>
+                    <td class="p-3 whitespace-nowrap">{{ invite.member.phone_number }}</td>
                     <td class="p-3">{% if invite.member.is_profile_complete %}Complete{% else %}Incomplete{% endif %}</td>
                     <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">Send message</a></td>
                   </tr>
