@@ -386,3 +386,17 @@ def logout_user(request):
     logout(request)
     messages.success(request, 'Logged out successfully.')
     return redirect('/')
+
+
+def app_version(request):
+    """Return the latest active Android APK release metadata."""
+    latest = models.AppRelease.objects.filter(is_active=True).order_by('-version_code').first()
+    if not latest:
+        return JsonResponse({'version_code': 0})
+    return JsonResponse({
+        'version_code': latest.version_code,
+        'version_name': latest.version_name,
+        'apk_url': latest.apk_url,
+        'release_notes': latest.release_notes,
+        'force_update': latest.force_update,
+    })

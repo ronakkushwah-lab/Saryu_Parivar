@@ -186,3 +186,34 @@ class Testimonial(DateFields):
 
     def __str__(self):
         return self.made_by
+
+
+class AppRelease(DateFields):
+    """Tracks Android APK releases for in-app update prompts."""
+
+    version_code = models.PositiveIntegerField(
+        unique=True,
+        help_text='Must match Android versionCode in build.gradle (e.g. 1, 2, 3).',
+    )
+    version_name = models.CharField(
+        max_length=50,
+        help_text='Human-readable version (e.g. 1.0, 1.1).',
+    )
+    apk_url = models.URLField(
+        max_length=500,
+        help_text='Direct HTTPS download link to the signed .apk (e.g. GitHub Release or S3).',
+    )
+    release_notes = models.TextField(blank=True, default='')
+    force_update = models.BooleanField(
+        default=False,
+        help_text='If checked, users cannot dismiss the update prompt.',
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = 'Android App Release'
+        verbose_name_plural = 'Android App Releases'
+        ordering = ['-version_code']
+
+    def __str__(self):
+        return f'v{self.version_name} (code {self.version_code})'

@@ -240,10 +240,18 @@ class SamajGalleryAdmin(admin.ModelAdmin):
     #     }),
     # )
 
+class AppReleaseAdmin(admin.ModelAdmin):
+    list_display = ('version_name', 'version_code', 'force_update', 'is_active', 'created_at')
+    list_filter = ('is_active', 'force_update')
+    ordering = ('-version_code',)
+    readonly_fields = ('created_at', 'updated_at')
+
+
 admin.site.register(models.CustomUser, UserAdmin)
 admin.site.register(models.SamajGallery, SamajGalleryAdmin)
 admin.site.register(models.SamajEvent, SamajEventAdmin)
 # admin.site.register(models.UserOTP)
 admin.site.register(models.Promotion)
 admin.site.register(models.Testimonial)
+admin.site.register(models.AppRelease, AppReleaseAdmin)
 # admin.site.register(UserOTP)

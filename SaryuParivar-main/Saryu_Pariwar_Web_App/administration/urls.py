@@ -14,5 +14,6 @@ urlpatterns = [
     path('send_otp/', views.send_otp, name='send_otp'),
     path('verify_otp/', views.verify_otp, name='verify_otp'),
     path('set-password/', views.set_password, name='set_password'),
-    path('logout/', login_required(views.logout_user), name='logout_user')
+    path('logout/', login_required(views.logout_user), name='logout_user'),
+    path('app-version/', views.app_version, name='app_version'),
 ]

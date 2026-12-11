@@ -21,6 +21,7 @@ class ProfileCompletionRequiredMiddleware:
                 or path.startswith('/logout')
                 or path.startswith('/static')
                 or path.startswith('/admin')
+                or path.startswith('/app-version')
             )
             if not allowed:
                 return redirect('complete_profile')

@@ -3,10 +3,6 @@
   "appName": "Saryu Parivar",
   "webDir": "www",
   "server": {
-    "url": "http://10.0.2.2:8000/",
-    "cleartext": true
-  },
-  "android": {
-    "allowMixedContent": true
+    "url": "https://saryu-parivar.onrender.com/"
   }
 }

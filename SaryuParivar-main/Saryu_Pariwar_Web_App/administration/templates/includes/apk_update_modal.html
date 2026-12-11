@@ -1,0 +1,51 @@
+<!-- In-App Android APK Update Prompt (only active inside SaryuParivarApp WebView) -->
+<div id="sp-apk-update-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.62);align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,0.25);text-align:center;">
+    <div style="font-size:18px;font-weight:700;color:#c8520e;margin-bottom:6px;">App Update Available</div>
+    <div id="sp-apk-version" style="font-size:13px;font-weight:600;color:#475569;margin-bottom:10px;"></div>
+    <p id="sp-apk-notes" style="font-size:14px;color:#334155;line-height:1.45;margin:0 0 18px;white-space:pre-line;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="sp-apk-later" type="button" style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:600;cursor:pointer;">Later</button>
+      <a id="sp-apk-download" href="#" target="_blank" rel="noopener noreferrer" style="flex:1;padding:10px 14px;border-radius:999px;background:#e66318;color:#fff;font-weight:600;text-decoration:none;display:inline-block;">Update Now</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var match = navigator.userAgent.match(/SaryuParivarApp\/(\d+)/);
+  if (!match) return;
+
+  var installedCode = parseInt(match[1], 10);
+  if (isNaN(installedCode)) return;
+
+  fetch('/app-version/', { cache: 'no-store' })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (!data || !data.version_code || data.version_code <= installedCode || !data.apk_url) return;
+      if (!data.force_update && sessionStorage.getItem('sp_apk_dismissed') === String(data.version_code)) return;
+
+      var modal = document.getElementById('sp-apk-update-modal');
+      var verEl = document.getElementById('sp-apk-version');
+      var notesEl = document.getElementById('sp-apk-notes');
+      var laterBtn = document.getElementById('sp-apk-later');
+      var dlLink = document.getElementById('sp-apk-download');
+
+      verEl.textContent = 'Version ' + (data.version_name || data.version_code);
+      notesEl.textContent = data.release_notes || 'A new version of Saryu Parivar is ready to install.';
+      dlLink.href = data.apk_url;
+
+      if (data.force_update) {
+        laterBtn.style.display = 'none';
+      } else {
+        laterBtn.onclick = function () {
+          sessionStorage.setItem('sp_apk_dismissed', String(data.version_code));
+          modal.style.display = 'none';
+        };
+      }
+
+      modal.style.display = 'flex';
+    })
+    .catch(function () {});
+})();
+</script>

@@ -24,23 +24,34 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env_vars = dotenv_values(ENV_FILE_PATH)
 
 
+def get_env(key, default=None):
+    """Read env var from process environment first, then pod.env."""
+    val = os.environ.get(key)
+    if val is None or val.strip() == '':
+        val = env_vars.get(key)
+    if val is None:
+        return default
+    val = val.strip()
+    return val if val != '' else default
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
-ENV = env_vars.get('ENV', 'Local')
-SECRET_KEY = env_vars.get('SECRET_KEY')
+ENV = get_env('ENV', 'Local')
+SECRET_KEY = get_env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env_vars.get('DEBUG') == 'True'
+DEBUG = get_env('DEBUG') == 'True'
 
-ALLOWED_HOSTS = env_vars.get('ALLOWED_HOSTS').split(',') if env_vars.get('ALLOWED_HOSTS') else []
+_allowed_hosts = get_env('ALLOWED_HOSTS', '')
+ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts.split(',') if h.strip()]
 
 # AWS Credentials
-AWS_ACCESS_KEY_ID = env_vars.get('AWS_ACCESS_KEY')
-AWS_SECRET_ACCESS_KEY = env_vars.get('AWS_SECRET_ACCESS_KEY')
-AWS_STORAGE_BUCKET_NAME = env_vars.get('AWS_STORAGE_BUCKET_NAME')
-AWS_S3_REGION_NAME = env_vars.get('AWS_S3_REGION_NAME')
+AWS_ACCESS_KEY_ID = get_env('AWS_ACCESS_KEY')
+AWS_SECRET_ACCESS_KEY = get_env('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = get_env('AWS_STORAGE_BUCKET_NAME')
+AWS_S3_REGION_NAME = get_env('AWS_S3_REGION_NAME')
 AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
 
 
@@ -100,7 +111,7 @@ LOGIN_URL = '/'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASE_URL = env_vars.get('DATABASE_URL') or os.environ.get('DATABASE_URL')
+DATABASE_URL = get_env('DATABASE_URL')
 
 if DATABASE_URL:
     DATABASES = {
@@ -156,8 +167,10 @@ JAZZMIN_SETTINGS = {
 # X_FRAME_OPTIONS = 'DENY'
 # CSRF_COOKIE_DOMAIN = "saryuparivar.com"
 # SESSION_COOKIE_DOMAIN = "saryuparivar.com"
-# CSRF_TRUSTED_ORIGINS=["https://saryuparivar.com","https://www.saryuparivar.com"]
-# SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+_csrf_origins = get_env('CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(',') if o.strip()]
+if ENV != 'Local':
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Internationalization
