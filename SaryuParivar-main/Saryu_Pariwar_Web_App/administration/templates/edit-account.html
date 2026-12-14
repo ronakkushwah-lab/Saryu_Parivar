@@ -98,11 +98,14 @@
 
     <div class="page_wrapper" style="margin-left:0;width:100%">
       <div class="page-content p-4 md:p-6 max-w-4xl mx-auto">
-        <div class="mb-4">
-          <h1 class="text-2xl font-bold montserrat mb-1" style="color:#1E293B">Edit Account Profile</h1>
-          <p class="mb-0 poppins" style="color:#64748B;font-size:0.9rem">
-            Update your member details and photo. This is your owner profile for Directory — separate from matrimonial biodata.
-          </p>
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold montserrat mb-1" style="color:#1E293B">Edit Account Profile</h1>
+            <p class="mb-0 poppins" style="color:#64748B;font-size:0.9rem">
+              Update your member details and photo. This is your owner profile for Directory — separate from matrimonial biodata.
+            </p>
+          </div>
+          {% include 'includes/lang_toggle.html' %}
         </div>
 
         {% if messages %}
@@ -204,5 +207,6 @@
       </div>
     </div>
   </section>
+  <script src="{% static 'js/i18n.js' %}?v=2"></script>
 </body>
 </html>

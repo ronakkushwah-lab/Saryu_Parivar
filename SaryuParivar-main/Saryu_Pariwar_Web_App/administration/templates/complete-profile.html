@@ -23,7 +23,8 @@
     <div class="container m-auto">
       <div class="grid grid-cols-2 items-center py-3">
         <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Parivar">
-        <div class="text-end">
+        <div class="text-end flex items-center justify-end gap-2">
+          {% include 'includes/lang_toggle.html' %}
           <a href="{% url 'logout_user' %}" class="border border-brand-primary py-2.5 px-5 rounded-3xl text-brand poppins">Logout</a>
         </div>
       </div>
@@ -111,5 +112,6 @@
       </form>
     </div>
   </section>
+  <script src="{% static 'js/i18n.js' %}?v=2"></script>
 </body>
 </html>
