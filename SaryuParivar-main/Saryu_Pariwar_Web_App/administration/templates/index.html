@@ -200,12 +200,6 @@
           {% endif %}
           <p id="otp_send_status" class="mx-1 text-sm text-red-600" hidden></p>
 
-          <div class="flex gap-2 mb-3 mx-1">
-            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="password-panel" id="tab-password">Password</button>
-            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="otp-panel" id="tab-otp">First-time OTP</button>
-            <button type="button" class="auth-tab flex-1 py-2 rounded-full text-sm font-semibold border" data-panel="forgot-panel" id="tab-forgot">Forgot</button>
-          </div>
-
           <!-- Password login -->
           <div id="password-panel" class="auth-panel mx-1">
             <form method="post" action="{% url 'login_with_password' %}">
@@ -215,7 +209,10 @@
               <label class="block text-xs font-semibold text-gray-500 mb-1">Password</label>
               <input type="password" name="password" class="w-full p-2 border rounded-xl mb-3" placeholder="Your password" minlength="8" required>
               <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A">Login</button>
-              <p class="text-xs text-gray-500 mt-3 mb-0 text-center">New member? Use <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('otp-panel')">First-time OTP</button></p>
+              <div class="flex flex-col items-center gap-1.5 mt-3 text-xs text-gray-500">
+                <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('forgot-panel')">Forgot password?</button>
+                <p class="m-0">New member? Use <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('otp-panel')">First-time OTP</button></p>
+              </div>
             </form>
           </div>
 
@@ -224,12 +221,14 @@
             <form method="post" action="{% url 'verify_otp' %}">
               {% csrf_token %}
               <input type="hidden" name="purpose" value="first">
+              <p class="text-xs font-semibold text-gray-600 mb-2">First-time OTP Login</p>
               <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
               <input type="text" name="otp_phone_number" id="phone-number" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
               <label class="block text-xs font-semibold text-gray-500 mb-1" id="otp-label" hidden>OTP</label>
               <input type="text" name="otp" id="otp_box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
               <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="request-otp-button" onclick="request_otp('first')">Request OTP</button>
               <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="verify-otp-button" hidden>Verify OTP & set password</button>
+              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')">← Back to Login</button></p>
             </form>
           </div>
 
@@ -238,6 +237,7 @@
             <form method="post" action="{% url 'verify_otp' %}">
               {% csrf_token %}
               <input type="hidden" name="purpose" value="forgot">
+              <p class="text-xs font-semibold text-gray-600 mb-1">Reset Password</p>
               <p class="text-xs text-gray-500 mb-3">OTP is sent only to your registered mobile number.</p>
               <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
               <input type="text" name="otp_phone_number" id="forgot-phone" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
@@ -245,6 +245,7 @@
               <input type="text" name="otp" id="forgot-otp-box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
               <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="forgot-request-otp-button" onclick="request_otp('forgot')">Send OTP</button>
               <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="forgot-verify-otp-button" hidden>Verify OTP & reset password</button>
+              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')">← Back to Login</button></p>
             </form>
           </div>
         </div>
@@ -293,26 +294,23 @@
 
     function showAuthPanel(panelId) {
       document.querySelectorAll('.auth-panel').forEach(function (el) { el.hidden = true; });
-      document.querySelectorAll('.auth-tab').forEach(function (el) {
-        el.style.background = '#fff';
-        el.style.color = '#64748B';
-        el.style.borderColor = '#E2E6EC';
-      });
       var panel = document.getElementById(panelId);
       if (panel) panel.hidden = false;
-      var tab = document.querySelector('.auth-tab[data-panel="' + panelId + '"]');
-      if (tab) {
-        tab.style.background = '#FFF3EB';
-        tab.style.color = '#C8520E';
-        tab.style.borderColor = '#F0C9A8';
+
+      var statusEl = document.getElementById('otp_send_status');
+      if (statusEl) statusEl.hidden = true;
+
+      var loginPhone = document.getElementById('login-phone');
+      if (loginPhone && loginPhone.value) {
+        if (panelId === 'otp-panel') {
+          var otpPhone = document.getElementById('phone-number');
+          if (otpPhone && !otpPhone.value) otpPhone.value = loginPhone.value;
+        } else if (panelId === 'forgot-panel') {
+          var forgotPhone = document.getElementById('forgot-phone');
+          if (forgotPhone && !forgotPhone.value) forgotPhone.value = loginPhone.value;
+        }
       }
     }
-
-    document.querySelectorAll('.auth-tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        showAuthPanel(btn.getAttribute('data-panel'));
-      });
-    });
     showAuthPanel('password-panel');
 
     function request_otp(purpose) {
