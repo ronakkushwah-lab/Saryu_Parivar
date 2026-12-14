@@ -65,10 +65,11 @@
         <a href="/">
           <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36">
         </a>
-        <div class="btns text-end sm:flex sm:justify-end block">
-          <button class="border-solid border-[1px] border-[#f97718] py-2.5 px-5 rounded-3xl bg-[#f97718] text-[#fff] items-stretch hover:bg-white hover:text-[#f97718] transition ease-in-out sm:me-2 mb-[8px] sm:mb-0 login" type="button" data-bs-toggle="modal" data-bs-target="#loginForm">Login</button>
+        <div class="btns text-end flex items-center justify-end gap-2">
+          {% include 'includes/lang_toggle.html' %}
+          <button class="border-solid border-[1px] border-[#f97718] py-2.5 px-5 rounded-3xl bg-[#f97718] text-[#fff] items-stretch hover:bg-white hover:text-[#f97718] transition ease-in-out sm:me-2 login" type="button" data-bs-toggle="modal" data-bs-target="#loginForm" data-i18n="home_login_btn">Login</button>
         </div>
-        <p class="col-span-2 text-end poppins text-sm text-gray-600 mb-0">New members join by invitation from an existing member.</p>
+        <p class="col-span-2 text-end poppins text-sm text-gray-600 mb-0" data-i18n="home_invite_note">New members join by invitation from an existing member.</p>
         {% if messages %}
           {% for message in messages %}
             <p class="col-span-2 text-end poppins text-sm mb-0">{{ message }}</p>
@@ -191,7 +192,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="text-2xl font-semibold montserrat mb-0">Login</h2>
+          <h2 class="text-2xl font-semibold montserrat mb-0" data-i18n="login_title">Login</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body poppins">
@@ -204,14 +205,14 @@
           <div id="password-panel" class="auth-panel mx-1">
             <form method="post" action="{% url 'login_with_password' %}">
               {% csrf_token %}
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Mobile number (10 digits)</label>
-              <input type="text" name="phone_number" id="login-phone" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Password</label>
-              <input type="password" name="password" class="w-full p-2 border rounded-xl mb-3" placeholder="Your password" minlength="8" required>
-              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A">Login</button>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="login_mobile_label">Mobile number (10 digits)</label>
+              <input type="text" name="phone_number" id="login-phone" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" data-i18n-placeholder="login_mobile_ph" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="login_password_label">Password</label>
+              <input type="password" name="password" class="w-full p-2 border rounded-xl mb-3" placeholder="Your password" data-i18n-placeholder="login_password_ph" minlength="8" required>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" data-i18n="login_submit">Login</button>
               <div class="flex flex-col items-center gap-1.5 mt-3 text-xs text-gray-500">
-                <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('forgot-panel')">Forgot password?</button>
-                <p class="m-0">New member? Use <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('otp-panel')">First-time OTP</button></p>
+                <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('forgot-panel')" data-i18n="login_forgot_link">Forgot password?</button>
+                <p class="m-0"><span data-i18n="login_new_member">New member? Use</span> <button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('otp-panel')" data-i18n="login_first_otp_link">First-time OTP</button></p>
               </div>
             </form>
           </div>
@@ -221,14 +222,14 @@
             <form method="post" action="{% url 'verify_otp' %}">
               {% csrf_token %}
               <input type="hidden" name="purpose" value="first">
-              <p class="text-xs font-semibold text-gray-600 mb-2">First-time OTP Login</p>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
-              <input type="text" name="otp_phone_number" id="phone-number" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
-              <label class="block text-xs font-semibold text-gray-500 mb-1" id="otp-label" hidden>OTP</label>
-              <input type="text" name="otp" id="otp_box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
-              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="request-otp-button" onclick="request_otp('first')">Request OTP</button>
-              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="verify-otp-button" hidden>Verify OTP & set password</button>
-              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')">← Back to Login</button></p>
+              <p class="text-xs font-semibold text-gray-600 mb-2" data-i18n="otp_first_heading">First-time OTP Login</p>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="otp_reg_mobile_label">Registered mobile (10 digits)</label>
+              <input type="text" name="otp_phone_number" id="phone-number" value="{{ invite_phone|default:'' }}" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" data-i18n-placeholder="login_mobile_ph" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" id="otp-label" hidden data-i18n="otp_label">OTP</label>
+              <input type="text" name="otp" id="otp_box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" data-i18n-placeholder="otp_ph" minlength="6" maxlength="6" hidden>
+              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="request-otp-button" onclick="request_otp('first')" data-i18n="otp_request_btn">Request OTP</button>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="verify-otp-button" hidden data-i18n="otp_verify_set_btn">Verify OTP & set password</button>
+              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')" data-i18n="btn_back_login">← Back to Login</button></p>
             </form>
           </div>
 
@@ -237,15 +238,15 @@
             <form method="post" action="{% url 'verify_otp' %}">
               {% csrf_token %}
               <input type="hidden" name="purpose" value="forgot">
-              <p class="text-xs font-semibold text-gray-600 mb-1">Reset Password</p>
-              <p class="text-xs text-gray-500 mb-3">OTP is sent only to your registered mobile number.</p>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">Registered mobile (10 digits)</label>
-              <input type="text" name="otp_phone_number" id="forgot-phone" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" minlength="10" maxlength="10" pattern="\d{10}" required>
-              <label class="block text-xs font-semibold text-gray-500 mb-1" id="forgot-otp-label" hidden>OTP</label>
-              <input type="text" name="otp" id="forgot-otp-box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" minlength="6" maxlength="6" hidden>
-              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="forgot-request-otp-button" onclick="request_otp('forgot')">Send OTP</button>
-              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="forgot-verify-otp-button" hidden>Verify OTP & reset password</button>
-              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')">← Back to Login</button></p>
+              <p class="text-xs font-semibold text-gray-600 mb-1" data-i18n="forgot_heading">Reset Password</p>
+              <p class="text-xs text-gray-500 mb-3" data-i18n="forgot_hint">OTP is sent only to your registered mobile number.</p>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="otp_reg_mobile_label">Registered mobile (10 digits)</label>
+              <input type="text" name="otp_phone_number" id="forgot-phone" class="w-full p-2 border rounded-xl mb-3" placeholder="10-digit mobile" data-i18n-placeholder="login_mobile_ph" minlength="10" maxlength="10" pattern="\d{10}" required>
+              <label class="block text-xs font-semibold text-gray-500 mb-1" id="forgot-otp-label" hidden data-i18n="otp_label">OTP</label>
+              <input type="text" name="otp" id="forgot-otp-box" class="w-full p-2 border rounded-xl mb-3" placeholder="6-digit OTP" data-i18n-placeholder="otp_ph" minlength="6" maxlength="6" hidden>
+              <button type="button" class="w-full rounded-full py-2.5 font-semibold text-white mb-2" style="background:#1E293B" id="forgot-request-otp-button" onclick="request_otp('forgot')" data-i18n="forgot_send_btn">Send OTP</button>
+              <button type="submit" class="w-full rounded-full py-2.5 font-semibold text-white" style="background:#EA6A1A" id="forgot-verify-otp-button" hidden data-i18n="forgot_verify_btn">Verify OTP & reset password</button>
+              <p class="text-xs text-gray-500 mt-3 mb-0 text-center"><button type="button" class="text-orange-600 font-semibold" onclick="showAuthPanel('password-panel')" data-i18n="btn_back_login">← Back to Login</button></p>
             </form>
           </div>
         </div>
@@ -426,6 +427,7 @@
 
     getDeviceToken();
   </script> -->
+  <script src="{% static 'js/i18n.js' %}?v=1"></script>
   {% include 'includes/apk_update_modal.html' %}
 </body>
 </html>

@@ -30,6 +30,7 @@
     <div class="sidebar_wrapper" data-simplebar>
       <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-b border-orange-100">
         <a href="{% url 'dashboard_home' %}"><img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar"></a>
+        {% include 'includes/lang_toggle.html' %}
       </div>
       <ul class="metisMenu mm-show pt-3" id="menu">
         <li><a href="{% url 'dashboard_home' %}" class="flex items-center gap-3"><div class="parent-icon text-xl text-orange-600"><i class="bx bxs-home-circle"></i></div><div class="menu-title"><span>Home (मुख्य पृष्ठ)</span></div></a></li>
@@ -75,22 +76,22 @@
 
     <div class="page_wrapper">
       <div class="page-content p-4 pt-16 lg:pt-4">
-        <h1 class="text-2xl font-bold montserrat mb-2">Onboard a new member</h1>
-        <p class="text-gray-600 poppins text-[0.9375rem] mb-4">Enter their name and mobile number. They will receive an invite link and finish the full registration themselves after OTP login.</p>
+        <h1 class="text-2xl font-bold montserrat mb-2" data-i18n="onboard_title">Onboard a new member</h1>
+        <p class="text-gray-600 poppins text-[0.9375rem] mb-4" data-i18n="onboard_subtitle">Enter their name and mobile number. They will receive an invite link and finish the full registration themselves after OTP login.</p>
 
         <form method="post" class="bg-white border border-orange-300 rounded-3xl p-4 mb-4 max-w-xl">
           {% csrf_token %}
           <div class="mb-3">
-            <label for="name" class="poppins">Name</label>
-            <input type="text" name="name" id="name" value="{{ form.name.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="Full name" required>
+            <label for="name" class="poppins" data-i18n="onboard_name_label">Name</label>
+            <input type="text" name="name" id="name" value="{{ form.name.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="Full name" data-i18n-placeholder="onboard_name_ph" required>
             {% for error in form.name.errors %}<p class="text-red-600 text-sm">{{ error }}</p>{% endfor %}
           </div>
           <div class="mb-3">
-            <label for="phone_number" class="poppins">Phone Number</label>
-            <input type="text" name="phone_number" id="phone_number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="10-digit mobile" minlength="10" maxlength="10" required>
+            <label for="phone_number" class="poppins" data-i18n="onboard_phone_label">Phone Number</label>
+            <input type="text" name="phone_number" id="phone_number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="10-digit mobile" data-i18n-placeholder="onboard_phone_ph" minlength="10" maxlength="10" required>
             {% for error in form.phone_number.errors %}<p class="text-red-600 text-sm">{{ error }}</p>{% endfor %}
           </div>
-          <button type="submit" class="bg-[#f97718] text-white py-2.5 px-6 rounded-3xl poppins">Create invite</button>
+          <button type="submit" class="bg-[#f97718] text-white py-2.5 px-6 rounded-3xl poppins" data-i18n="onboard_create_btn">Create invite</button>
         </form>
 
         {% if created_invite %}
@@ -106,7 +107,7 @@
           </div>
         {% endif %}
 
-        <h2 class="text-xl montserrat mb-3">People you have referred</h2>
+        <h2 class="text-xl montserrat mb-3" data-i18n="onboard_referred_title">People you have referred</h2>
 
         <!-- Mobile Cards -->
         <div class="md:hidden space-y-3">
@@ -121,22 +122,22 @@
                   </div>
                 </div>
                 {% if invite.member.is_profile_complete %}
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap">Complete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap" data-i18n="onboard_complete">Complete</span>
                 {% else %}
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap">Incomplete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap" data-i18n="onboard_incomplete">Incomplete</span>
                 {% endif %}
               </div>
               <div class="flex flex-wrap gap-2 pt-2 border-t border-orange-100">
-                <a class="flex-1 text-center bg-[#f97718] text-white py-2 px-3 rounded-2xl text-xs font-medium no-underline" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">
+                <a class="flex-1 text-center bg-[#f97718] text-white py-2 px-3 rounded-2xl text-xs font-medium no-underline" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" data-i18n="onboard_whatsapp_btn">
                   Send WhatsApp Invite
                 </a>
-                <button type="button" class="border border-orange-300 text-slate-700 py-2 px-3 rounded-2xl text-xs font-medium" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy Link', 1500);">
+                <button type="button" class="border border-orange-300 text-slate-700 py-2 px-3 rounded-2xl text-xs font-medium" data-i18n="onboard_copy_btn" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => window.SaryuI18n ? window.SaryuI18n.apply() : (this.textContent='Copy Link'), 1500);">
                   Copy Link
                 </button>
               </div>
             </div>
           {% empty %}
-            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm text-slate-600">No referrals yet.</div>
+            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm text-slate-600" data-i18n="onboard_empty">No referrals yet.</div>
           {% endfor %}
         </div>
 
@@ -146,10 +147,10 @@
             <table class="w-full poppins text-sm">
               <thead class="bg-orange-50">
                 <tr>
-                  <th class="text-left p-3">Name</th>
-                  <th class="text-left p-3">Phone</th>
-                  <th class="text-left p-3">Profile</th>
-                  <th class="text-left p-3">Invite</th>
+                  <th class="text-left p-3" data-i18n="onboard_col_name">Name</th>
+                  <th class="text-left p-3" data-i18n="onboard_col_phone">Phone</th>
+                  <th class="text-left p-3" data-i18n="onboard_col_profile">Profile</th>
+                  <th class="text-left p-3" data-i18n="onboard_col_invite">Invite</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,11 +158,11 @@
                   <tr class="border-t">
                     <td class="p-3 max-w-[220px]" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</td>
                     <td class="p-3 whitespace-nowrap">{{ invite.member.phone_number }}</td>
-                    <td class="p-3">{% if invite.member.is_profile_complete %}Complete{% else %}Incomplete{% endif %}</td>
-                    <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener">Send message</a></td>
+                    <td class="p-3">{% if invite.member.is_profile_complete %}<span data-i18n="onboard_complete">Complete</span>{% else %}<span data-i18n="onboard_incomplete">Incomplete</span>{% endif %}</td>
+                    <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" data-i18n="onboard_whatsapp_btn">Send WhatsApp Invite</a></td>
                   </tr>
                 {% empty %}
-                  <tr><td class="p-3" colspan="4">No referrals yet.</td></tr>
+                  <tr><td class="p-3" colspan="4" data-i18n="onboard_empty">No referrals yet.</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -175,5 +176,6 @@
   <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
   <script src="{% static 'js/script.js' %}?v=7"></script>
+  <script src="{% static 'js/i18n.js' %}?v=1"></script>
 </body>
 </html>

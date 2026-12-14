@@ -38,8 +38,11 @@
         <a href="{% url 'dashboard_home' %}">
           <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar">
         </a>
-        <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
-          <i class="bx bx-menu"></i>
+        <div class="d-flex align-items-center gap-2">
+          {% include 'includes/lang_toggle.html' %}
+          <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
+            <i class="bx bx-menu"></i>
+          </div>
         </div>
       </div>
 
@@ -496,6 +499,7 @@
   <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
   <script src="{% static 'js/script.js' %}?v=7"></script>
+  <script src="{% static 'js/i18n.js' %}?v=1"></script>
   {% include 'includes/apk_update_modal.html' %}
 </body>
 </html>

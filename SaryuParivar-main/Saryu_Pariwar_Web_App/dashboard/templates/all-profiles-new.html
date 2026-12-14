@@ -1083,8 +1083,11 @@
                   <div>
                     <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36">
                   </div>
-                  <div class="toggle-icon m-auto">
-                    <i class="bx bx-arrow-to-left" id="btn"></i>
+                  <div class="d-flex align-items-center gap-2">
+                    {% include 'includes/lang_toggle.html' %}
+                    <div class="toggle-icon m-auto">
+                      <i class="bx bx-arrow-to-left" id="btn"></i>
+                    </div>
                   </div>
                 </div>
                 <ul class="metisMenu mm-show" id="menu">
@@ -2198,5 +2201,6 @@
       filter_marriage_profiles(1);
     });
   </script>
+  <script src="{% static 'js/i18n.js' %}?v=1"></script>
 </body>
 </html>
