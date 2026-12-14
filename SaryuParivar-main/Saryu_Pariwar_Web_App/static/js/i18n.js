@@ -50,6 +50,23 @@
     document.head.appendChild(style);
   }
 
+  function applyViaCombo(target) {
+    var attempts = 0;
+    function tryApply() {
+      var combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = target;
+        combo.dispatchEvent(new Event('change'));
+        return;
+      }
+      if (attempts < 20) {
+        attempts++;
+        setTimeout(tryApply, 100);
+      }
+    }
+    tryApply();
+  }
+
   function initGoogleTranslate(lang) {
     if (!document.getElementById('google_translate_element')) {
       var holder = document.createElement('div');
@@ -58,20 +75,21 @@
       document.body.appendChild(holder);
     }
 
-    // Flip source pageLanguage based on target so mixed English+Hindi pages translate 100% both ways
-    var pageLang = lang === 'hi' ? 'en' : 'hi';
-    setGoogTransCookie('/' + pageLang + '/' + lang);
+    setGoogTransCookie(lang === 'hi' ? '/en/hi' : '/en/en');
 
     window.googleTranslateElementInit = function () {
       if (!window.google || !window.google.translate) return;
       new window.google.translate.TranslateElement(
         {
-          pageLanguage: pageLang,
+          pageLanguage: 'en',
           includedLanguages: 'en,hi',
           autoDisplay: false
         },
         'google_translate_element'
       );
+      if (getLang() === 'hi') {
+        applyViaCombo('hi');
+      }
     };
 
     if (!document.getElementById('sp-gt-script')) {
@@ -88,9 +106,9 @@
     try {
       localStorage.setItem(STORAGE_KEY, target);
     } catch (e) {}
-    var pageLang = target === 'hi' ? 'en' : 'hi';
-    setGoogTransCookie('/' + pageLang + '/' + target);
-    window.location.reload();
+    setGoogTransCookie(target === 'hi' ? '/en/hi' : '/en/en');
+    updateToggleUI(target);
+    applyViaCombo(target);
   }
 
   function toggleLang() {
