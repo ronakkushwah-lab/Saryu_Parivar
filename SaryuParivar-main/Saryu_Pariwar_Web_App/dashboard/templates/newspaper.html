@@ -318,7 +318,10 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs shadow flex items-center gap-1.5 transition" data-bs-toggle="modal" data-bs-target="#readerModal">
+                  <button type="button" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs shadow flex items-center gap-1.5 transition"
+                    data-title="{{ featured_newspaper.title }} - {{ featured_newspaper.edition_name }}"
+                    data-pdf="{% if featured_newspaper.pdf_file %}{{ featured_newspaper.pdf_file.url }}{% elif featured_newspaper.external_url %}{{ featured_newspaper.external_url }}{% endif %}"
+                    onclick="openPaperReader(this)">
                     <i class="bx bx-book-open text-base"></i> ई-पेपर पढ़ें
                   </button>
                   <a href="#archives" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5">
@@ -440,12 +443,25 @@
                 </div>
 
                 <div class="pt-3 border-t border-gray-100 flex gap-2">
-                  <button type="button" class="flex-1 py-2 px-3 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition flex items-center justify-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#readerModal">
+                  <button type="button" class="flex-1 py-2 px-3 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition flex items-center justify-center gap-1 shadow-sm"
+                    data-title="{{ paper.title }} - {{ paper.edition_name }}"
+                    data-pdf="{% if paper.pdf_file %}{{ paper.pdf_file.url }}{% elif paper.external_url %}{{ paper.external_url }}{% endif %}"
+                    onclick="openPaperReader(this)">
                     <i class="bx bx-book-open"></i> पढ़ें
                   </button>
-                  <button type="button" class="py-2 px-3 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition flex items-center justify-center gap-1" onclick="alert('पीडीएफ डाउनलोड शीघ्र ही उपलब्ध होगा!')">
-                    <i class="bx bx-download"></i> PDF
-                  </button>
+                  {% if paper.pdf_file %}
+                    <a href="{{ paper.pdf_file.url }}" download class="py-2 px-3 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition flex items-center justify-center gap-1 no-underline">
+                      <i class="bx bx-download"></i> PDF
+                    </a>
+                  {% elif paper.external_url %}
+                    <a href="{{ paper.external_url }}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition flex items-center justify-center gap-1 no-underline">
+                      <i class="bx bx-download"></i> PDF
+                    </a>
+                  {% else %}
+                    <button type="button" class="py-2 px-3 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold hover:bg-orange-100 transition flex items-center justify-center gap-1" onclick="alert('PDF not uploaded for this edition yet.')">
+                      <i class="bx bx-download"></i> PDF
+                    </button>
+                  {% endif %}
                 </div>
               </div>
             {% empty %}
@@ -503,11 +519,11 @@
     <div class="modal fade" id="readerModal" tabindex="-1" aria-labelledby="readerModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden">
-          <div class="modal-header bg-slate-900 text-white px-6 py-4">
-            <div class="flex items-center gap-3">
-              <i class="bx bxs-book-reader text-2xl text-amber-400"></i>
-              <div>
-                <h5 class="modal-title font-bold text-base leading-tight" id="readerModalLabel">
+          <div class="modal-header bg-slate-900 text-white px-4 md:px-6 py-3 md:py-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <i class="bx bxs-book-reader text-2xl text-amber-400 shrink-0"></i>
+              <div class="min-w-0">
+                <h5 class="modal-title font-bold text-sm md:text-base leading-tight truncate" id="readerModalLabel">
                   {{ featured_newspaper.title }} - {{ featured_newspaper.edition_name }}
                 </h5>
                 <span class="text-xs text-gray-400">ई-पत्रिका ऑनलाइन पाठक (Digital E-Paper Viewer)</span>
@@ -515,57 +531,24 @@
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body p-6 bg-slate-100 max-h-[75vh] overflow-y-auto">
-            <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-2xl p-6 md:p-10 border border-gray-200">
-              <div class="text-center border-b-2 border-black pb-4 mb-6">
-                <span class="text-xs text-gray-500 tracking-widest uppercase font-semibold">॥ श्री गणेशाय नमः • ॐ नमः शिवाय ॥</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold newspaper-font text-red-800 mt-1 mb-1">सरयूपारीण ब्राह्मण संदेश</h2>
-                <div class="text-xs font-bold text-gray-600 uppercase tracking-wider border-t border-b border-gray-300 py-1 mt-2 flex justify-between">
-                  <span>संस्करण: {{ featured_newspaper.edition_date|date:"d F, Y" }}</span>
-                  <span>अखिल भारतीय सरयूपारीण ब्राह्मण समाज</span>
-                  <span>पृष्ठ संख्या: 1 / {{ featured_newspaper.pages_count|default:"16" }}</span>
-                </div>
-              </div>
-
-              <div class="space-y-6 text-gray-800">
-                <div>
-                  <h3 class="text-xl font-bold text-gray-900 mb-2">दीपावली एवं सामाजिक समरसता सम्मेलन का भव्य आयोजन</h3>
-                  <p class="text-sm leading-relaxed text-justify mb-3">
-                    सरयूपारीण ब्राह्मण समाज के तत्वावधान में आयोजित होने वाले वार्षिक पारिवारिक मिलन समारोह में संपूर्ण प्रदेश से विप्र परिवारों की सहभागिता सुनिश्चित हुई है। इस अवसर पर समाज के वरिष्ठ समाजसेवियों, विदुषी माताओं तथा मेधावी युवाओं को विशेष सम्मान से नवाजा जाएगा।
-                  </p>
-                  <p class="text-sm leading-relaxed text-justify">
-                    संपादक महोदय ने अपने उद्गार में व्यक्त किया कि वर्तमान समय में समाज की एकता ही हमारी सबसे बड़ी शक्ति है। वैवाहिक परिचय मंच एवं परिवार निर्देशिका के माध्यम से दूर-दराज में बसे हमारे स्वजन एक-दूसरे से निरंतर जुड़े रह सकते हैं।
-                  </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-orange-50 p-4 rounded-xl border border-orange-200">
-                  <div>
-                    <h4 class="font-bold text-sm text-orange-900 mb-1">📌 वैवाहिक परिचय सम्मेलन</h4>
-                    <p class="text-xs text-gray-700">
-                      आगामी माह में आयोजित होने वाले परिचय सम्मेलन हेतु 500 से अधिक प्रत्याशियों का पंजीयन पूर्ण हो चुका है। अधिक जानकारी पोर्टल के Matrimonial खंड में उपलब्ध है।
-                    </p>
-                  </div>
-                  <div>
-                    <h4 class="font-bold text-sm text-orange-900 mb-1">📌 परिवार निर्देशिका अद्यतनीकरण</h4>
-                    <p class="text-xs text-gray-700">
-                      सभी विप्र बंधु अपनी नवीनतम पारिवारिक जानकारी व मूल गाँव का विवरण पोर्टल के Directory अनुभाग में अवश्य अद्यतन करें।
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-500">
-                सरयूपारीण ब्राह्मण परिवार डिजिटल प्रकाशन • सर्वाधिकार सुरक्षित
-              </div>
+          <div class="modal-body p-3 md:p-6 bg-slate-100 max-h-[75vh] overflow-y-auto text-center">
+            <div id="pdf-loading" class="py-12 text-sm text-gray-600 font-medium">Loading e-paper...</div>
+            <canvas id="pdf-canvas" class="mx-auto shadow-lg rounded-xl bg-white max-w-full" style="display:none;"></canvas>
+            <div id="pdf-fallback" class="py-12 text-sm text-gray-600" style="display:none;">
+              PDF preview is not available for this edition. You can use the Download button below if a link is attached.
             </div>
           </div>
-          <div class="modal-footer bg-white border-t border-gray-200 justify-between px-6 py-3">
-            <span class="text-xs text-gray-500 font-medium">ई-पेपर पाठक • पृष्ठ 1/{{ featured_newspaper.pages_count|default:"16" }}</span>
+          <div class="modal-footer bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 px-4 md:px-6 py-3">
+            <div class="flex items-center gap-2">
+              <button type="button" id="pdf-prev" class="btn btn-sm btn-outline-secondary rounded-lg" disabled>← Prev</button>
+              <span class="text-xs text-gray-600 font-semibold">Page <span id="pdf-page-num">1</span> / <span id="pdf-page-count">1</span></span>
+              <button type="button" id="pdf-next" class="btn btn-sm btn-outline-secondary rounded-lg" disabled>Next →</button>
+            </div>
             <div class="flex gap-2">
               <button type="button" class="btn btn-sm btn-outline-secondary rounded-lg" data-bs-dismiss="modal">बंद करें (Close)</button>
-              <button type="button" class="btn btn-sm btn-primary bg-orange-600 border-orange-600 rounded-lg" onclick="alert('पूर्ण संस्करण डाउनलोड प्रारंभ हो रहा है...')">
+              <a id="pdf-download-link" href="#" download class="btn btn-sm btn-primary bg-orange-600 border-orange-600 rounded-lg text-white no-underline">
                 <i class="bx bx-download me-1"></i> पूर्ण अंक डाउनलोड करें
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -582,6 +565,127 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    (function () {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      var pdfDoc = null;
+      var pageNum = 1;
+      var pageRendering = false;
+      var pageNumPending = null;
+
+      function updateNavButtons() {
+        var prevBtn = document.getElementById('pdf-prev');
+        var nextBtn = document.getElementById('pdf-next');
+        var numEl = document.getElementById('pdf-page-num');
+        var countEl = document.getElementById('pdf-page-count');
+        if (!pdfDoc) {
+          prevBtn.disabled = true;
+          nextBtn.disabled = true;
+          numEl.textContent = '1';
+          countEl.textContent = '1';
+          return;
+        }
+        numEl.textContent = String(pageNum);
+        countEl.textContent = String(pdfDoc.numPages);
+        prevBtn.disabled = pageNum <= 1;
+        nextBtn.disabled = pageNum >= pdfDoc.numPages;
+      }
+
+      function renderPage(num) {
+        pageRendering = true;
+        pdfDoc.getPage(num).then(function (page) {
+          var canvas = document.getElementById('pdf-canvas');
+          var ctx = canvas.getContext('2d');
+          var containerWidth = Math.min(canvas.parentElement.clientWidth - 16, 860);
+          var baseViewport = page.getViewport({ scale: 1 });
+          var scale = containerWidth > 200 ? (containerWidth / baseViewport.width) : 1.2;
+          var viewport = page.getViewport({ scale: scale });
+
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+
+          page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
+            pageRendering = false;
+            canvas.style.display = 'block';
+            document.getElementById('pdf-loading').style.display = 'none';
+            if (pageNumPending !== null) {
+              var next = pageNumPending;
+              pageNumPending = null;
+              renderPage(next);
+            }
+          });
+        });
+        updateNavButtons();
+      }
+
+      function queueRenderPage(num) {
+        if (pageRendering) {
+          pageNumPending = num;
+        } else {
+          renderPage(num);
+        }
+      }
+
+      document.getElementById('pdf-prev').addEventListener('click', function () {
+        if (!pdfDoc || pageNum <= 1) return;
+        pageNum--;
+        queueRenderPage(pageNum);
+      });
+
+      document.getElementById('pdf-next').addEventListener('click', function () {
+        if (!pdfDoc || pageNum >= pdfDoc.numPages) return;
+        pageNum++;
+        queueRenderPage(pageNum);
+      });
+
+      window.openPaperReader = function (btn) {
+        var title = btn.getAttribute('data-title') || 'Saryu Parivar E-Paper';
+        var pdfUrl = (btn.getAttribute('data-pdf') || '').trim();
+
+        document.getElementById('readerModalLabel').textContent = title;
+        var dlLink = document.getElementById('pdf-download-link');
+        var loadingEl = document.getElementById('pdf-loading');
+        var canvasEl = document.getElementById('pdf-canvas');
+        var fallbackEl = document.getElementById('pdf-fallback');
+
+        pdfDoc = null;
+        pageNum = 1;
+        canvasEl.style.display = 'none';
+        fallbackEl.style.display = 'none';
+        updateNavButtons();
+
+        if (pdfUrl) {
+          dlLink.href = pdfUrl;
+          dlLink.style.display = 'inline-block';
+        } else {
+          dlLink.href = '#';
+          dlLink.style.display = 'none';
+        }
+
+        var modalEl = document.getElementById('readerModal');
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+        if (!pdfUrl || !window.pdfjsLib) {
+          loadingEl.style.display = 'none';
+          fallbackEl.style.display = 'block';
+          return;
+        }
+
+        loadingEl.style.display = 'block';
+        pdfjsLib.getDocument(pdfUrl).promise.then(function (doc) {
+          pdfDoc = doc;
+          renderPage(1);
+        }).catch(function () {
+          loadingEl.style.display = 'none';
+          fallbackEl.style.display = 'block';
+        });
+      };
+    })();
+  </script>
   <script src="{% static 'js/script.js' %}?v=7"></script>
   <script src="{% static 'js/i18n.js' %}?v=1"></script>
 </body>
