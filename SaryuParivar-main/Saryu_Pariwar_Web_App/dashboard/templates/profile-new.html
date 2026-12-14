@@ -35,11 +35,8 @@
                   <div>
                     <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36">
                   </div>
-                  <div class="d-flex align-items-center gap-2">
-                    {% include 'includes/lang_toggle.html' %}
-                    <div class="toggle-icon m-auto">
-                      <i class="bx bx-arrow-to-left" id="btn"></i>
-                    </div>
+                  <div class="toggle-icon m-auto">
+                    <i class="bx bx-arrow-to-left" id="btn"></i>
                   </div>
                 </div>
                 <ul class="metisMenu mm-show" id="menu">
@@ -126,6 +123,9 @@
                     </a>
                   </li>
                 </ul>
+                <div style="display:flex;justify-content:center;padding:12px 4px;">
+                  {% include 'includes/lang_toggle.html' %}
+                </div>
               </div>              
             </div>
           </div>

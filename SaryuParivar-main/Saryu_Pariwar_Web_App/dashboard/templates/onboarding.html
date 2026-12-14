@@ -30,7 +30,6 @@
     <div class="sidebar_wrapper" data-simplebar>
       <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-b border-orange-100">
         <a href="{% url 'dashboard_home' %}"><img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar"></a>
-        {% include 'includes/lang_toggle.html' %}
       </div>
       <ul class="metisMenu mm-show pt-3" id="menu">
         <li><a href="{% url 'dashboard_home' %}" class="flex items-center gap-3"><div class="parent-icon text-xl text-orange-600"><i class="bx bxs-home-circle"></i></div><div class="menu-title"><span>Home (मुख्य पृष्ठ)</span></div></a></li>
@@ -42,6 +41,9 @@
         <li class="border-t border-orange-100 my-2 pt-2"></li>
         <li><a href="{% url 'logout_user' %}" class="flex items-center gap-3 text-red-600"><div class="parent-icon text-xl text-red-600"><i class="bx bx-log-out-circle"></i></div><div class="menu-title"><span>Logout (लॉग आउट)</span></div></a></li>
       </ul>
+      <div style="display:flex;justify-content:center;padding:12px 4px;">
+        {% include 'includes/lang_toggle.html' %}
+      </div>
     </div>
 
     {% comment %}TOPBAR_DISABLED

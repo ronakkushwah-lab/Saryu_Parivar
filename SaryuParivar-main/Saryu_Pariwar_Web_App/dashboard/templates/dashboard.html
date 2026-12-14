@@ -38,11 +38,8 @@
         <a href="{% url 'dashboard_home' %}">
           <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar">
         </a>
-        <div class="d-flex align-items-center gap-2">
-          {% include 'includes/lang_toggle.html' %}
-          <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
-            <i class="bx bx-menu"></i>
-          </div>
+        <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
+          <i class="bx bx-menu"></i>
         </div>
       </div>
 
@@ -130,6 +127,9 @@
           </a>
         </li>
       </ul>
+      <div style="display:flex;justify-content:center;padding:12px 4px;">
+        {% include 'includes/lang_toggle.html' %}
+      </div>
     </div>
 
     <!-- Header Topbar -->

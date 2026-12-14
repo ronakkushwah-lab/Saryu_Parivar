@@ -45,8 +45,7 @@
     style.textContent = [
       '.goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #google_translate_element, .goog-te-gadget, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }',
       'body { top: 0px !important; position: static !important; }',
-      '.goog-text-highlight { background: transparent !important; box-shadow: none !important; }',
-      '.wrapper.toggled .sidebar-header [data-lang-toggle] { position: fixed; top: 14px; right: 18px; z-index: 1050; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }'
+      '.goog-text-highlight { background: transparent !important; box-shadow: none !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
