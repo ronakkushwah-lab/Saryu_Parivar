@@ -1,10 +1,225 @@
+/* Saryu Parivar Admin Theme — matches static/css/brand.css */
+:root {
+  --sp-primary: #EA6A1A;
+  --sp-primary-dark: #C8520E;
+  --sp-secondary: #2B4C7E;
+  --sp-surface: #FFF6EF;
+  --sp-card: #FFFCF9;
+  --sp-text: #1E242B;
+  --sp-muted: #5C6672;
+  --sp-border: #E8DFD6;
+  --sp-success: #1E7E48;
+  --sp-soft: #FFF3EB;
+}
+
+body,
+.content-wrapper {
+  background:
+    radial-gradient(1100px 520px at 8% -8%, rgba(234, 106, 26, 0.10), transparent 58%),
+    radial-gradient(900px 480px at 100% 0%, rgba(43, 76, 126, 0.05), transparent 52%),
+    var(--sp-surface) !important;
+  color: var(--sp-text);
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+}
+
+/* Navbar & Brand Header */
+.main-header.navbar {
+  background-color: var(--sp-card) !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+  box-shadow: 0 2px 12px rgba(30, 36, 43, 0.04);
+}
+
+.main-sidebar {
+  background-color: var(--sp-card) !important;
+  border-right: 1px solid var(--sp-border) !important;
+  box-shadow: none !important;
+}
+
+.brand-link {
+  background-color: var(--sp-card) !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+  color: var(--sp-text) !important;
+  font-weight: 700 !important;
+}
+
+.brand-link .brand-image {
+  max-height: 36px !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+
+/* Sidebar Navigation */
+.nav-sidebar .nav-header {
+  color: var(--sp-muted) !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 0.9rem;
+}
+
+.nav-sidebar .nav-item > .nav-link {
+  border-radius: 10px !important;
+  margin: 2px 10px !important;
+  color: var(--sp-text) !important;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-sidebar .nav-item > .nav-link:hover {
+  background-color: var(--sp-soft) !important;
+  color: var(--sp-primary-dark) !important;
+}
+
+.nav-sidebar .nav-item > .nav-link.active,
+.sidebar-light-orange .nav-sidebar > .nav-item > .nav-link.active {
+  background: linear-gradient(135deg, var(--sp-primary), var(--sp-primary-dark)) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(234, 106, 26, 0.25) !important;
+}
+
+.nav-sidebar .nav-item > .nav-link.active i {
+  color: #ffffff !important;
+}
+
+.nav-sidebar .nav-item > .nav-link i {
+  color: var(--sp-primary);
+}
+
+/* Cards & Panels */
+.card,
+.info-box,
+.small-box {
+  background-color: var(--sp-card) !important;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(30, 36, 43, 0.05) !important;
+}
+
+.card-header {
+  background-color: var(--sp-soft) !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+  font-weight: 700;
+  color: var(--sp-text);
+}
+
+/* Links & Accents */
+a {
+  color: var(--sp-primary-dark);
+}
+a:hover {
+  color: var(--sp-primary);
+}
+
+.breadcrumb-item.active {
+  color: var(--sp-muted);
+}
+
+/* Buttons */
+.btn-primary,
+.btn-warning,
+input[type="submit"].default {
+  background: linear-gradient(135deg, var(--sp-primary), var(--sp-primary-dark)) !important;
+  border-color: var(--sp-primary-dark) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.btn-primary:hover,
+.btn-warning:hover,
+input[type="submit"].default:hover {
+  filter: brightness(0.95);
+}
+
+.btn-success {
+  background-color: var(--sp-success) !important;
+  border-color: var(--sp-success) !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+.btn-info {
+  background-color: var(--sp-secondary) !important;
+  border-color: var(--sp-secondary) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+.btn-xs {
+  border-radius: 999px !important;
+  padding: 0.22rem 0.65rem !important;
+}
+
+/* Tables & Forms */
+.table thead th {
+  background-color: var(--sp-soft) !important;
+  color: var(--sp-text) !important;
+  border-bottom: 1px solid var(--sp-border) !important;
+  font-weight: 600;
+}
+
+.table td,
+.table th {
+  border-top: 1px solid var(--sp-border) !important;
+}
+
+.form-control,
+select.form-control,
+.select2-selection {
+  border-radius: 10px !important;
+  border: 1px solid var(--sp-border) !important;
+  background-color: #ffffff !important;
+}
+
+.form-control:focus {
+  border-color: var(--sp-primary) !important;
+  box-shadow: 0 0 0 3px rgba(234, 106, 26, 0.16) !important;
+}
+
+/* Recent Actions Timeline */
+.timeline > div > .timeline-item {
+  background: var(--sp-card) !important;
+  border: 1px solid var(--sp-border) !important;
+  border-radius: 12px !important;
+}
+
+.timeline > div > i {
+  background-color: var(--sp-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Login Page */
+body.login-page {
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(234, 106, 26, 0.14), transparent 60%),
+    var(--sp-surface) !important;
+}
+
+.login-box .card {
+  border-radius: 22px !important;
+  padding: 0.5rem;
+}
+
 .login-logo img {
-    width: 400px;
-    height: auto; /* Maintains the aspect ratio */
+  width: 140px;
+  height: auto;
 }
 
 .login-logo picture {
-    display: flex; /* Optional, ensures proper layout */
-    justify-content: center; /* Centers the image horizontally */
-    align-items: center; /* Centers the image vertically if needed */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.main-footer {
+  background-color: var(--sp-card) !important;
+  border-top: 1px solid var(--sp-border) !important;
+  color: var(--sp-muted) !important;
 }
