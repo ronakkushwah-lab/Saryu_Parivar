@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -68,8 +69,9 @@ def _redirect_authenticated(user):
 
 
 def build_referral_invite(request, new_user):
+    had_token = bool(new_user.invite_token)
     new_user.ensure_invite_token()
-    if new_user.invite_token and not models.CustomUser.objects.filter(pk=new_user.pk, invite_token=new_user.invite_token).exists():
+    if not had_token and new_user.invite_token:
         new_user.save(update_fields=['invite_token'])
     link = request.build_absolute_uri(
         reverse('invite_login', kwargs={'token': new_user.invite_token})
@@ -192,15 +194,46 @@ def onboarding(request):
             created_invite = build_referral_invite(request, new_user)
             form = OnboardingForm()
 
+    base_referrals = request.user.referrals.select_related('referred_by').order_by('-date_joined', '-id')
+    total_referrals = base_referrals.count()
+    completed_referrals = base_referrals.filter(is_profile_complete=True).count()
+    pending_referrals = total_referrals - completed_referrals
+
+    q = (request.GET.get('q') or '').strip()
+    referrals_qs = base_referrals
+    if q:
+        referrals_qs = referrals_qs.filter(
+            Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(phone_number__icontains=q)
+        )
+
+    page = request.GET.get('page', 1)
+    paginator = Paginator(referrals_qs, 12)
+    try:
+        referrals_page = paginator.page(page)
+    except PageNotAnInteger:
+        referrals_page = paginator.page(1)
+    except EmptyPage:
+        referrals_page = paginator.page(paginator.num_pages)
+
     referrals = [
         build_referral_invite(request, person)
-        for person in request.user.referrals.all().order_by('-date_joined')
+        for person in referrals_page.object_list
     ]
     user_avatar = request.user.profile_pic.url if request.user.profile_pic else ''
     return render(request, 'onboarding.html', {
         'form': form,
         'created_invite': created_invite,
         'referrals': referrals,
+        'page_obj': referrals_page,
+        'total_referrals': total_referrals,
+        'completed_referrals': completed_referrals,
+        'pending_referrals': pending_referrals,
+        'filtered_count': paginator.count,
+        'start_index': referrals_page.start_index() if paginator.count else 0,
+        'end_index': referrals_page.end_index() if paginator.count else 0,
+        'elided_pages': paginator.get_elided_page_range(referrals_page.number, on_each_side=1, on_ends=1),
+        'ellipsis_token': paginator.ELLIPSIS,
+        'search_query': q,
         'username': request.user.show_username(),
         'user_avatar': user_avatar,
         'active_tab': 'onboarding',

@@ -77,99 +77,219 @@
 
 
     <div class="page_wrapper">
-      <div class="page-content p-4 pt-16 lg:pt-4">
-        <h1 class="text-2xl font-bold montserrat mb-2" data-i18n="onboard_title">Onboard a new member</h1>
-        <p class="text-gray-600 poppins text-[0.9375rem] mb-4" data-i18n="onboard_subtitle">Enter their name and mobile number. They will receive an invite link and finish the full registration themselves after OTP login.</p>
+      <div class="page-content p-4 md:p-6 max-w-7xl mx-auto">
 
-        <form method="post" class="bg-white border border-orange-300 rounded-3xl p-4 mb-4 max-w-xl">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label for="name" class="poppins" data-i18n="onboard_name_label">Name</label>
-            <input type="text" name="name" id="name" value="{{ form.name.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="Full name" data-i18n-placeholder="onboard_name_ph" required>
-            {% for error in form.name.errors %}<p class="text-red-600 text-sm">{{ error }}</p>{% endfor %}
-          </div>
-          <div class="mb-3">
-            <label for="phone_number" class="poppins" data-i18n="onboard_phone_label">Phone Number</label>
-            <input type="text" name="phone_number" id="phone_number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full p-2 border-b border-black poppins" placeholder="10-digit mobile" data-i18n-placeholder="onboard_phone_ph" minlength="10" maxlength="10" required>
-            {% for error in form.phone_number.errors %}<p class="text-red-600 text-sm">{{ error }}</p>{% endfor %}
-          </div>
-          <button type="submit" class="bg-[#f97718] text-white py-2.5 px-6 rounded-3xl poppins" data-i18n="onboard_create_btn">Create invite</button>
-        </form>
-
-        {% if created_invite %}
-          <div class="bg-white border border-amber-200 rounded-3xl p-4 mb-4 max-w-3xl">
-            <h2 class="text-xl montserrat mb-2">Invite ready for {{ created_invite.member.show_username }}</h2>
-            <p class="poppins text-sm mb-2">Referred by you. Profile status: incomplete until they finish registration.</p>
-            <textarea id="invite-message" class="w-full border p-3 poppins text-sm mb-3" rows="4" readonly>{{ created_invite.message }}</textarea>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" class="border border-black py-2 px-4 rounded-3xl poppins" onclick="navigator.clipboard.writeText(document.getElementById('invite-message').value)">Copy message</button>
-              <a class="bg-black text-white py-2 px-4 rounded-3xl poppins" href="{{ created_invite.whatsapp_url }}" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <!-- Header & Referral Stats -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#EFE4D8]">
+          <div>
+            <div class="flex items-center gap-1.5 text-xs text-orange-600 font-semibold mb-1">
+              <a href="{% url 'dashboard_home' %}" class="hover:underline no-underline text-orange-600">Home</a>
+              <i class="bx bx-chevron-right"></i>
+              <span class="text-gray-500">Onboarding</span>
             </div>
-            <p class="poppins text-sm mt-3 break-all">Login link: <a href="{{ created_invite.link }}">{{ created_invite.link }}</a></p>
+            <h1 class="text-2xl md:text-[1.65rem] font-bold text-gray-900 montserrat flex items-center gap-2.5 mb-1" data-i18n="onboard_title">
+              <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 inline-flex items-center justify-center text-xl shrink-0">
+                <i class="bx bxs-user-plus"></i>
+              </span>
+              <span>Onboard a New Member</span>
+            </h1>
+            <p class="text-xs md:text-sm text-gray-500 mb-0" data-i18n="onboard_subtitle">Enter their name and mobile number. They will receive an invite link to log in and complete their profile.</p>
           </div>
-        {% endif %}
 
-        <h2 class="text-xl montserrat mb-3" data-i18n="onboard_referred_title">People you have referred</h2>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs font-semibold text-gray-700">
+              Total Referred: <strong class="text-orange-600">{{ total_referrals }}</strong>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+              Complete: <strong>{{ completed_referrals }}</strong>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+              Pending: <strong>{{ pending_referrals }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Invite Form + Ready Invite Card -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-start">
+          <form method="post" class="{% if created_invite %}lg:col-span-6{% else %}lg:col-span-6{% endif %} bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+            {% csrf_token %}
+            <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Create Personal Invite</h2>
+            <div class="mb-3.5">
+              <label for="name" class="block text-xs font-semibold text-gray-700 mb-1 poppins" data-i18n="onboard_name_label">Full Name</label>
+              <input type="text" name="name" id="name" value="{{ form.name.value|default_if_none:'' }}" class="w-full px-3.5 py-2.5 bg-white border border-[#EFE4D8] focus:border-orange-500 outline-none rounded-xl text-sm poppins" placeholder="Full name" data-i18n-placeholder="onboard_name_ph" required>
+              {% for error in form.name.errors %}<p class="text-red-600 text-xs mt-1 mb-0">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="mb-4">
+              <label for="phone_number" class="block text-xs font-semibold text-gray-700 mb-1 poppins" data-i18n="onboard_phone_label">Mobile Number</label>
+              <input type="text" name="phone_number" id="phone_number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full px-3.5 py-2.5 bg-white border border-[#EFE4D8] focus:border-orange-500 outline-none rounded-xl text-sm poppins" placeholder="10-digit mobile number" data-i18n-placeholder="onboard_phone_ph" minlength="10" maxlength="10" required>
+              {% for error in form.phone_number.errors %}<p class="text-red-600 text-xs mt-1 mb-0">{{ error }}</p>{% endfor %}
+            </div>
+            <button type="submit" class="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs md:text-sm py-2.5 px-6 rounded-xl shadow-sm transition border-0 poppins" data-i18n="onboard_create_btn">
+              <i class="bx bx-send me-1"></i> Create Invite
+            </button>
+          </form>
+
+          {% if created_invite %}
+            <div class="lg:col-span-6 bg-[#FFFDF9] border border-emerald-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center gap-2 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1">
+                <i class="bx bxs-check-circle text-base"></i> Invite Created
+              </div>
+              <h2 class="text-base font-bold text-gray-900 montserrat mb-1">Invite ready for {{ created_invite.member.show_username }}</h2>
+              <p class="poppins text-xs text-gray-500 mb-3">Referred by you. Status stays incomplete until they finish registration.</p>
+              <textarea id="invite-message" class="w-full bg-white border border-[#EFE4D8] rounded-xl p-3 poppins text-xs text-gray-700 mb-3" rows="3" readonly>{{ created_invite.message }}</textarea>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="bg-white border border-[#EFE4D8] hover:bg-orange-50 text-gray-700 font-semibold text-xs py-2 px-4 rounded-xl poppins" onclick="navigator.clipboard.writeText(document.getElementById('invite-message').value); this.textContent='Copied!';">Copy Message</button>
+                <a class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 px-4 rounded-xl poppins no-underline inline-flex items-center gap-1" href="{{ created_invite.whatsapp_url }}" target="_blank" rel="noopener">
+                  <i class="bx bxl-whatsapp text-base"></i> Send on WhatsApp
+                </a>
+              </div>
+              <p class="poppins text-xs text-gray-500 mt-3 mb-0 break-all">Login link: <a href="{{ created_invite.link }}" class="text-orange-600 underline">{{ created_invite.link }}</a></p>
+            </div>
+          {% else %}
+            <div class="lg:col-span-6 bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+              <h2 class="text-base font-bold text-gray-900 montserrat mb-2">How Member Onboarding Works</h2>
+              <ul class="space-y-2.5 text-xs md:text-sm text-gray-600 poppins list-none p-0 m-0">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                  <span>Enter your relative or friend's <strong>full name</strong> and <strong>10-digit mobile number</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                  <span>Share the generated <strong>WhatsApp invite</strong> or <strong>login link</strong> directly with them.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                  <span>Track their profile completion status below in real time.</span>
+                </li>
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- People Referred Section Header + Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg md:text-xl font-bold text-gray-900 montserrat mb-0" data-i18n="onboard_referred_title">People You Have Referred</h2>
+            <p class="text-xs text-gray-500 mb-0">
+              {% if filtered_count %}Showing {{ start_index }}–{{ end_index }} of {{ filtered_count }} referred member{{ filtered_count|pluralize }}{% else %}No referred members found{% endif %}
+            </p>
+          </div>
+          <form method="GET" action="{% url 'onboarding' %}" class="flex items-center gap-2">
+            <div class="relative">
+              <i class="bx bx-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              <input type="text" name="q" value="{{ search_query }}" placeholder="Search name or phone..." class="pl-9 pr-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs focus:outline-none focus:border-orange-500">
+            </div>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold border-0">Search</button>
+            {% if search_query %}
+              <a href="{% url 'onboarding' %}" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8] text-gray-600 text-xs font-semibold no-underline">Clear</a>
+            {% endif %}
+          </form>
+        </div>
 
         <!-- Mobile Cards -->
-        <div class="md:hidden space-y-3">
+        <div class="md:hidden space-y-3 mb-6">
           {% for invite in referrals %}
-            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm shadow-sm">
-              <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-4 poppins text-sm shadow-sm">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="font-semibold text-base text-slate-900" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</div>
-                  <div class="text-slate-600 flex items-center gap-1 mt-0.5">
+                  <div class="font-bold text-sm text-slate-900" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</div>
+                  <div class="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
                     <i class="bx bx-phone text-orange-600 shrink-0"></i>
                     <span>{{ invite.member.phone_number }}</span>
                   </div>
                 </div>
                 {% if invite.member.is_profile_complete %}
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 whitespace-nowrap" data-i18n="onboard_complete">Complete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap" data-i18n="onboard_complete">Complete</span>
                 {% else %}
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap" data-i18n="onboard_incomplete">Incomplete</span>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" data-i18n="onboard_incomplete">Incomplete</span>
                 {% endif %}
               </div>
-              <div class="flex flex-wrap gap-2 pt-2 border-t border-orange-100">
-                <a class="flex-1 text-center bg-[#f97718] text-white py-2 px-3 rounded-2xl text-xs font-medium no-underline" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" data-i18n="onboard_whatsapp_btn">
+              <div class="flex flex-wrap gap-2 pt-2.5 border-t border-[#F3E9DE]">
+                <a class="flex-1 text-center bg-orange-600 text-white py-2 px-3 rounded-xl text-xs font-semibold no-underline" href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" data-i18n="onboard_whatsapp_btn">
                   Send WhatsApp Invite
                 </a>
-                <button type="button" class="border border-orange-300 text-slate-700 py-2 px-3 rounded-2xl text-xs font-medium" data-i18n="onboard_copy_btn" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => window.SaryuI18n ? window.SaryuI18n.apply() : (this.textContent='Copy Link'), 1500);">
+                <button type="button" class="bg-white border border-[#EFE4D8] text-slate-700 py-2 px-3 rounded-xl text-xs font-semibold" data-i18n="onboard_copy_btn" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => window.SaryuI18n ? window.SaryuI18n.apply() : (this.textContent='Copy Link'), 1500);">
                   Copy Link
                 </button>
               </div>
             </div>
           {% empty %}
-            <div class="bg-white border border-orange-300 rounded-2xl p-4 poppins text-sm text-slate-600" data-i18n="onboard_empty">No referrals yet.</div>
+            <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-4 poppins text-sm text-slate-600" data-i18n="onboard_empty">No referrals yet.</div>
           {% endfor %}
         </div>
 
         <!-- Desktop Table -->
-        <div class="hidden md:block bg-white border border-orange-300 rounded-3xl overflow-hidden">
+        <div class="hidden md:block bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl overflow-hidden shadow-sm mb-6">
           <div class="overflow-x-auto">
             <table class="w-full poppins text-sm">
-              <thead class="bg-orange-50">
+              <thead class="bg-orange-50/70 border-b border-[#EFE4D8]">
                 <tr>
-                  <th class="text-left p-3" data-i18n="onboard_col_name">Name</th>
-                  <th class="text-left p-3" data-i18n="onboard_col_phone">Phone</th>
-                  <th class="text-left p-3" data-i18n="onboard_col_profile">Profile</th>
-                  <th class="text-left p-3" data-i18n="onboard_col_invite">Invite</th>
+                  <th class="text-left p-3.5 text-xs font-bold uppercase tracking-wider text-gray-600" data-i18n="onboard_col_name">Name</th>
+                  <th class="text-left p-3.5 text-xs font-bold uppercase tracking-wider text-gray-600" data-i18n="onboard_col_phone">Phone</th>
+                  <th class="text-left p-3.5 text-xs font-bold uppercase tracking-wider text-gray-600" data-i18n="onboard_col_profile">Profile Status</th>
+                  <th class="text-right p-3.5 text-xs font-bold uppercase tracking-wider text-gray-600" data-i18n="onboard_col_invite">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {% for invite in referrals %}
-                  <tr class="border-t">
-                    <td class="p-3 max-w-[220px]" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</td>
-                    <td class="p-3 whitespace-nowrap">{{ invite.member.phone_number }}</td>
-                    <td class="p-3">{% if invite.member.is_profile_complete %}<span data-i18n="onboard_complete">Complete</span>{% else %}<span data-i18n="onboard_incomplete">Incomplete</span>{% endif %}</td>
-                    <td class="p-3"><a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" data-i18n="onboard_whatsapp_btn">Send WhatsApp Invite</a></td>
+                  <tr class="border-t border-[#F3E9DE] hover:bg-orange-50/30 transition">
+                    <td class="p-3.5 font-semibold text-gray-900 max-w-[240px]" style="overflow-wrap:anywhere;">{{ invite.member.show_username }}</td>
+                    <td class="p-3.5 text-gray-600 whitespace-nowrap">{{ invite.member.phone_number }}</td>
+                    <td class="p-3.5">
+                      {% if invite.member.is_profile_complete %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" data-i18n="onboard_complete">Complete</span>
+                      {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200" data-i18n="onboard_incomplete">Incomplete</span>
+                      {% endif %}
+                    </td>
+                    <td class="p-3.5 text-right whitespace-nowrap">
+                      <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#EFE4D8] text-gray-700 text-xs font-semibold hover:bg-orange-50 mr-1.5" onclick="navigator.clipboard.writeText('{{ invite.link|escapejs }}'); this.textContent='Copied!'; setTimeout(() => { this.textContent='Copy Link'; }, 1500);">
+                        Copy Link
+                      </button>
+                      <a href="{{ invite.whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold no-underline" data-i18n="onboard_whatsapp_btn">
+                        <i class="bx bxl-whatsapp text-sm"></i> WhatsApp Invite
+                      </a>
+                    </td>
                   </tr>
                 {% empty %}
-                  <tr><td class="p-3" colspan="4" data-i18n="onboard_empty">No referrals yet.</td></tr>
+                  <tr><td class="p-6 text-center text-gray-500" colspan="4" data-i18n="onboard_empty">No referrals yet.</td></tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
         </div>
+
+        <!-- Smart Compact Pagination -->
+        {% if page_obj.has_other_pages %}
+          <div class="flex flex-col items-center gap-2 mb-8">
+            <nav aria-label="Referrals pagination">
+              <ul class="inline-flex flex-wrap items-center justify-center gap-1.5 list-none p-0 m-0">
+                {% if page_obj.has_previous %}
+                  <li><a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline"><i class="bx bx-chevron-left"></i> Prev</a></li>
+                {% else %}
+                  <li><span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300"><i class="bx bx-chevron-left"></i> Prev</span></li>
+                {% endif %}
+
+                {% for page_num in elided_pages %}
+                  {% if page_num == ellipsis_token %}
+                    <li class="px-1.5 text-gray-400 font-bold text-xs">…</li>
+                  {% elif page_obj.number == page_num %}
+                    <li><span class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%);">{{ page_num }}</span></li>
+                  {% else %}
+                    <li><a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">{{ page_num }}</a></li>
+                  {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                  <li><a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">Next <i class="bx bx-chevron-right"></i></a></li>
+                {% else %}
+                  <li><span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300">Next <i class="bx bx-chevron-right"></i></span></li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+        {% endif %}
+
       </div>
     </div>
   </section>
