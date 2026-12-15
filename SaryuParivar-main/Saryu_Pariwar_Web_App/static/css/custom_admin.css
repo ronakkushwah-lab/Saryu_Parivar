@@ -140,7 +140,14 @@ input[type="submit"].default:hover {
 .btn-success {
   background-color: var(--sp-success) !important;
   border-color: var(--sp-success) !important;
+  color: #ffffff !important;
   border-radius: 999px !important;
+  font-weight: 600 !important;
+}
+
+.btn-danger {
+  border-radius: 999px !important;
+  color: #ffffff !important;
   font-weight: 600 !important;
 }
 
@@ -170,12 +177,26 @@ input[type="submit"].default:hover {
   border-top: 1px solid var(--sp-border) !important;
 }
 
-.form-control,
+.form-control:not(.btn),
 select.form-control,
 .select2-selection {
   border-radius: 10px !important;
   border: 1px solid var(--sp-border) !important;
   background-color: #ffffff !important;
+}
+
+.main-sidebar .user-panel .fa-user-circle {
+  color: var(--sp-primary) !important;
+}
+
+.main-sidebar .user-panel .info a {
+  color: var(--sp-text) !important;
+  font-weight: 600;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--sp-primary-dark) !important;
+  font-weight: 700;
 }
 
 .form-control:focus {
