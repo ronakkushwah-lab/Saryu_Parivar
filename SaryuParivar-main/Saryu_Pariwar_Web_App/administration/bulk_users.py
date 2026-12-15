@@ -1,7 +1,11 @@
 import csv
 import io
+import random
+import string
+import uuid
 
 import openpyxl
+from django.contrib.auth.hashers import make_password
 
 from .models import CustomUser
 
@@ -135,6 +139,16 @@ def _iter_csv_rows(raw_bytes):
         yield line_number, row
 
 
+def _make_unique_username(first_name, phone, existing_usernames):
+    base = f'{first_name.lower()}_{phone}'
+    username = base
+    while username in existing_usernames:
+        suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
+        username = f'{base}_{suffix}'
+    existing_usernames.add(username)
+    return username
+
+
 def register_from_csv(uploaded_file, referred_by=None):
     raw = uploaded_file.read()
     filename = (getattr(uploaded_file, 'name', '') or '').lower()
@@ -143,8 +157,7 @@ def register_from_csv(uploaded_file, referred_by=None):
     else:
         row_iter = _iter_csv_rows(raw)
 
-    created = []
-    errors = []
+    parsed_rows = []
     checked_headers = False
     for line_number, row in row_iter:
         normalized = _normalize_row(row)
@@ -154,23 +167,83 @@ def register_from_csv(uploaded_file, referred_by=None):
                 raise ValueError('The file must include name and phone_number columns.')
         if not any(normalized.values()):
             continue
-        try:
-            ref_user = referred_by
-            if ref_user is None:
-                ref_id = normalized.get('referred_by_id', '')
-                ref_phone = normalize_phone(normalized.get('referred_by_phone', ''))
-                if ref_id and ref_id.isdigit():
-                    ref_user = CustomUser.objects.filter(pk=int(ref_id)).first()
-                elif ref_phone:
-                    ref_user = CustomUser.objects.filter(phone_number=ref_phone).first()
-            user = register_member(
-                normalized.get('name', ''),
-                normalized.get('phone_number', ''),
-                details=normalized,
-                referred_by=ref_user,
-            )
-        except ValueError as exc:
-            errors.append(f'Row {line_number}: {exc}')
+        parsed_rows.append((line_number, normalized))
+
+    if not parsed_rows:
+        return [], []
+
+    existing_phones = set(
+        CustomUser.objects.exclude(phone_number__isnull=True).values_list('phone_number', flat=True)
+    )
+    existing_usernames = set(CustomUser.objects.values_list('username', flat=True))
+
+    ref_ids = {int(r['referred_by_id']) for _, r in parsed_rows if r.get('referred_by_id', '').isdigit()}
+    ref_phones = {normalize_phone(r.get('referred_by_phone', '')) for _, r in parsed_rows if r.get('referred_by_phone')}
+    ref_phones.discard('')
+    ref_by_id = CustomUser.objects.in_bulk(ref_ids) if ref_ids else {}
+    ref_by_phone = (
+        {u.phone_number: u for u in CustomUser.objects.filter(phone_number__in=ref_phones)}
+        if ref_phones else {}
+    )
+
+    password_cache = {}
+    unusable_hash = make_password(None)
+
+    to_create = []
+    errors = []
+    for line_number, normalized in parsed_rows:
+        name = normalized.get('name', '')
+        raw_phone = normalized.get('phone_number', '')
+        first_name, last_name = split_name(name)
+        phone = normalize_phone(raw_phone)
+        if len(first_name) < 2:
+            errors.append(f'Row {line_number}: Name is required.')
+            continue
+        if len(phone) != 10:
+            errors.append(f'Row {line_number}: {raw_phone} is not a 10-digit mobile number.')
+            continue
+        if phone in existing_phones:
+            errors.append(f'Row {line_number}: {phone} is already registered.')
+            continue
+
+        ref_user = referred_by
+        if ref_user is None:
+            ref_id = normalized.get('referred_by_id', '')
+            ref_phone = normalize_phone(normalized.get('referred_by_phone', ''))
+            if ref_id.isdigit():
+                ref_user = ref_by_id.get(int(ref_id))
+            elif ref_phone:
+                ref_user = ref_by_phone.get(ref_phone)
+
+        raw_password = normalized.get('password') or ''
+        if raw_password:
+            if raw_password not in password_cache:
+                password_cache[raw_password] = make_password(raw_password)
+            pw_hash = password_cache[raw_password]
         else:
-            created.append(user)
-    return created, errors
+            pw_hash = unusable_hash
+
+        existing_phones.add(phone)
+        username = _make_unique_username(first_name, phone, existing_usernames)
+        to_create.append(CustomUser(
+            username=username,
+            password=pw_hash,
+            first_name=first_name,
+            last_name=last_name,
+            email=normalized.get('email') or '',
+            phone_number=phone,
+            father_name=normalized.get('father_name') or None,
+            native_village=normalized.get('native_village') or None,
+            district=normalized.get('district') or None,
+            tehsil=normalized.get('tehsil') or None,
+            current_address=normalized.get('current_address') or None,
+            business_address=normalized.get('business_address') or None,
+            business_phone_number=normalize_phone(normalized.get('business_phone_number')) or None,
+            referred_by=ref_user,
+            is_profile_complete=profile_is_complete(normalized),
+            invite_token=uuid.uuid4(),
+        ))
+
+    if to_create:
+        CustomUser.objects.bulk_create(to_create, batch_size=200)
+    return to_create, errors
