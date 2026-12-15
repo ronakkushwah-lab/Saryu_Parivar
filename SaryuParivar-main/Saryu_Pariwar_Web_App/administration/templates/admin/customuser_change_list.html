@@ -1,9 +1,7 @@
 {% extends "admin/change_list.html" %}
 {% block object-tools-items %}
-  <li>
-    <a href="{% url 'admin:administration_customuser_bulk_register' %}" class="addlink">
-      Bulk register / CSV
-    </a>
-  </li>
+  <a href="{% url 'admin:administration_customuser_bulk_register' %}" class="btn btn-primary mr-2">
+    <i class="fas fa-file-upload mr-1"></i> Bulk Upload (CSV / Excel)
+  </a>
   {{ block.super }}
 {% endblock %}
