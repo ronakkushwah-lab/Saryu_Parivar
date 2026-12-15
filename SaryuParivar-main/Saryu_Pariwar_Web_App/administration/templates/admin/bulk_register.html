@@ -1,55 +1,75 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
-<div id="content-main">
-  <p>
-    Register one member with a name and mobile number, and add the rest of the registration details if you have them.
-    Or upload a CSV / Excel (.xlsx) file. Columns: {{ columns|join:", " }}. Only name and phone_number are required.
-    A member with father name, district, and current address is marked complete. Everyone else finishes the profile on first login.
-  </p>
-  {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+<div id="content-main" class="container-fluid px-0">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+    <p class="mb-0 text-muted" style="max-width:720px;font-size:0.92rem;">
+      Upload a <strong>CSV</strong> or <strong>Excel (.xlsx)</strong> file to register multiple members at once.
+      Only <code>name</code> and <code>phone_number</code> are required. Members with father name, district, and current address are marked complete.
+    </p>
+    <a href="{% url 'admin:administration_customuser_changelist' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+      &larr; Back to Users
+    </a>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger rounded-lg mb-3">{{ error }}</div>
+  {% endif %}
+
   {% if result %}
-  <p>{{ result.created|length }} member{{ result.created|length|pluralize }} registered.</p>
-  <ul>
-    {% for user in result.created %}
-    <li><a href="{% url 'admin:administration_customuser_change' user.pk %}">{{ user }} — {{ user.phone_number }}</a></li>
-    {% endfor %}
-  </ul>
-  {% if result.errors %}
-  <ul class="errorlist">
-    {% for item in result.errors %}<li>{{ item }}</li>{% endfor %}
-  </ul>
-  {% endif %}
+    <div class="alert alert-success rounded-lg mb-3">
+      <strong>{{ result.created|length }} member{{ result.created|length|pluralize }} registered.</strong>
+      {% if result.created %}
+        <ul class="mb-0 mt-2 pl-3">
+          {% for user in result.created|slice:":20" %}
+            <li><a href="{% url 'admin:administration_customuser_change' user.pk %}">{{ user }} &mdash; {{ user.phone_number }}</a></li>
+          {% endfor %}
+          {% if result.created|length > 20 %}
+            <li class="text-muted">...and {{ result.created|length|add:"-20" }} more.</li>
+          {% endif %}
+        </ul>
+      {% endif %}
+      {% if result.errors %}
+        <hr>
+        <strong>Skipped / Errors ({{ result.errors|length }}):</strong>
+        <ul class="mb-0 mt-1 pl-3 text-danger">
+          {% for item in result.errors|slice:":20" %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   {% endif %}
 
-  <fieldset class="module aligned">
-    <h2>One member</h2>
-    <form method="post">
-      {% csrf_token %}
-      <input type="hidden" name="mode" value="one">
-      <div class="form-row"><label>Name</label><input name="name" required class="vTextField"></div>
-      <div class="form-row"><label>Phone number</label><input name="phone_number" required maxlength="10" class="vTextField"></div>
-      <div class="form-row"><label>Father name</label><input name="father_name" class="vTextField"></div>
-      <div class="form-row"><label>Native village</label><input name="native_village" class="vTextField"></div>
-      <div class="form-row"><label>District</label><input name="district" class="vTextField"></div>
-      <div class="form-row"><label>Tehsil</label><input name="tehsil" class="vTextField"></div>
-      <div class="form-row"><label>Current address</label><textarea name="current_address" rows="2" class="vLargeTextField"></textarea></div>
-      <div class="form-row"><label>Business address</label><textarea name="business_address" rows="2" class="vLargeTextField"></textarea></div>
-      <div class="form-row"><label>Business phone</label><input name="business_phone_number" maxlength="10" class="vTextField"></div>
-      <div class="submit-row"><input type="submit" value="Register member" class="default"></div>
-    </form>
-  </fieldset>
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="fas fa-file-upload mr-2 text-warning"></i> Bulk Upload (CSV / Excel .xlsx)
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group mb-3">
+          <label for="bulk-file-input" class="font-weight-bold d-block mb-2">Choose CSV or Excel (.xlsx) file</label>
+          <input id="bulk-file-input" type="file" name="csv_file" class="form-control p-2" style="height:auto;" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        </div>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="fas fa-upload mr-1"></i> Upload and Register
+        </button>
+      </form>
+    </div>
+  </div>
 
-  <fieldset class="module aligned">
-    <h2>CSV / Excel (.xlsx) upload</h2>
-    <form method="post" enctype="multipart/form-data">
-      {% csrf_token %}
-      <div class="form-row"><label>CSV or Excel file</label><input type="file" name="csv_file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div>
-      <div class="submit-row"><input type="submit" value="Upload and register" class="default"></div>
-    </form>
-    <pre style="margin-top:12px;">name,phone_number,father_name,native_village,district,tehsil,current_address,business_address,business_phone_number
-Ramesh Tiwari,9000000091,Suresh Tiwari,Ayodhya,Ayodhya,Ayodhya,12 Main Road,,,
-Sita Sharma,9000000092,,,,,,</pre>
-  </fieldset>
-  <p><a href="{% url 'admin:administration_customuser_changelist' %}">Back to users</a></p>
+  <div class="card">
+    <div class="card-header">
+      <i class="fas fa-table mr-2 text-warning"></i> Supported Columns &amp; Sample Format
+    </div>
+    <div class="card-body">
+      <p class="small text-muted mb-2">
+        <strong>Columns:</strong> <code>{{ columns|join:", " }}</code>
+      </p>
+      <pre class="p-3 rounded mb-0" style="background:#FFF8F1;border:1px solid #E8DFD6;font-size:0.82rem;overflow-x:auto;">name,phone_number,father_name,native_village,district,tehsil,current_address,business_address,business_phone_number,email,password
+Ramesh Tiwari,9000000091,Suresh Tiwari,Ayodhya,Ayodhya,Ayodhya,12 Main Road,,,,Saryu@1234
+Sita Sharma,9000000092,,,,,,,,,Saryu@1234</pre>
+    </div>
+  </div>
 </div>
 {% endblock %}
