@@ -41,7 +41,9 @@ def _public_home_context():
         Q(expires_at__gte=now().date()) | Q(expires_at__isnull=True)
     )
     testimonials = models.Testimonial.objects.all().order_by('-updated_at')[:4]
-    samaj_event_objs = models.SamajEvent.objects.all().order_by('-date_of_event')[:4]
+    samaj_event_objs = models.SamajEvent.objects.filter(
+        date_of_event__gte=now().date()
+    ).order_by('date_of_event')
     samaj_events = [
         {
             'title': samaj_event.title,

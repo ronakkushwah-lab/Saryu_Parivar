@@ -105,19 +105,24 @@
           <h2 class="text-4xl font-medium montserrat mb-5 text-center mb-10">Upcoming Events</h2>
         </div>
       </div>
-      <div class="grid lg:grid-cols-2 md:grid-cols-1">
-        {% for samaj_event in samaj_events %}
-          <div class="mx-3 mb-3 sm:flex block">
-            <div class="time bg-[#f97718] text-center text-white content-center poppins sm:w-2/6 w-full p-3 sm:py-0">
-              <h2 class="text-3xl date">{{samaj_event.date_of_event}}</h2>
-              <!-- <h2 class="text-3xl month">January</h2> -->
-            </div>
-            <div class="content bg-[#ffecce] px-10 sm:py-5 py-3 poppins sm:w-4/6 w-full content-center">
-              <h2 class="text-2xl mb-0">{{samaj_event.title}}</h2>
-            </div>
+      {% if samaj_events %}
+        <div class="mx-3">
+          <div class="owl-carousel owl-theme events-slider">
+            {% for samaj_event in samaj_events %}
+              <div class="sm:flex block rounded-2xl overflow-hidden shadow-sm border border-orange-200">
+                <div class="time bg-[#f97718] text-center text-white content-center poppins sm:w-2/6 w-full p-3 sm:py-4">
+                  <h2 class="text-2xl md:text-3xl date mb-0">{{samaj_event.date_of_event}}</h2>
+                </div>
+                <div class="content bg-[#ffecce] px-6 sm:py-5 py-3 poppins sm:w-4/6 w-full content-center">
+                  <h2 class="text-xl md:text-2xl mb-0">{{samaj_event.title}}</h2>
+                </div>
+              </div>
+            {% endfor %}
           </div>
-        {% endfor %}
-      </div>
+        </div>
+      {% else %}
+        <p class="text-center text-gray-500 poppins">No upcoming events right now.</p>
+      {% endif %}
     </div>
   </section>
   <!-- end of event -->
@@ -379,6 +384,23 @@
       {% endif %}
       if (params.get('login') === 'otp') openLogin('otp-panel');
       if (params.get('login') === 'forgot') openLogin('forgot-panel');
+
+      if (window.jQuery && jQuery.fn.owlCarousel && jQuery('.events-slider .sm\\:flex, .events-slider > div').length) {
+        var eventCount = jQuery('.events-slider > div').length;
+        jQuery('.events-slider').owlCarousel({
+          loop: eventCount > 2,
+          margin: 16,
+          autoplay: eventCount > 1,
+          autoplayTimeout: 3500,
+          autoplayHoverPause: true,
+          dots: true,
+          nav: false,
+          responsive: {
+            0: { items: 1 },
+            992: { items: 2 }
+          }
+        });
+      }
     });
   </script>
   <!-- <script type="module">
