@@ -17,8 +17,91 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
   <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=6">
   <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=11">
+  <style>
+    .sp-biodata-form input[type="text"],
+    .sp-biodata-form input[type="email"],
+    .sp-biodata-form input[type="tel"],
+    .sp-biodata-form input[type="number"],
+    .sp-biodata-form input[type="date"],
+    .sp-biodata-form input[type="time"],
+    .sp-biodata-form select,
+    .sp-biodata-form textarea {
+      width: 100% !important;
+      background: #FFFFFF !important;
+      border: 1px solid #EFE4D8 !important;
+      border-radius: 12px !important;
+      padding: 0.6rem 0.85rem !important;
+      font-family: 'Poppins', sans-serif !important;
+      font-size: 0.875rem !important;
+      color: #1E293B !important;
+      outline: none !important;
+      transition: border-color .18s ease, box-shadow .18s ease !important;
+      box-shadow: none !important;
+    }
+    .sp-biodata-form input:focus,
+    .sp-biodata-form select:focus,
+    .sp-biodata-form textarea:focus {
+      border-color: #E86A17 !important;
+      box-shadow: 0 0 0 3px rgba(232, 106, 23, 0.12) !important;
+    }
+    .sp-biodata-form input[type="file"] {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px dashed #DFCBB7;
+      border-radius: 12px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8rem;
+      color: #475569;
+      cursor: pointer;
+    }
+    .sp-biodata-form input[type="checkbox"] {
+      width: 18px !important;
+      height: 18px !important;
+      accent-color: #E86A17;
+      cursor: pointer;
+    }
+    .sp-field-label {
+      display: block;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 0.35rem;
+    }
+    .sp-card {
+      background: #FFFDF9;
+      border: 1px solid #EFE4D8;
+      border-radius: 20px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(30, 36, 43, 0.04);
+      margin-bottom: 1.25rem;
+    }
+    .sp-card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #F3E9DE;
+    }
+    .sp-card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #FFF1E6;
+      color: #D9530F;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+  </style>
 </head>
-<body class=" bg-[#ffecce]">
+<body class="bg-brand-surface">
 
   <!-- dashboard -->
   <section class="wrapper">
@@ -198,188 +281,217 @@
     </button>
 
     <div class="page_wrapper">
-      <div class="page-content">
-        <div class="register-form-form bg-white p-10">
-          <div class="flex justify-end mb-3">
-            <a href="{% url 'all_profiles' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-orange-300 text-orange-700 text-sm font-semibold shadow-sm">
-              <i class="bx bx-search-alt"></i> All Profiles (सभी बायोडाटा)
-            </a>
+      <div class="page-content p-4 md:p-6 max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#EFE4D8]">
+          <div>
+            <div class="flex items-center gap-1.5 text-xs text-orange-600 font-semibold mb-1">
+              <a href="{% url 'dashboard_home' %}" class="hover:underline no-underline text-orange-600">Home</a>
+              <i class="bx bx-chevron-right"></i>
+              <a href="{% url 'all_profiles' %}" class="hover:underline no-underline text-orange-600">Matrimonial</a>
+              <i class="bx bx-chevron-right"></i>
+              <span class="text-gray-500">My Profile</span>
+            </div>
+            <h1 class="text-2xl md:text-[1.65rem] font-bold text-gray-900 montserrat mb-1">
+              {% if profile_exists %}Edit Matrimonial Profile{% else %}Create Matrimonial Profile{% endif %}
+            </h1>
+            <p class="text-xs md:text-sm text-gray-500 mb-0">Fill in accurate biodata details to appear in the Saryu Parivar Matrimonial directory.</p>
           </div>
-          {% if profile_exists == True %}:
-              <h2 class="text-2xl font-semibold montserrat text-center mb-5">Edit Profile</h2>
-            {% else %}
-              <h2 class="text-2xl font-semibold montserrat text-center mb-5">Create Profile</h2>
-          {% endif %}
-          <!-- <h2 class="text-4xl font-medium montserrat text-center mb-5">Candidate Form</h2> -->
-          <form method="POST" action="/dashboard/my_profile/" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="block sm:flex">
-              {% if profile_exists == True %}:
-                <div class="mx-3 mb-3 w-full sm:w-1/2">
-                  {% if form.instance.marriage_profile_pic %}
-                    <img src="{{ form.instance.marriage_profile_pic.url }}" alt="" width="200" data-gender="{{ form.instance.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<div class=&quot;flex items-center justify-center border-2&quot; style=&quot;width:200px;height:200px;background:#fce7f3;color:#db2777&quot;><i class=&quot;bx bx-female&quot; style=&quot;font-size:84px&quot;></i></div>':'<div class=&quot;flex items-center justify-center border-2&quot; style=&quot;width:200px;height:200px;background:#dbeafe;color:#2563eb&quot;><i class=&quot;bx bx-male&quot; style=&quot;font-size:84px&quot;></i></div>'">
-                  {% elif form.instance.gender == 'Female' %}
-                    <div class="flex items-center justify-center border-2" style="width:200px;height:200px;background:#fce7f3;color:#db2777"><i class="bx bx-female" style="font-size:84px"></i></div>
-                  {% else %}
-                    <div class="flex items-center justify-center border-2" style="width:200px;height:200px;background:#dbeafe;color:#2563eb"><i class="bx bx-male" style="font-size:84px"></i></div>
-                  {% endif %}
-                </div>
-              {% endif %}
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="candidate_name" class="poppins">प्रत्याशी का नाम</label>
-                {{form.candidate_name}}
-                <!-- <input type="text" name="applicant-name" id="applicant-name" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Candidate's Name" required /> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="father_name" class="poppins">पिता का नाम</label>
-                {{form.father_name}}
-                <!-- <input type="text" name="father-mother-name" id="father-mother-name" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's Name" required /> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="education" class="poppins">शिक्षा</label>
-                <!-- <input type="text" name="education" id="education" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Education" required /> -->
-                {{form.education}}
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="gender" class="poppins">लिंग</label>
-                {{form.gender}}
-                <!-- <select name="gender" id="gender" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required>
-                    <option value="Male" selected>Male</option>
-                    <option value="Female">Female</option>
-                </select> -->
-              </div>
-            </div>
-            <div class="block sm:flex">
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="height" class="poppins">ऊँचाई</label>
-                <!-- <input type="text" name="height" id="height" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Height" required /> -->
-                {{form.height}}
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="color" class="poppins">रंग</label>
-                {{form.color}}
-                <!-- <input type="text" name="color-complexion" id="color-complexion" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Color (Complexion)" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="occupation" class="poppins">प्रत्याशी का व्यवसाय</label>
-                {{form.occupation}}
-                <!-- <input type="text" name="applicant-occupation" id="applicant-occupation" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Applicant's Occupation" required /> -->
-              </div>
-            </div>
-            <div class="block sm:flex">                
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="annual_income" class="poppins">वार्षिक आय</label>
-                {{form.annual_income}}
-                <!-- <input type="text" name="annual-income" id="annual-income" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Annual Income" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="gotra" class="poppins">गोत्र</label>
-                <!-- <input type="text" name="gotra" id="gotra" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Gotra" required /> -->
-                {{form.gotra}}
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="is_manglik" class="poppins">मांगलिक</label>
-                {{form.is_manglik}}
-                <!-- <div class="flex space-x-4">
-                  <label class="poppins">
-                    <input type="radio" name="manglik" value="yes" class="mr-1">Yes
-                  </label>
-                  <label class="poppins">
-                    <input type="radio" name="manglik" value="no" class="mr-1">No
-                  </label>
-                </div> -->
-              </div>
-            </div>
-            <div class="block sm:flex">
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="DOB" class="poppins">जन्म दिनांक</label>
-                {{form.date_of_birth}}
-                <!-- <input type="date" name="DOB" id="DOB" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="time_of_birth" class="poppins">जन्म समय</label>
-                {{form.time_of_birth}}
-                <!-- <input type="time" name="TOB" id="TOB" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="birth_place" class="poppins">जन्म स्थान</label>
-                {{form.birth_place}}
-                <!-- <input type="text" name="birth-place" id="birth-place" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Place of Birth" required /> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="father_or_guardian_occupation" class="poppins">पिता / पालक का व्यवसाय</label>
-                {{form.father_or_guardian_occupation}}
-                <!-- <input type="text" name="father-guardian-occupation" id="father-guardian-occupation" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's/Guardian's Occupation" required /> -->
-              </div>
-            </div>
-            <div class="block sm:flex">
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="city" class="poppins">शहर</label>
-                {{form.city}}
-                <!-- <input type="text" name="residential-address" id="residential-address" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Residential Address" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="current_address" class="poppins">निवास का पता</label>
-                {{form.current_address}}
-                <!-- <input type="text" name="residential-address" id="residential-address" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Residential Address" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="pincode" class="poppins">पिन</label>
-                {{form.pincode}}
-                <!-- <input type="text" name="pin" id="pin" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Pin" required /> -->
-              </div>
-            </div>
-            <div class="block sm:flex">
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="phone_number" class="poppins">संपर्क सूत्र-मोबाईल</label>
-                {{form.phone_number}}
-                <!-- <input type="tel" name="mobile-number" id="mobile-number" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Mobile Number" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="email_id" class="poppins">Email</label>
-                {{form.email_id}}
-                <!-- <input type="email" name="email" id="email" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Email" required /> -->
-              </div>
-              <div class="mx-3 mb-3 w-full w-2/6">
-                <label for="whatsapp" class="poppins">What's App</label>
-                {{form.whatsapp_phone_number}}
-                <!-- <input type="tel" name="whatsapp" id="whatsapp" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="What's App" required /> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="partner_preference" class="poppins">वर/वधु हेतु प्राथमिकता</label>
-                {{form.partner_preference}}
-                <!-- <textarea id="preference" name="preference" rows="3" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Preference for Bride/Groom"></textarea> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="if_candidate_is_widow_widower_divorced_or_disabled" class="poppins">यदि प्रत्याशी विधुर, विधवा, विकलांग, तलाकशुदा हो तो कृपया स्पष्ट रूप से बॉक्स में लिखें</label>
-                {{form.if_candidate_is_widow_widower_divorced_or_disabled}}
-                <!-- <textarea id="personal-info" name="personal-info" rows="3" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="If the applicant is a Widower, Widow, Disabled, Divorced, please clearly write in the box"></textarea> -->
-              </div>
-            </div>
-            <div class="block">
-              <div class="mx-3 mb-3 w-full">
-                <label for="marriage_profile_pic" class="poppins">Upload Picture Here</label>
-                {{form.marriage_profile_pic}}
-                <!-- <input type="file" name="upload-pic" id="upload-pic" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required /> -->
-              </div>
-            </div>
-            <button type="submit" class="block bg-[#000] text-[#fff] mb-3 hover:bg-white hover:text-[#000] py-2.5 px-10 border-solid border-[1px] border-[#000] rounded-3xl focus:outline-none focus:shadow-outline poppins m-auto">Submit</button>
-          </form>
+          <a href="{% url 'all_profiles' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] hover:bg-orange-50 text-orange-700 text-xs font-bold shadow-sm no-underline shrink-0">
+            <i class="bx bx-search-alt text-base"></i> All Profiles
+          </a>
         </div>
+
+        <form method="POST" action="/dashboard/my_profile/" enctype="multipart/form-data" class="sp-biodata-form poppins">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <!-- Card 1: Personal & Horoscope Details -->
+          <div class="sp-card">
+            <div class="sp-card-title">
+              <span class="sp-card-icon"><i class="bx bxs-user-detail"></i></span>
+              <span>Personal &amp; Horoscope Details</span>
+            </div>
+
+            <!-- Photo Upload & Current Preview -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3.5 rounded-2xl bg-white border border-[#EFE4D8] mb-4">
+              <div class="w-20 h-20 rounded-2xl overflow-hidden bg-orange-50 border border-[#EFE4D8] shrink-0 flex items-center justify-center">
+                {% if profile_exists and form.instance.marriage_profile_pic %}
+                  <img src="{{ form.instance.marriage_profile_pic.url }}" alt="" class="w-full h-full object-cover" data-gender="{{ form.instance.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<i class=&quot;bx bx-female text-4xl text-pink-500&quot;></i>':'<i class=&quot;bx bx-male text-4xl text-blue-500&quot;></i>'">
+                {% elif profile_exists and form.instance.gender == 'Female' %}
+                  <i class="bx bx-female text-4xl text-pink-500"></i>
+                {% else %}
+                  <i class="bx bx-user text-4xl text-orange-400"></i>
+                {% endif %}
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="marriage_profile_pic" class="sp-field-label">Profile Photo</label>
+                {{ form.marriage_profile_pic }}
+                {% for err in form.marriage_profile_pic.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label for="candidate_name" class="sp-field-label">Candidate Name</label>
+                {{ form.candidate_name }}
+                {% for err in form.candidate_name.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="gender" class="sp-field-label">Gender</label>
+                {{ form.gender }}
+                {% for err in form.gender.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+
+              <div>
+                <label for="date_of_birth" class="sp-field-label">Date of Birth</label>
+                {{ form.date_of_birth }}
+                {% for err in form.date_of_birth.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="time_of_birth" class="sp-field-label">Time of Birth</label>
+                {{ form.time_of_birth }}
+                {% for err in form.time_of_birth.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="birth_place" class="sp-field-label">Place of Birth</label>
+                {{ form.birth_place }}
+                {% for err in form.birth_place.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+
+              <div>
+                <label for="height" class="sp-field-label">Height</label>
+                {{ form.height }}
+                {% for err in form.height.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="color" class="sp-field-label">Complexion (Colour)</label>
+                {{ form.color }}
+                {% for err in form.color.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="gotra" class="sp-field-label">Gotra</label>
+                {{ form.gotra }}
+                {% for err in form.gotra.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+
+              <div class="md:col-span-3">
+                <label for="id_is_manglik" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white border border-[#EFE4D8] cursor-pointer text-xs font-semibold text-gray-700">
+                  {{ form.is_manglik }}
+                  <span>Candidate is Manglik</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Education & Career -->
+          <div class="sp-card">
+            <div class="sp-card-title">
+              <span class="sp-card-icon"><i class="bx bxs-graduation"></i></span>
+              <span>Education &amp; Career</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="education" class="sp-field-label">Education</label>
+                {{ form.education }}
+                {% for err in form.education.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="occupation" class="sp-field-label">Occupation</label>
+                {{ form.occupation }}
+                {% for err in form.occupation.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="annual_income" class="sp-field-label">Annual Income</label>
+                {{ form.annual_income }}
+                {% for err in form.annual_income.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Family & Location -->
+          <div class="sp-card">
+            <div class="sp-card-title">
+              <span class="sp-card-icon"><i class="bx bxs-home-heart"></i></span>
+              <span>Family &amp; Address</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="father_name" class="sp-field-label">Father's Name</label>
+                {{ form.father_name }}
+                {% for err in form.father_name.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="father_or_guardian_occupation" class="sp-field-label">Father's / Guardian's Occupation</label>
+                {{ form.father_or_guardian_occupation }}
+                {% for err in form.father_or_guardian_occupation.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="city" class="sp-field-label">City</label>
+                {{ form.city }}
+                {% for err in form.city.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="pincode" class="sp-field-label">Pincode</label>
+                {{ form.pincode }}
+                {% for err in form.pincode.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="md:col-span-2">
+                <label for="current_address" class="sp-field-label">Current Address</label>
+                {{ form.current_address }}
+                {% for err in form.current_address.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Contact & Partner Preferences -->
+          <div class="sp-card">
+            <div class="sp-card-title">
+              <span class="sp-card-icon"><i class="bx bxs-phone-call"></i></span>
+              <span>Contact &amp; Partner Preferences</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="phone_number" class="sp-field-label">Mobile Number</label>
+                {{ form.phone_number }}
+                {% for err in form.phone_number.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="whatsapp_phone_number" class="sp-field-label">WhatsApp Number</label>
+                {{ form.whatsapp_phone_number }}
+                {% for err in form.whatsapp_phone_number.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div>
+                <label for="email_id" class="sp-field-label">Email Address</label>
+                {{ form.email_id }}
+                {% for err in form.email_id.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="md:col-span-3">
+                <label for="partner_preference" class="sp-field-label">Partner Preference (Bride / Groom)</label>
+                {{ form.partner_preference }}
+                {% for err in form.partner_preference.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+              <div class="md:col-span-3">
+                <label for="if_candidate_is_widow_widower_divorced_or_disabled" class="sp-field-label">Special / Marital Status (if Widow, Widower, Divorced, or Disabled)</label>
+                {{ form.if_candidate_is_widow_widower_divorced_or_disabled }}
+                {% for err in form.if_candidate_is_widow_widower_divorced_or_disabled.errors %}<p class="text-xs text-red-600 mt-1 mb-0">{{ err }}</p>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Actions -->
+          <div class="flex flex-wrap items-center justify-end gap-3 mb-8">
+            <a href="{% url 'all_profiles' %}" class="px-5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-gray-700 text-xs md:text-sm font-semibold hover:bg-orange-50 no-underline">Cancel</a>
+            <button type="submit" class="px-7 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs md:text-sm font-bold shadow-sm transition border-0">
+              <i class="bx bx-check-circle me-1"></i> {% if profile_exists %}Save Changes{% else %}Create Profile{% endif %}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
     <footer class="poppins">
