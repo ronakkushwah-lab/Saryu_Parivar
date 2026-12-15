@@ -53,10 +53,14 @@ class JobQuestionInline(admin.TabularInline):
 
 @admin.register(models.JobVacancy)
 class JobVacancyAdmin(admin.ModelAdmin):
-    list_display = ('role', 'location', 'poster', 'is_open', 'created_at')
+    list_display = ('role', 'organisation', 'location', 'job_type', 'poster', 'applications_count', 'is_open', 'created_at')
     list_filter = ('is_open', 'job_type')
     search_fields = ('role', 'location', 'organisation')
     inlines = [JobQuestionInline]
+
+    @admin.display(description='Applications')
+    def applications_count(self, obj):
+        return obj.applications.count()
 
 
 @admin.register(models.JobApplication)

@@ -159,6 +159,8 @@ class JobVacancy(DateFields):
 
     class Meta:
         ordering = ['-created_at']
+        verbose_name = 'Job Post'
+        verbose_name_plural = 'Job Posts'
 
     def __str__(self):
         return self.role
@@ -219,6 +221,8 @@ class ArticleRequest(DateFields):
 
     class Meta:
         ordering = ['-created_at']
+        verbose_name = 'Job Post'
+        verbose_name_plural = 'Job Posts'
 
     def __str__(self):
         return self.topic
