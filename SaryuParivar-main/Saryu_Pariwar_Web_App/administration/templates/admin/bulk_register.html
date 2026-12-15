@@ -3,7 +3,7 @@
 <div id="content-main">
   <p>
     Register one member with a name and mobile number, and add the rest of the registration details if you have them.
-    Or upload a CSV. Columns: {{ columns|join:", " }}. Only name and phone_number are required.
+    Or upload a CSV / Excel (.xlsx) file. Columns: {{ columns|join:", " }}. Only name and phone_number are required.
     A member with father name, district, and current address is marked complete. Everyone else finishes the profile on first login.
   </p>
   {% if error %}<p class="errornote">{{ error }}</p>{% endif %}
@@ -40,10 +40,10 @@
   </fieldset>
 
   <fieldset class="module aligned">
-    <h2>CSV upload</h2>
+    <h2>CSV / Excel (.xlsx) upload</h2>
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
-      <div class="form-row"><label>CSV file</label><input type="file" name="csv_file" accept=".csv,text/csv" required></div>
+      <div class="form-row"><label>CSV or Excel file</label><input type="file" name="csv_file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div>
       <div class="submit-row"><input type="submit" value="Upload and register" class="default"></div>
     </form>
     <pre style="margin-top:12px;">name,phone_number,father_name,native_village,district,tehsil,current_address,business_address,business_phone_number

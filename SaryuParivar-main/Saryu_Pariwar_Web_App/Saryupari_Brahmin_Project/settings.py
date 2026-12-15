@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 # Python Imports
 import os
+import sys
 from pathlib import Path
 from dotenv import dotenv_values
 import dj_database_url
@@ -117,7 +118,7 @@ LOGIN_URL = '/'
 
 DATABASE_URL = get_env('DATABASE_URL')
 
-if DATABASE_URL:
+if DATABASE_URL and 'test' not in sys.argv:
     DATABASES = {
         'default': dj_database_url.parse(
             DATABASE_URL,

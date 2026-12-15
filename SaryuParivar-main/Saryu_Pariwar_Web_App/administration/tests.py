@@ -352,6 +352,31 @@ class AdminPortalTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(CustomUser.objects.filter(phone_number='9876509988', first_name='Anil').exists())
 
+    def test_admin_bulk_xlsx_register_with_password(self):
+        import io
+        import openpyxl
+
+        self.client.force_login(self.superuser)
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = 'Admin Bulk CSV Format'
+        ws.append(['name', 'phone_number', 'father_name', 'district', 'current_address', 'password'])
+        ws.append(['Ramesh Tiwari', '9876507766', 'Suresh Tiwari', 'Ayodhya', 'Civil Lines', 'Saryu@1234'])
+        buf = io.BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+
+        xlsx_file = SimpleUploadedFile(
+            'members.xlsx',
+            buf.read(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        resp = self.client.post('/admin/administration/customuser/bulk-register/', {'csv_file': xlsx_file})
+        self.assertEqual(resp.status_code, 200)
+        created_user = CustomUser.objects.get(phone_number='9876507766')
+        self.assertTrue(created_user.check_password('Saryu@1234'))
+        self.assertTrue(created_user.is_profile_complete)
+
     def test_admin_app_release_updates_app_version_endpoint(self):
         self.client.force_login(self.superuser)
         resp = self.client.post('/admin/administration/apprelease/add/', {
