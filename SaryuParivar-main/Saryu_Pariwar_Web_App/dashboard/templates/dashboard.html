@@ -403,20 +403,21 @@
 
             <!-- 5. Onboarding / Referrals -->
             <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between md:col-span-2 lg:col-span-2">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div class="flex items-center gap-2.5 mb-2">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-xl shadow-sm">
-                      <i class="bx bxs-user-plus"></i>
-                    </div>
-                    <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Invite & Grow</span>
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                    <i class="bx bxs-user-plus"></i>
                   </div>
-                  <h3 class="text-base font-bold text-gray-900 mb-1 montserrat">Member Onboarding & Referrals</h3>
-                  <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-0 max-w-xl">
-                    Invite friends and relatives to join Saryu Parivar and track members you have referred.
-                  </p>
+                  <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Invite &amp; Grow</span>
                 </div>
-                <a href="{% url 'onboarding' %}" class="shrink-0 text-center py-2.5 px-5 rounded-xl bg-amber-500 text-white font-semibold text-xs hover:bg-amber-600 transition no-underline shadow-sm">
+                <h3 class="text-base font-bold text-gray-900 mb-1.5 montserrat">Member Onboarding &amp; Referrals</h3>
+                <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-4">
+                  Invite friends and family members to join Saryu Parivar, share your referral link, and track everyone you have referred.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-[#F3E9DE] flex items-center justify-between gap-3">
+                <span class="text-xs text-gray-500 hidden sm:inline">Grow our Saryuparin community network</span>
+                <a href="{% url 'onboarding' %}" class="w-full sm:w-auto text-center py-2 px-5 rounded-xl bg-amber-500 text-white font-semibold text-xs hover:bg-amber-600 transition no-underline shadow-sm">
                   <i class="bx bx-share-alt me-1"></i> Invite Members &rarr;
                 </a>
               </div>
@@ -428,53 +429,67 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
 
           <!-- Left 2 Cols: Recent Matrimonial Profiles -->
-          <div class="lg:col-span-2 bg-[#FFFDF9] rounded-2xl p-5 md:p-6 border border-[#EFE4D8] shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl">
-                  <i class="bx bxs-user-detail"></i>
+          <div class="lg:col-span-2 bg-[#FFFDF9] rounded-2xl p-5 md:p-6 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl">
+                    <i class="bx bxs-user-detail"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base md:text-lg font-bold text-gray-900 montserrat mb-0">Recent Matrimonial Profiles</h3>
+                    <p class="text-xs text-gray-500 mb-0">Newly added community biodatas</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 class="text-base md:text-lg font-bold text-gray-900 montserrat mb-0">Recent Matrimonial Profiles</h3>
-                  <p class="text-xs text-gray-500 mb-0">Newly added community biodatas</p>
-                </div>
+                <a href="{% url 'all_profiles' %}" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 no-underline">
+                  View all {{ total_candidates }} <i class="bx bx-right-arrow-alt"></i>
+                </a>
               </div>
-              <a href="{% url 'all_profiles' %}" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 no-underline">
-                View all {{ total_candidates }} <i class="bx bx-right-arrow-alt"></i>
-              </a>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {% for candidate in recent_candidates %}
+                  <a href="{% url 'all_profiles' %}" class="border border-[#EFE4D8] rounded-2xl p-3.5 bg-white hover:border-orange-300 hover:shadow-md transition flex items-center gap-3.5 no-underline">
+                    <div class="w-14 h-14 rounded-xl overflow-hidden bg-orange-50 shrink-0 border border-[#EFE4D8]">
+                      {% if candidate.marriage_profile_pic %}
+                        <img src="{{ candidate.marriage_profile_pic.url }}" class="w-full h-full object-cover" alt="" data-gender="{{ candidate.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#fce7f3;color:#db2777&quot;><i class=&quot;bx bx-female text-2xl&quot;></i></div>':'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#dbeafe;color:#2563eb&quot;><i class=&quot;bx bx-male text-2xl&quot;></i></div>'">
+                      {% elif candidate.gender == 'Female' %}
+                        <div class="w-full h-full flex items-center justify-center" style="background:#fce7f3;color:#db2777" title="Female">
+                          <i class="bx bx-female text-2xl"></i>
+                        </div>
+                      {% else %}
+                        <div class="w-full h-full flex items-center justify-center" style="background:#dbeafe;color:#2563eb" title="Male">
+                          <i class="bx bx-male text-2xl"></i>
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h4 class="text-sm font-bold text-gray-900 truncate mb-0.5">{{ candidate.candidate_name }}</h4>
+                      <p class="text-xs text-gray-500 truncate mb-1">
+                        {% if candidate.age %}{{ candidate.age }} yrs{% endif %}{% if candidate.gotra %} · {{ candidate.gotra }}{% endif %}{% if candidate.city %} · {{ candidate.city }}{% endif %}
+                      </p>
+                      <p class="text-[11px] font-medium text-orange-700 truncate mb-0">
+                        {{ candidate.education|default:"Member Biodata"|truncatechars:32 }}
+                      </p>
+                    </div>
+                  </a>
+                {% empty %}
+                  <div class="col-span-2 text-center py-8 text-gray-400 text-sm">
+                    No matrimonial profiles available yet.
+                  </div>
+                {% endfor %}
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {% for candidate in recent_candidates %}
-                <a href="{% url 'all_profiles' %}" class="border border-[#EFE4D8] rounded-2xl p-3.5 bg-white hover:border-orange-300 hover:shadow-md transition flex items-center gap-3.5 no-underline">
-                  <div class="w-14 h-14 rounded-xl overflow-hidden bg-orange-50 shrink-0 border border-[#EFE4D8]">
-                    {% if candidate.marriage_profile_pic %}
-                      <img src="{{ candidate.marriage_profile_pic.url }}" class="w-full h-full object-cover" alt="" data-gender="{{ candidate.gender }}" onerror="this.outerHTML=this.dataset.gender==='Female'?'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#fce7f3;color:#db2777&quot;><i class=&quot;bx bx-female text-2xl&quot;></i></div>':'<div class=&quot;w-full h-full flex items-center justify-center&quot; style=&quot;background:#dbeafe;color:#2563eb&quot;><i class=&quot;bx bx-male text-2xl&quot;></i></div>'">
-                    {% elif candidate.gender == 'Female' %}
-                      <div class="w-full h-full flex items-center justify-center" style="background:#fce7f3;color:#db2777" title="Female">
-                        <i class="bx bx-female text-2xl"></i>
-                      </div>
-                    {% else %}
-                      <div class="w-full h-full flex items-center justify-center" style="background:#dbeafe;color:#2563eb" title="Male">
-                        <i class="bx bx-male text-2xl"></i>
-                      </div>
-                    {% endif %}
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <h4 class="text-sm font-bold text-gray-900 truncate mb-0.5">{{ candidate.candidate_name }}</h4>
-                    <p class="text-xs text-gray-500 truncate mb-1">
-                      {% if candidate.age %}{{ candidate.age }} yrs{% endif %}{% if candidate.gotra %} · {{ candidate.gotra }}{% endif %}{% if candidate.city %} · {{ candidate.city }}{% endif %}
-                    </p>
-                    <p class="text-[11px] font-medium text-orange-700 truncate mb-0">
-                      {{ candidate.education|default:"Member Biodata"|truncatechars:32 }}
-                    </p>
-                  </div>
+            <div class="pt-4 mt-4 border-t border-[#F3E9DE] flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-gray-500">Showing latest 6 of {{ total_candidates }} verified profiles</span>
+              <div class="flex items-center gap-2">
+                <a href="{% url 'profile' %}" class="py-1.5 px-3 rounded-xl bg-orange-50 text-orange-700 text-xs font-semibold hover:bg-orange-100 transition no-underline">
+                  <i class="bx bx-edit me-1"></i> My Biodata
                 </a>
-              {% empty %}
-                <div class="col-span-2 text-center py-8 text-gray-400 text-sm">
-                  No matrimonial profiles available yet.
-                </div>
-              {% endfor %}
+                <a href="{% url 'all_profiles' %}" class="py-1.5 px-3.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition no-underline">
+                  Browse All Profiles &rarr;
+                </a>
+              </div>
             </div>
           </div>
 

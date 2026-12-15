@@ -38,7 +38,7 @@ def dashboard_home(request):
     if not featured_newspaper:
         featured_newspaper = models.CommunityNewspaper.objects.order_by('-edition_date').first()
 
-    recent_candidates = models.CandidateProfile.objects.all().order_by('-created_at')[:4]
+    recent_candidates = models.CandidateProfile.objects.all().order_by('-created_at')[:6]
     recent_members = CustomUser.objects.filter(is_superuser=False).order_by('-id')[:4]
 
     context = {
