@@ -859,10 +859,65 @@
       opacity: 0.55;
       pointer-events: none;
     }
+    .mm-pager {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 1.75rem;
+    }
+    .mm-pager__summary {
+      font-size: 0.85rem;
+      color: #64748B;
+      font-weight: 500;
+    }
+    .mm-pager__list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
     .mm-pager .page-number {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
       border-radius: 10px !important;
-      margin: 0 3px;
-      border-color: #EFE4D8 !important;
+      border: 1px solid #E8D9C8 !important;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mm-pager .page-number:hover:not(:disabled):not(.is-active) {
+      background: #FFF3E8;
+      color: #C8520E;
+      border-color: #F3B37E !important;
+    }
+    .mm-pager .page-number.is-active {
+      background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%) !important;
+      color: #FFFFFF !important;
+      border-color: #D9530F !important;
+      box-shadow: 0 4px 12px rgba(232, 106, 23, 0.28);
+    }
+    .mm-pager .page-number:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .mm-pager__ellipsis {
+      padding: 0 6px;
+      color: #94A3B8;
+      font-weight: 600;
+      user-select: none;
     }
 
     .mm-card__name-btn {
@@ -1430,9 +1485,6 @@
               </div>
 
               <div class="mm-card__fields">
-                {% if profile.father_name %}
-                <div class="mm-card__row"><p class="mm-card__label">Father</p><p class="mm-card__value">{{ profile.father_name }}</p></div>
-                {% endif %}
                 {% if profile.education %}
                 <div class="mm-card__row"><p class="mm-card__label">Education</p><p class="mm-card__value">{{ profile.education }}</p></div>
                 {% endif %}
@@ -1444,12 +1496,6 @@
                 {% endif %}
                 {% if profile.height %}
                 <div class="mm-card__row"><p class="mm-card__label">Height</p><p class="mm-card__value">{{ profile.height }}</p></div>
-                {% endif %}
-                {% if profile.date_of_birth %}
-                <div class="mm-card__row"><p class="mm-card__label">DOB</p><p class="mm-card__value">{{ profile.date_of_birth }}</p></div>
-                {% endif %}
-                {% if profile.gotra %}
-                <div class="mm-card__row"><p class="mm-card__label">Gotra</p><p class="mm-card__value">{{ profile.gotra }}</p></div>
                 {% endif %}
               </div>
 
@@ -1471,15 +1517,12 @@
           {% endfor %}
         </div>
 
-        <div class="mm-pager mt-4">
-          <nav class="flex justify-center">
-            <ul class="inline-flex flex-wrap justify-center text-base">
-              {% for page_number in total_pages %}
-                <li>
-                  <button type="button" class="flex items-center justify-center px-4 h-10 leading-tight text-gray-600 bg-white border hover:bg-orange-50 hover:text-orange-700 page-number" onclick="selectElement(this)">{{ page_number }}</button>
-                </li>
-              {% endfor %}
-            </ul>
+        <div class="mm-pager mt-4" id="mm-pager">
+          <p class="mm-pager__summary" id="mm-pager-summary">
+            {% if total_profiles %}Showing {{ start_index }}–{{ end_index }} of {{ total_profiles }} profiles{% endif %}
+          </p>
+          <nav aria-label="Pagination">
+            <ul class="mm-pager__list" id="mm-pager-list"></ul>
           </nav>
         </div>
       </div>
@@ -1796,26 +1839,69 @@
             </div>
           </div>
           <div class="mm-card__fields">
-            ${fieldRow('Father', profile.father_name)}
             ${fieldRow('Education', profile.education)}
             ${fieldRow('Occupation', profile.occupation)}
             ${fieldRow('Income', formatIncome(profile.annual_income))}
             ${fieldRow('Height', profile.height)}
-            ${fieldRow('DOB', profile.date_of_birth)}
-            ${fieldRow('Gotra', profile.gotra)}
           </div>
           <div class="mm-card__actions">${actions}</div>
         </article>`;
     }
 
-    async function selectElement(clickedElement) {
+    function goToPage(pageNum) {
+      const target = Number(pageNum);
+      if (!target || target < 1) return;
       const data_filtered_tag = document.getElementById('data-filtered');
       if (data_filtered_tag.textContent == 'False') {
-        loadPageWithQueryParam(clickedElement.textContent);
+        loadPageWithQueryParam(target);
       } else {
-        filter_marriage_profiles(clickedElement.textContent);
+        filter_marriage_profiles(target);
+        document.getElementById('profile-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
+
+    function renderPagination(currentPage, numPages, startIndex, endIndex, totalProfiles) {
+      const summaryEl = document.getElementById('mm-pager-summary');
+      const pagerUl = document.getElementById('mm-pager-list');
+      if (summaryEl) {
+        summaryEl.textContent = totalProfiles > 0
+          ? `Showing ${startIndex}–${endIndex} of ${totalProfiles} profiles`
+          : '';
+      }
+      if (!pagerUl) return;
+      if (!numPages || numPages <= 1) {
+        pagerUl.innerHTML = '';
+        return;
+      }
+
+      const items = [];
+      const addPage = (p) => {
+        if (!items.includes(p)) items.push(p);
+      };
+
+      addPage(1);
+      if (currentPage - 2 > 2) items.push('...');
+      for (let p = Math.max(2, currentPage - 1); p <= Math.min(numPages - 1, currentPage + 1); p++) {
+        addPage(p);
+      }
+      if (currentPage + 2 < numPages - 1) items.push('...');
+      if (numPages > 1) addPage(numPages);
+
+      let html = `<li><button type="button" class="page-number" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})" aria-label="Previous page"><i class="bx bx-chevron-left"></i> Prev</button></li>`;
+      items.forEach((item) => {
+        if (item === '...') {
+          html += `<li class="mm-pager__ellipsis" aria-hidden="true">…</li>`;
+        } else {
+          const isCurrent = item === currentPage;
+          html += `<li><button type="button" class="page-number ${isCurrent ? 'is-active' : ''}" onclick="goToPage(${item})" ${isCurrent ? 'aria-current="page"' : ''}>${item}</button></li>`;
+        }
+      });
+      html += `<li><button type="button" class="page-number" ${currentPage >= numPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})" aria-label="Next page">Next <i class="bx bx-chevron-right"></i></button></li>`;
+
+      pagerUl.innerHTML = html;
+    }
+
+    renderPagination({{ page|default:1 }}, {{ num_pages|default:1 }}, {{ start_index|default:0 }}, {{ end_index|default:0 }}, {{ total_profiles|default:0 }});
 
     function loadPageWithQueryParam(requested_page_number) {
       window.location.href = `${window.location.pathname}?page=${requested_page_number}`;
@@ -1855,14 +1941,13 @@
       }
 
       // Update pagination bar to match filtered results
-      const pagerUl = document.querySelector('.mm-pager ul');
-      if (pagerUl) {
-        const totalPages = data.total_pages || [];
-        pagerUl.innerHTML = totalPages.map((p) => {
-          const isCurrent = Number(p) === Number(data.page);
-          return `<li><button type="button" class="flex items-center justify-center px-4 h-10 leading-tight border page-number ${isCurrent ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 bg-white hover:bg-orange-50 hover:text-orange-700'}" onclick="selectElement(this)">${p}</button></li>`;
-        }).join('');
-      }
+      renderPagination(
+        Number(data.page || 1),
+        Number(data.num_pages || (data.total_pages ? data.total_pages.length : 1)),
+        Number(data.start_index || 0),
+        Number(data.end_index || 0),
+        Number(data.total_profiles || 0)
+      );
 
       updateCtaCount(data.total_profiles);
       data_filtered_tag.textContent = 'True';

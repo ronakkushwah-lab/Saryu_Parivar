@@ -131,7 +131,7 @@ def all_profiles(request):
             return JsonResponse({'total_profiles': profile_objs.count()})
 
         profile_objs = profile_objs.order_by('created_at')
-        paginator = Paginator(profile_objs, 4)
+        paginator = Paginator(profile_objs, 12)
 
         try:
             profiles_page = paginator.page(page)
@@ -176,7 +176,10 @@ def all_profiles(request):
                 'profiles': profiles,
                 'page': profiles_page.number,
                 'total_pages': tuple(range(1, paginator.num_pages + 1)),
+                'num_pages': paginator.num_pages,
                 'total_profiles': paginator.count,
+                'start_index': profiles_page.start_index() if paginator.count else 0,
+                'end_index': profiles_page.end_index() if paginator.count else 0,
                 'has_next': profiles_page.has_next(),
                 'has_previous': profiles_page.has_previous(),
             }
@@ -200,7 +203,7 @@ def all_profiles(request):
             age_max = age_max + 10
 
         profile_objs = models.CandidateProfile.objects.all().order_by('created_at')
-        paginator = Paginator(profile_objs, 4)
+        paginator = Paginator(profile_objs, 12)
 
         try:
             profiles = paginator.page(page)
@@ -225,7 +228,10 @@ def all_profiles(request):
             'profiles': profiles,
             'page': profiles.number,
             'total_pages': tuple(range(1, paginator.num_pages + 1)),
+            'num_pages': paginator.num_pages,
             'total_profiles': paginator.count,
+            'start_index': profiles.start_index() if paginator.count else 0,
+            'end_index': profiles.end_index() if paginator.count else 0,
             'has_next': profiles.has_next(),
             'has_previous': profiles.has_previous(),
         }
