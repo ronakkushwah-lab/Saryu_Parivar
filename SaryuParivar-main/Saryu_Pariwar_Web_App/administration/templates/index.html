@@ -106,7 +106,7 @@
         </div>
       </div>
       {% if samaj_events %}
-        <div class="mx-3">
+        <div class="mx-3 px-4 md:px-6 relative">
           <div class="owl-carousel owl-theme events-slider">
             {% for samaj_event in samaj_events %}
               <div class="sm:flex block rounded-2xl overflow-hidden shadow-sm border border-orange-200">
@@ -136,11 +136,11 @@
         </div>
       </div>
       
-      <div class="mx-3">
+      <div class="mx-3 px-4 md:px-6 relative">
         <div class="owl-carousel owl-theme gallery-slider">
           {% for slide in home_slides %}
-            <div class="item">
-              <img src="{{ slide.image }}" class="img-fluid h-64 w-full object-cover" alt="{{ slide.title }}">
+            <div class="item rounded-2xl overflow-hidden bg-[#FFFDF9] p-1 shadow-sm">
+              <img src="{{ slide.image }}" class="w-full h-56 md:h-64 object-contain" alt="{{ slide.title }}">
             </div>
           {% endfor %}
         </div>
@@ -394,7 +394,8 @@
           autoplayTimeout: 3500,
           autoplayHoverPause: true,
           dots: true,
-          nav: false,
+          nav: eventCount > 1,
+          navText: ['&#10094;', '&#10095;'],
           responsive: {
             0: { items: 1 },
             992: { items: 2 }

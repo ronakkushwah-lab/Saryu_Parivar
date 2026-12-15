@@ -75,21 +75,31 @@
 .owl-nav button {
 	position: absolute;
 	top: 50%;
-    background-color: #fff !important;
-    width: 40px;
-    height: 40px;
-    border-radius: 0 !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--brand-primary, #EA6A1A) !important;
+	font-size: 28px !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	width: 34px;
+	height: 34px;
 	transform: translateY(-50%);
-	transition: all .3s ease-in-out;
+	transition: transform .2s ease, opacity .2s ease;
 }
 .owl-nav button:hover {
-	background-color: var(--brand-primary, #EA6A1A) !important;
+	background: transparent !important;
+	transform: translateY(-50%) scale(1.15);
+}
+.gallery .owl-nav button {
+	color: #ffffff !important;
+	text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .owl-nav button.owl-prev {
-	left: 0;
+	left: -14px;
 }
 .owl-nav button.owl-next {
-	right: 0;
+	right: -14px;
 }
 .owl-theme .owl-dots .owl-dot.active span, .owl-theme .owl-dots .owl-dot:hover span {
 	background-color: var(--brand-primary, #EA6A1A);

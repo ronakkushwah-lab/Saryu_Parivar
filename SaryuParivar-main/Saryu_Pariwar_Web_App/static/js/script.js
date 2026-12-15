@@ -26,24 +26,19 @@ $('.home-hero-slider').owlCarousel({
 });
 $('.gallery-slider').owlCarousel({
     loop:true,
-    margin:10,
+    margin:16,
     nav:true,
+    navText:['&#10094;', '&#10095;'],
     dots:false,
     autoplay:true,
-    autoplayTimeout:1000,
+    autoplayTimeout:3500,
     autoplayHoverPause:true,
     responsive:{
         0:{
             items:1
         },
-        560:{
-            items:2
-        },
         768:{
-            items:3
-        },
-        991:{
-            items: 3
+            items:2
         }
     }
 });
