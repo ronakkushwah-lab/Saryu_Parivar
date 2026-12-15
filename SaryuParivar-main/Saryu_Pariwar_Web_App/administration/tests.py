@@ -360,8 +360,8 @@ class AdminPortalTests(TestCase):
         wb = openpyxl.Workbook()
         ws = wb.active
         ws.title = 'Admin Bulk CSV Format'
-        ws.append(['name', 'phone_number', 'father_name', 'district', 'current_address', 'password', 'referred_by_id'])
-        ws.append(['Ramesh Tiwari', '9876507766', 'Suresh Tiwari', 'Ayodhya', 'Civil Lines', 'Saryu@1234', str(self.regular_user.id)])
+        ws.append(['name', 'phone_number', 'father_name', 'district', 'current_address', 'password', 'referred_by_id', 'profile_pic'])
+        ws.append(['Ramesh Tiwari', '9876507766', 'Suresh Tiwari', 'Ayodhya', 'Civil Lines', 'Saryu@1234', str(self.regular_user.id), 'user_profile_pics/member_001.png'])
         buf = io.BytesIO()
         wb.save(buf)
         buf.seek(0)
@@ -377,6 +377,7 @@ class AdminPortalTests(TestCase):
         self.assertTrue(created_user.check_password('Saryu@1234'))
         self.assertTrue(created_user.is_profile_complete)
         self.assertEqual(created_user.referred_by_id, self.regular_user.id)
+        self.assertEqual(str(created_user.profile_pic), 'user_profile_pics/member_001.png')
 
     def test_admin_app_release_updates_app_version_endpoint(self):
         self.client.force_login(self.superuser)

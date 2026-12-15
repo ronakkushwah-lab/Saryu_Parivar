@@ -23,6 +23,7 @@ CSV_COLUMNS = (
     'password',
     'referred_by_id',
     'referred_by_name',
+    'profile_pic',
 )
 
 HEADER_ALIASES = {
@@ -84,6 +85,7 @@ def register_member(name, phone_number, details=None, referred_by=None):
         business_address=details.get('business_address') or None,
         business_phone_number=normalize_phone(details.get('business_phone_number')) or None,
         referred_by=referred_by,
+        profile_pic=details.get('profile_pic') or None,
         is_profile_complete=profile_is_complete(details),
     )
     user.ensure_invite_token()
@@ -240,6 +242,7 @@ def register_from_csv(uploaded_file, referred_by=None):
             business_address=normalized.get('business_address') or None,
             business_phone_number=normalize_phone(normalized.get('business_phone_number')) or None,
             referred_by=ref_user,
+            profile_pic=normalized.get('profile_pic') or None,
             is_profile_complete=profile_is_complete(normalized),
             invite_token=uuid.uuid4(),
         ))
