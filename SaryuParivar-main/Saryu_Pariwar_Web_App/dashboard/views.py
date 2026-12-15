@@ -455,10 +455,48 @@ def jobs_view(request):
     bounced = _redirect_superuser(request)
     if bounced:
         return bounced
+
+    q = (request.GET.get('q') or '').strip()
+    job_type = (request.GET.get('job_type') or '').strip()
+    location = (request.GET.get('location') or '').strip()
+    page = request.GET.get('page', 1)
+
+    open_jobs_base = JobVacancy.objects.filter(is_open=True).select_related('poster').order_by('-id')
+    job_types = list(open_jobs_base.exclude(job_type='').values_list('job_type', flat=True).distinct().order_by('job_type'))
+    locations = list(open_jobs_base.exclude(location='').values_list('location', flat=True).distinct().order_by('location'))
+
+    jobs_qs = open_jobs_base
+    if q:
+        jobs_qs = jobs_qs.filter(
+            Q(role__icontains=q) | Q(organisation__icontains=q) | Q(location__icontains=q)
+        )
+    if job_type:
+        jobs_qs = jobs_qs.filter(job_type=job_type)
+    if location:
+        jobs_qs = jobs_qs.filter(location=location)
+
+    paginator = Paginator(jobs_qs, 12)
+    try:
+        jobs_page = paginator.page(page)
+    except PageNotAnInteger:
+        jobs_page = paginator.page(1)
+    except EmptyPage:
+        jobs_page = paginator.page(paginator.num_pages)
+
     context = _member_context(request)
     context.update({
-        'jobs': JobVacancy.objects.filter(is_open=True).select_related('poster'),
-        'my_jobs': JobVacancy.objects.filter(poster=request.user).select_related('poster'),
+        'jobs': jobs_page,
+        'total_jobs': paginator.count,
+        'start_index': jobs_page.start_index() if paginator.count else 0,
+        'end_index': jobs_page.end_index() if paginator.count else 0,
+        'elided_pages': paginator.get_elided_page_range(jobs_page.number, on_each_side=1, on_ends=1),
+        'ellipsis_token': paginator.ELLIPSIS,
+        'job_types': job_types,
+        'locations': locations,
+        'search_query': q,
+        'selected_job_type': job_type,
+        'selected_location': location,
+        'my_jobs': JobVacancy.objects.filter(poster=request.user).select_related('poster').order_by('-id'),
     })
     return render(request, 'jobs.html', context)
 
