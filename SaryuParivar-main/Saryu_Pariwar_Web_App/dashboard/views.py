@@ -1,5 +1,6 @@
 # Python Imports
 import json
+from datetime import date
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
@@ -30,7 +31,9 @@ def dashboard_home(request):
     has_candidate_profile = models.CandidateProfile.objects.filter(user=request.user).exists()
     user_candidate_profile = models.CandidateProfile.objects.filter(user=request.user).first()
 
-    latest_events = SamajEvent.objects.all().order_by('-date_of_event')[:3]
+    upcoming_events_qs = SamajEvent.objects.filter(date_of_event__gte=date.today()).order_by('date_of_event')
+    latest_events = upcoming_events_qs[:3]
+    upcoming_events_count = upcoming_events_qs.count()
     featured_newspaper = models.CommunityNewspaper.objects.filter(is_featured=True).first()
     if not featured_newspaper:
         featured_newspaper = models.CommunityNewspaper.objects.order_by('-edition_date').first()
@@ -48,6 +51,7 @@ def dashboard_home(request):
         'has_candidate_profile': has_candidate_profile,
         'user_candidate_profile': user_candidate_profile,
         'latest_events': latest_events,
+        'upcoming_events_count': upcoming_events_count,
         'featured_newspaper': featured_newspaper,
         'recent_candidates': recent_candidates,
         'recent_members': recent_members,
