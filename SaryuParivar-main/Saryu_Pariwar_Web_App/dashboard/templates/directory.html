@@ -26,8 +26,8 @@
     }
     .card-hover:hover {
       transform: translateY(-4px);
-      box-shadow: 0 12px 24px -5px rgba(5, 150, 105, 0.15);
-      border-color: #6ee7b7;
+      box-shadow: 0 12px 24px -6px rgba(200, 82, 14, 0.14);
+      border-color: #F3B37E;
     }
     .sidebar_wrapper {
       background: var(--brand-card);
@@ -53,7 +53,7 @@
       color: var(--brand-primary);
     }
     #member-map {
-      height: 460px;
+      height: 360px;
       width: 100%;
       border-radius: 16px;
       overflow: hidden;
@@ -285,60 +285,63 @@
       <div class="page-content p-4 md:p-6 max-w-7xl mx-auto">
 
         <!-- Page Header -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-orange-200">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#EFE4D8]">
           <div>
-            <div class="flex items-center gap-2 text-xs text-orange-600 font-semibold mb-1">
-              <a href="{% url 'dashboard_home' %}" class="hover:underline">Home</a>
+            <div class="flex items-center gap-1.5 text-xs text-orange-600 font-semibold mb-1">
+              <a href="{% url 'dashboard_home' %}" class="hover:underline no-underline text-orange-600">Home</a>
               <i class="bx bx-chevron-right"></i>
-              <span>Directory (परिवार निर्देशिका)</span>
+              <span class="text-gray-500">Directory</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 montserrat flex items-center gap-2">
-              <i class="bx bxs-contact text-emerald-600"></i> सरयूपारीण परिवार निर्देशिका (Community Directory)
+            <h1 class="text-2xl md:text-[1.65rem] font-bold text-gray-900 montserrat flex items-center gap-2.5 mb-1">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 inline-flex items-center justify-center text-xl shrink-0">
+                <i class="bx bxs-contact"></i>
+              </span>
+              <span>Saryuparin Family Directory</span>
             </h1>
-            <p class="text-[0.9375rem] text-gray-600">समस्त विप्र समाज बंधुओं के संपर्क, मूल गाँव, तहसील व जिले का प्रामाणिक विवरण</p>
+            <p class="text-xs md:text-sm text-gray-500 mb-0">Verified contacts, native village, tehsil, and district details of community members</p>
           </div>
 
           <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-              <i class="bx bx-check-circle text-emerald-600"></i> {{ total_count }} प्रमाणित सदस्य उपलब्ध
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+              <i class="bx bx-check-circle text-emerald-600 text-base"></i> {{ total_count }} Verified Members
             </span>
           </div>
         </div>
 
-        <section class="bg-white rounded-3xl border border-orange-300 shadow-sm mb-8" id="member-map-stage">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-orange-100">
+        <section class="bg-[#FFFDF9] rounded-2xl border border-[#EFE4D8] shadow-sm mb-6" id="member-map-stage">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 border-b border-[#F3E9DE]">
             <div>
-              <h2 class="text-lg font-bold text-gray-900 montserrat mb-0">समाज कहाँ-कहाँ है (Where our members are)</h2>
-              <p class="text-[0.875rem] text-gray-500 mb-0">{{ mapped_member_count }} सदस्य, {{ map_place_count }} जिलों में। बिंदु पर लिखी संख्या उस जिले के सदस्यों की गिनती है।</p>
+              <h2 class="text-base md:text-lg font-bold text-gray-900 montserrat mb-0">Where Our Members Are</h2>
+              <p class="text-xs text-gray-500 mb-0">{{ mapped_member_count }} members across {{ map_place_count }} districts. Click a dot to view count.</p>
             </div>
-            <button type="button" id="map-fullscreen" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold">
-              <i class="bx bx-fullscreen"></i> पूर्ण स्क्रीन
+            <button type="button" id="map-fullscreen" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition border-0 shrink-0">
+              <i class="bx bx-fullscreen"></i> Fullscreen
             </button>
           </div>
           <div class="p-3">
             <div id="member-map"></div>
             {% if unmapped_members %}
-              <p class="text-xs text-gray-500 mt-2 mb-0">{{ unmapped_members }} सदस्यों का जिला मानचित्र पर नहीं है, क्योंकि जिला खाली है या अभी उस स्थान का नक्शा बिंदु नहीं जोड़ा गया।</p>
+              <p class="text-[11px] text-gray-500 mt-2 mb-0">{{ unmapped_members }} members do not have a mapped district yet.</p>
             {% endif %}
           </div>
         </section>
         {{ map_places|json_script:"member-map-data" }}
 
         <!-- Search and Filters Card -->
-        <div class="bg-white rounded-3xl p-5 md:p-6 border border-orange-300 shadow-sm mb-8">
-          <form method="GET" action="{% url 'directory' %}" id="search-filter-form" class="space-y-4">
+        <div class="bg-[#FFFDF9] rounded-2xl p-4 md:p-5 border border-[#EFE4D8] shadow-sm mb-6">
+          <form method="GET" action="{% url 'directory' %}" id="search-filter-form" class="space-y-3.5">
             <!-- Search Input -->
             <div class="relative">
-              <i class="bx bx-search absolute left-4 top-1/2 -translate-y-1/2 text-2xl text-gray-400"></i>
-              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="नाम, पिता का नाम, मूल गाँव, जिला, तहसील या फ़ोन नंबर से खोजें..." class="w-full pl-12 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-orange-500 focus:bg-white transition">
+              <i class="bx bx-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-gray-400"></i>
+              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="Search by name, father's name, native village, district, tehsil, or phone..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-sm focus:outline-none focus:border-orange-500 transition">
             </div>
 
             <!-- Dropdown Filters Row -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">जिला (District)</label>
-                <select name="district" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
-                  <option value="">सभी जिले (All Districts)</option>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">District</label>
+                <select name="district" class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-700 focus:outline-none focus:border-orange-500">
+                  <option value="">All Districts</option>
                   {% for dist in districts %}
                     <option value="{{ dist }}" {% if selected_district == dist %}selected{% endif %}>{{ dist }}</option>
                   {% endfor %}
@@ -346,9 +349,9 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">मूल निवासी गाँव (Native Village)</label>
-                <select name="village" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
-                  <option value="">सभी गाँव (All Villages)</option>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Native Village</label>
+                <select name="village" class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-700 focus:outline-none focus:border-orange-500">
+                  <option value="">All Villages</option>
                   {% for vill in villages %}
                     <option value="{{ vill }}" {% if selected_village == vill %}selected{% endif %}>{{ vill }}</option>
                   {% endfor %}
@@ -356,9 +359,9 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">तहसील (Tehsil)</label>
-                <select name="tehsil" class="w-full py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs focus:outline-none focus:border-orange-500">
-                  <option value="">सभी तहसील (All Tehsils)</option>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Tehsil</label>
+                <select name="tehsil" class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-700 focus:outline-none focus:border-orange-500">
+                  <option value="">All Tehsils</option>
                   {% for teh in tehsils %}
                     <option value="{{ teh }}" {% if selected_tehsil == teh %}selected{% endif %}>{{ teh }}</option>
                   {% endfor %}
@@ -367,22 +370,22 @@
             </div>
 
             <!-- Buttons -->
-            <div class="flex items-center justify-between pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F3E9DE]">
               <span class="text-xs text-gray-500">
                 {% if search_query or selected_district or selected_village or selected_tehsil %}
-                  फ़िल्टर सक्रिय: <strong>{{ total_count }}</strong> परिणाम
+                  Filter active: <strong class="text-gray-800">{{ total_count }}</strong> result{{ total_count|pluralize }}
                 {% else %}
-                  कुल <strong>{{ total_count }}</strong> सदस्य सूची में
+                  Total <strong class="text-gray-800">{{ total_count }}</strong> members in directory
                 {% endif %}
               </span>
               <div class="flex gap-2">
                 {% if search_query or selected_district or selected_village or selected_tehsil %}
-                  <a href="{% url 'directory' %}" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold hover:bg-gray-200 transition">
-                    रीसेट (Clear)
+                  <a href="{% url 'directory' %}" class="px-4 py-2 rounded-xl bg-white border border-[#EFE4D8] text-gray-700 text-xs font-semibold hover:bg-orange-50 transition no-underline">
+                    Clear
                   </a>
                 {% endif %}
-                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
-                  <i class="bx bx-filter-alt"></i> खोजें (Filter)
+                <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 border-0">
+                  <i class="bx bx-search-alt"></i> Search
                 </button>
               </div>
             </div>
@@ -390,120 +393,147 @@
         </div>
 
         <!-- Members Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8" id="members-list">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8" id="members-list">
           {% for member in members %}
-            <div class="card-hover bg-white rounded-3xl p-5 border border-orange-300 shadow-sm flex flex-col justify-between">
+            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
               <div>
                 <!-- Top Row: Avatar & Name -->
-                <div class="flex items-start gap-4 mb-4">
-                  <div class="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center shrink-0 border-2 border-emerald-100 shadow-sm font-bold text-2xl">
+                <div class="flex items-start gap-3.5 mb-3.5">
+                  <div class="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-tr from-orange-500 to-amber-400 text-white flex items-center justify-center shrink-0 border border-[#EFE4D8] shadow-sm font-bold text-xl">
                     {% if member.profile_pic %}
                       <img src="{{ member.profile_pic.url }}" class="w-full h-full object-cover" alt="{{ member.show_username }}">
                     {% else %}
-                      {{ member.first_name|first|default:"वि" }}
+                      {{ member.first_name|first|default:"S" }}
                     {% endif %}
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <h3 class="text-base font-bold text-gray-900 truncate montserrat">{{ member.show_username }}</h3>
-                      <span class="text-emerald-600 text-lg" title="प्रमाणित सदस्य"><i class="bx bxs-badge-check"></i></span>
+                      <h3 class="text-base font-bold text-gray-900 truncate montserrat mb-0">{{ member.show_username }}</h3>
+                      <span class="text-emerald-600 text-base shrink-0" title="Verified Member"><i class="bx bxs-badge-check"></i></span>
                     </div>
                     {% if member.father_name %}
                       <p class="text-xs text-gray-500 truncate mb-1">
-                        <span class="font-medium text-gray-600">पिता:</span> {{ member.father_name }}
+                        <span class="font-medium text-gray-600">Father:</span> {{ member.father_name }}
                       </p>
                     {% endif %}
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-100">
-                      सरयूपारीण ब्राह्मण सदस्य
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                      Saryuparin Brahmin Member
                     </span>
                   </div>
                 </div>
 
                 <!-- Native Roots Info Chip -->
-                <div class="bg-amber-50/70 border border-amber-200/60 rounded-2xl p-3 mb-3 text-xs space-y-1">
-                  <div class="flex items-center text-amber-900 font-semibold">
+                <div class="bg-orange-50/60 border border-[#EFE4D8] rounded-xl p-3 mb-3 text-xs space-y-1">
+                  <div class="flex items-center text-orange-900 font-semibold">
                     <i class="bx bxs-map-pin text-orange-600 me-1.5 text-sm"></i>
-                    <span>मूल गाँव:</span>
-                    <span class="ms-1 text-gray-800 font-bold">{{ member.native_village|default:"विवरण उपलब्ध नहीं" }}</span>
+                    <span>Native Village:</span>
+                    <span class="ms-1 text-gray-900 font-bold">{{ member.native_village|default:"Not specified" }}</span>
                   </div>
-                  <div class="flex items-center text-gray-600 text-[11px] ps-5">
-                    <span>तहसील: <strong class="text-gray-800">{{ member.tehsil|default:"--" }}</strong></span>
-                    <span class="mx-2">•</span>
-                    <span>जिला: <strong class="text-gray-800">{{ member.district|default:"--" }}</strong></span>
+                  <div class="flex flex-wrap items-center text-gray-600 text-[11px] ps-5 gap-x-2">
+                    <span>Tehsil: <strong class="text-gray-800">{{ member.tehsil|default:"--" }}</strong></span>
+                    <span>•</span>
+                    <span>District: <strong class="text-gray-800">{{ member.district|default:"--" }}</strong></span>
                   </div>
                 </div>
 
                 <!-- Addresses Details -->
-                <div class="space-y-1.5 text-xs text-gray-600 mb-4 ps-1">
+                <div class="space-y-1.5 text-xs text-gray-600 mb-4 ps-0.5">
                   {% if member.current_address %}
                     <div class="flex items-start gap-2">
-                      <i class="bx bx-home text-gray-400 mt-0.5"></i>
-                      <span class="line-clamp-2"><strong class="text-gray-700">वर्तमान पता:</strong> {{ member.current_address }}</span>
+                      <i class="bx bx-home text-gray-400 mt-0.5 shrink-0"></i>
+                      <span class="line-clamp-2"><strong class="text-gray-700">Present:</strong> {{ member.current_address }}</span>
                     </div>
                   {% endif %}
 
                   {% if member.business_address %}
                     <div class="flex items-start gap-2">
-                      <i class="bx bx-briefcase text-gray-400 mt-0.5"></i>
-                      <span class="line-clamp-2"><strong class="text-gray-700">व्यवसाय पता:</strong> {{ member.business_address }}</span>
+                      <i class="bx bx-briefcase text-gray-400 mt-0.5 shrink-0"></i>
+                      <span class="line-clamp-2"><strong class="text-gray-700">Business:</strong> {{ member.business_address }}</span>
                     </div>
                   {% endif %}
                 </div>
               </div>
 
               <!-- Action & Contact Buttons -->
-              <div class="pt-3 border-t border-gray-100 flex flex-wrap gap-2 items-center">
+              <div class="pt-3 border-t border-[#F3E9DE] flex flex-wrap gap-2 items-center">
                 {% if member.phone_number %}
-                  <a href="tel:{{ member.phone_number }}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i class="bx bxs-phone-call text-base"></i> कॉल करें ({{ member.phone_number }})
+                  <a href="tel:{{ member.phone_number }}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm no-underline">
+                    <i class="bx bxs-phone-call text-sm"></i> Call ({{ member.phone_number }})
                   </a>
-                  <a href="https://wa.me/91{{ member.phone_number }}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1">
-                    <i class="bx bxl-whatsapp text-lg text-emerald-600"></i> WhatsApp
+                  <a href="https://wa.me/91{{ member.phone_number }}" target="_blank" class="py-2 px-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1 no-underline">
+                    <i class="bx bxl-whatsapp text-base text-emerald-600"></i> WhatsApp
                   </a>
                 {% else %}
-                  <span class="text-xs text-gray-400 italic">फ़ोन नंबर उपलब्ध नहीं</span>
+                  <span class="text-xs text-gray-400 italic">Phone number not available</span>
                 {% endif %}
               </div>
             </div>
           {% empty %}
-            <div class="col-span-2 text-center py-16 bg-white rounded-3xl border border-dashed border-gray-300">
+            <div class="col-span-2 text-center py-14 bg-[#FFFDF9] rounded-2xl border border-dashed border-[#EFE4D8]">
               <i class="bx bx-user-x text-5xl text-gray-300 mb-2"></i>
-              <h4 class="text-base font-bold text-gray-700">कोई सदस्य नहीं मिला</h4>
-              <p class="text-xs text-gray-400 mt-1">कृपया भिन्न खोज शब्द अथवा फ़िल्टर का चयन करें।</p>
-              <a href="{% url 'directory' %}" class="mt-4 inline-block px-4 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-orange-700">
-                सभी सदस्य देखें
+              <h4 class="text-base font-bold text-gray-700">No members found</h4>
+              <p class="text-xs text-gray-400 mt-1">Try adjusting your search or filter options.</p>
+              <a href="{% url 'directory' %}" class="mt-4 inline-block px-4 py-2 bg-orange-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-orange-700 no-underline">
+                View All Members
               </a>
             </div>
           {% endfor %}
         </div>
 
-        <!-- Pagination Controls -->
+        <!-- Smart Compact Pagination Controls -->
         {% if members.has_other_pages %}
-          <div class="flex justify-center mb-10">
-            <nav class="inline-flex rounded-2xl shadow-sm bg-white p-1 border border-orange-300 gap-1">
-              {% if members.has_previous %}
-                <a href="?page={{ members.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
-                  &laquo; पिछला
-                </a>
-              {% endif %}
-
-              {% for page_num in total_pages %}
-                {% if members.number == page_num %}
-                  <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white shadow-sm">
-                    {{ page_num }}
-                  </span>
+          <div class="flex flex-col items-center gap-2.5 mb-10">
+            <p class="text-xs font-medium text-gray-500 mb-0">
+              Showing {{ start_index }}–{{ end_index }} of {{ total_count }} members
+            </p>
+            <nav aria-label="Directory pagination">
+              <ul class="inline-flex flex-wrap items-center justify-center gap-1.5 list-none p-0 m-0">
+                {% if members.has_previous %}
+                  <li>
+                    <a href="?page={{ members.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                      <i class="bx bx-chevron-left"></i> Prev
+                    </a>
+                  </li>
                 {% else %}
-                  <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
-                    {{ page_num }}
-                  </a>
+                  <li>
+                    <span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300 cursor-not-allowed">
+                      <i class="bx bx-chevron-left"></i> Prev
+                    </span>
+                  </li>
                 {% endif %}
-              {% endfor %}
 
-              {% if members.has_next %}
-                <a href="?page={{ members.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition">
-                  अगला &raquo;
-                </a>
-              {% endif %}
+                {% for page_num in elided_pages %}
+                  {% if page_num == ellipsis_token %}
+                    <li class="px-1.5 text-gray-400 font-bold text-xs select-none">…</li>
+                  {% elif members.number == page_num %}
+                    <li>
+                      <span class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%);">
+                        {{ page_num }}
+                      </span>
+                    </li>
+                  {% else %}
+                    <li>
+                      <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                        {{ page_num }}
+                      </a>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+
+                {% if members.has_next %}
+                  <li>
+                    <a href="?page={{ members.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                      Next <i class="bx bx-chevron-right"></i>
+                    </a>
+                  </li>
+                {% else %}
+                  <li>
+                    <span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300 cursor-not-allowed">
+                      Next <i class="bx bx-chevron-right"></i>
+                    </span>
+                  </li>
+                {% endif %}
+              </ul>
             </nav>
           </div>
         {% endif %}

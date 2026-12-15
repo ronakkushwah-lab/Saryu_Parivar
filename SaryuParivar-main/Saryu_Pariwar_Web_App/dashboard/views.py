@@ -354,7 +354,7 @@ def directory_view(request):
 
     # AJAX API support for live filtering
     if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('format') == 'json':
-        paginator = Paginator(members, 8)
+        paginator = Paginator(members, 12)
         try:
             members_page = paginator.page(page)
         except (PageNotAnInteger, EmptyPage):
@@ -385,7 +385,7 @@ def directory_view(request):
         }
         return JsonResponse(data)
 
-    paginator = Paginator(members, 8)
+    paginator = Paginator(members, 12)
     try:
         members_page = paginator.page(page)
     except PageNotAnInteger:
@@ -422,6 +422,10 @@ def directory_view(request):
         'selected_village': native_village,
         'selected_tehsil': tehsil,
         'total_pages': range(1, paginator.num_pages + 1),
+        'elided_pages': paginator.get_elided_page_range(members_page.number, on_each_side=1, on_ends=1),
+        'start_index': members_page.start_index() if paginator.count else 0,
+        'end_index': members_page.end_index() if paginator.count else 0,
+        'ellipsis_token': paginator.ELLIPSIS,
         'map_places': map_places,
         'map_place_count': len(map_places),
         'mapped_member_count': sum(place['count'] for place in map_places),
