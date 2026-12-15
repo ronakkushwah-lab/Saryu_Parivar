@@ -43,7 +43,7 @@
     var style = document.createElement('style');
     style.id = 'sp-gt-styles';
     style.textContent = [
-      '.goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #google_translate_element, .goog-te-gadget, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }',
+      '.goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #google_translate_element, .goog-te-gadget, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .goog-te-spinner-pos, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-l4eHX-hSRGPd { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }',
       'body { top: 0px !important; position: static !important; }',
       '.goog-text-highlight { background: transparent !important; box-shadow: none !important; }'
     ].join('\n');
@@ -60,7 +60,10 @@
 
     // Flip source pageLanguage based on target so mixed English+Hindi pages translate 100% both ways
     var pageLang = lang === 'hi' ? 'en' : 'hi';
-    setGoogTransCookie('/' + pageLang + '/' + lang);
+    var targetCookie = '/' + pageLang + '/' + lang;
+    if (document.cookie.indexOf('googtrans=' + targetCookie) === -1) {
+      setGoogTransCookie(targetCookie);
+    }
 
     window.googleTranslateElementInit = function () {
       if (!window.google || !window.google.translate) return;
