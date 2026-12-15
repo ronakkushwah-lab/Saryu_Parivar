@@ -17,6 +17,8 @@ CSV_COLUMNS = (
     'business_phone_number',
     'email',
     'password',
+    'referred_by_id',
+    'referred_by_name',
 )
 
 HEADER_ALIASES = {
@@ -29,6 +31,8 @@ HEADER_ALIASES = {
     'business address': 'business_address',
     'business phone': 'business_phone_number',
     'default password': 'password',
+    'referred by id': 'referred_by_id',
+    'referred by name': 'referred_by_name',
 }
 
 
@@ -131,7 +135,7 @@ def _iter_csv_rows(raw_bytes):
         yield line_number, row
 
 
-def register_from_csv(uploaded_file):
+def register_from_csv(uploaded_file, referred_by=None):
     raw = uploaded_file.read()
     filename = (getattr(uploaded_file, 'name', '') or '').lower()
     if filename.endswith('.xlsx'):
@@ -151,10 +155,19 @@ def register_from_csv(uploaded_file):
         if not any(normalized.values()):
             continue
         try:
+            ref_user = referred_by
+            if ref_user is None:
+                ref_id = normalized.get('referred_by_id', '')
+                ref_phone = normalize_phone(normalized.get('referred_by_phone', ''))
+                if ref_id and ref_id.isdigit():
+                    ref_user = CustomUser.objects.filter(pk=int(ref_id)).first()
+                elif ref_phone:
+                    ref_user = CustomUser.objects.filter(phone_number=ref_phone).first()
             user = register_member(
                 normalized.get('name', ''),
                 normalized.get('phone_number', ''),
                 details=normalized,
+                referred_by=ref_user,
             )
         except ValueError as exc:
             errors.append(f'Row {line_number}: {exc}')
