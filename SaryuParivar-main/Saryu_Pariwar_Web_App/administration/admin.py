@@ -218,14 +218,47 @@ class SamajEventForm(forms.ModelForm):
         return date_of_event
 
 class SamajEventAdmin(admin.ModelAdmin):
+    list_display = ('date_badge', 'title', 'date_of_event', 'status_badge', 'remarks_preview', 'created_at')
+    list_display_links = ('date_badge', 'title')
+    search_fields = ('title', 'remarks')
+    list_filter = ('date_of_event',)
+    ordering = ('-date_of_event',)
     fields = ('title', 'date_of_event', 'remarks', 'created_at', 'updated_at')
     readonly_fields = ('created_at', 'updated_at')
-    # form = SamajEventForm
 
-    # def formatted_date_of_event(self, obj):
-        # return obj.date_of_event.strftime('%I:%M %p')  # 12-hour format with AM/PM
+    @admin.display(description='Date')
+    def date_badge(self, obj):
+        if not obj.date_of_event:
+            return '-'
+        d = obj.date_of_event.date() if hasattr(obj.date_of_event, 'date') else obj.date_of_event
+        return format_html(
+            '<span style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;padding:4px 8px;border-radius:10px;background:#EA6A1A;color:#fff;font-weight:700;line-height:1.1;">'
+            '<span style="font-size:10px;text-transform:uppercase;">{}</span>'
+            '<span style="font-size:14px;">{}</span>'
+            '</span>',
+            d.strftime('%b'),
+            d.strftime('%d'),
+        )
 
-    # formatted_date_of_event.short_description = 'Date of Event (12-hour format)'
+    @admin.display(description='Status')
+    def status_badge(self, obj):
+        if not obj.date_of_event:
+            return '-'
+        d = obj.date_of_event.date() if hasattr(obj.date_of_event, 'date') else obj.date_of_event
+        if d >= datetime.date.today():
+            return format_html(
+                '<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">Upcoming</span>'
+            )
+        return format_html(
+            '<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#F1F5F9;color:#64748B;border:1px solid #CBD5E1;">Past</span>'
+        )
+
+    @admin.display(description='Remarks')
+    def remarks_preview(self, obj):
+        if not obj.remarks:
+            return format_html('<span style="color:#94A3B8;font-size:12px;">—</span>')
+        text = obj.remarks[:65] + ('…' if len(obj.remarks) > 65 else '')
+        return text
 
 
 class SamajGalleryAdmin(admin.ModelAdmin):
