@@ -221,8 +221,8 @@ class ArticleRequest(DateFields):
 
     class Meta:
         ordering = ['-created_at']
-        verbose_name = 'Job Post'
-        verbose_name_plural = 'Job Posts'
+        verbose_name = 'Article Request'
+        verbose_name_plural = 'Article Requests'
 
     def __str__(self):
         return self.topic

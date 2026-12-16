@@ -1,0 +1,186 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin admin_stats %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %} {% trans 'Dashboard' %} {% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item">{% trans 'Dashboard' %}</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+    {% get_side_menu using="app_list" as dashboard_list %}
+    {% get_admin_stats as stats %}
+
+    <div class="col-12 mb-4">
+        <div class="sp-admin-hero">
+            <div class="sp-admin-hero__left">
+                <span class="sp-admin-hero__badge"><i class="fas fa-shield-alt mr-1"></i> Saryu Parivar Admin</span>
+                <h2 class="sp-admin-hero__title">Welcome back, {{ request.user.show_username|default:"Admin" }}</h2>
+                <p class="sp-admin-hero__sub">Manage community members, matrimonial biodatas, e-newspapers, events, and job postings from one place.</p>
+            </div>
+            <div class="sp-admin-hero__actions">
+                <a href="{% url 'admin:administration_customuser_bulk_register' %}" class="sp-hero-btn sp-hero-btn--white">
+                    <i class="fas fa-file-excel mr-1"></i> Bulk Upload Users
+                </a>
+                <a href="{% url 'admin:administration_samajevent_add' %}" class="sp-hero-btn sp-hero-btn--glass">
+                    <i class="fas fa-calendar-plus mr-1"></i> Add Event
+                </a>
+                <a href="/dashboard/" target="_blank" class="sp-hero-btn sp-hero-btn--glass">
+                    <i class="fas fa-external-link-alt mr-1"></i> Member Portal
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive KPI Cards -->
+    <div class="col-12 mb-4">
+        <div class="row">
+            <div class="col-lg-3 col-sm-6 col-12 mb-3 mb-lg-0">
+                <a href="{% url 'admin:administration_customuser_changelist' %}" class="sp-kpi-card">
+                    <div class="sp-kpi-icon sp-kpi-icon--orange"><i class="fas fa-users"></i></div>
+                    <div>
+                        <div class="sp-kpi-val">{{ stats.total_users }}</div>
+                        <div class="sp-kpi-label">Registered Members</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6 col-12 mb-3 mb-lg-0">
+                <a href="{% url 'admin:dashboard_candidateprofile_changelist' %}" class="sp-kpi-card">
+                    <div class="sp-kpi-icon sp-kpi-icon--pink"><i class="fas fa-heart"></i></div>
+                    <div>
+                        <div class="sp-kpi-val">{{ stats.total_candidates }}</div>
+                        <div class="sp-kpi-label">Matrimonial Profiles</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6 col-12 mb-3 mb-sm-0">
+                <a href="{% url 'admin:dashboard_jobvacancy_changelist' %}" class="sp-kpi-card">
+                    <div class="sp-kpi-icon sp-kpi-icon--blue"><i class="fas fa-briefcase"></i></div>
+                    <div>
+                        <div class="sp-kpi-val">{{ stats.open_jobs }}</div>
+                        <div class="sp-kpi-label">Open Job Posts</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6 col-12">
+                <a href="{% url 'admin:dashboard_articlerequest_changelist' %}" class="sp-kpi-card">
+                    <div class="sp-kpi-icon sp-kpi-icon--green"><i class="fas fa-feather-alt"></i></div>
+                    <div>
+                        <div class="sp-kpi-val">{{ stats.pending_articles }}</div>
+                        <div class="sp-kpi-label">Pending Articles</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Cards -->
+    <div class="col-lg-8 col-12">
+        <div class="row">
+            {% for app in dashboard_list %}
+                <div class="col-md-6 col-12 mb-3">
+                    <div class="card h-100 mb-0">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <h5 class="m-0" style="font-size: 0.95rem; font-weight: 700;">{{ app.name }}</h5>
+                            <span class="badge badge-light" style="background:#FFF;border:1px solid var(--sp-border);color:var(--sp-primary-dark);border-radius:999px;">{{ app.models|length }}</span>
+                        </div>
+                        <div class="card-body p-2">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                {% for model in app.models %}
+                                    <tr>
+                                        <td class="align-middle pl-3" style="border-top: {% if forloop.first %}0{% else %}1px solid var(--sp-border){% endif %} !important;">
+                                            {% if model.url %}
+                                                <a href="{{ model.url }}" style="font-weight: 600; font-size: 0.86rem;">{{ model.name }}</a>
+                                            {% else %}
+                                                <span style="font-weight: 600; font-size: 0.86rem;">{{ model.name }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="align-middle pr-2 text-right" style="border-top: {% if forloop.first %}0{% else %}1px solid var(--sp-border){% endif %} !important;">
+                                            <div class="btn-group">
+                                                {% if model.add_url %}
+                                                    <a href="{{ model.add_url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
+                                                {% endif %}
+                                                {% if model.url %}
+                                                    {% if model.view_only %}
+                                                        <a href="{{ model.url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.info }} viewlink">{% trans 'View' %}</a>
+                                                    {% else %}
+                                                        <a href="{{ model.url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.info }} changelink">{% if model.custom %}{% trans 'Go' %}{% else %}{% trans 'Change' %}{% endif %}</a>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Wider Recent Actions Panel -->
+    <div class="col-lg-4 col-12 mt-3 mt-lg-0">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="m-0" style="font-size: 0.95rem; font-weight: 700;">{% trans 'Recent actions' %}</h5>
+                <i class="fas fa-history text-muted"></i>
+            </div>
+            <div class="card-body p-3">
+                {% load log %}
+                {% get_admin_log 6 as admin_log for_user user %}
+                {% if not admin_log %}
+                    <p class="text-muted mb-0" style="font-size: 0.85rem;">{% trans 'None available' %}</p>
+                {% else %}
+                    <div class="timeline mb-0">
+                        {% for entry in admin_log %}
+                            <div>
+                                {% if entry.is_change %}
+                                    <i class="fas fa-edit text-xs"></i>
+                                {% elif entry.is_deletion %}
+                                    <i class="fas fa-trash bg-danger text-xs"></i>
+                                {% elif entry.is_addition %}
+                                    <i class="fas fa-plus-circle bg-success text-xs"></i>
+                                {% endif %}
+
+                                <div class="timeline-item">
+                                    <span class="time"><i class="fas fa-clock"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
+                                    <h3 class="timeline-header no-border" style="font-size: 0.85rem; word-break: break-word;">
+                                        {% if entry.is_deletion or not entry.get_admin_url %}
+                                            {{ entry.object_repr }}
+                                        {% else %}
+                                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                        {% endif %}
+
+                                        {% if entry.model %}
+                                            <span class="mini quiet">
+                                                {% filter capfirst %}{{ entry.model }}{% endfilter %}
+                                            </span>
+                                        {% endif %}
+                                    </h3>
+                                    {% if not entry.is_deletion %}
+                                        <div class="timeline-body" style="font-size: 0.78rem; color: var(--sp-muted);">
+                                            {% if entry.is_addition %}
+                                                {% trans 'Added' %}
+                                            {% else %}
+                                                {{ entry.change_message }}
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
