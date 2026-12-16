@@ -49,18 +49,6 @@ class ReferralFilter(admin.SimpleListFilter):
         return queryset
 
 
-class ReferralInline(admin.TabularInline):
-    model = models.CustomUser
-    fk_name = 'referred_by'
-    verbose_name = 'Person this member referred'
-    verbose_name_plural = 'People this member referred'
-    fields = ('id', 'first_name', 'last_name', 'phone_number', 'is_profile_complete', 'date_joined')
-    readonly_fields = fields
-    extra = 0
-    can_delete = False
-    show_change_link = True
-
-
 class AdminMemberForm(forms.ModelForm):
     class Meta:
         model = models.CustomUser
@@ -159,8 +147,8 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         'referred_by__phone_number',
     )
     list_select_related = ('referred_by',)
+    raw_id_fields = ('referred_by',)
     ordering = ('-date_joined',)
-    inlines = (ReferralInline,)
     fields = (
         'id',
         'first_name',
@@ -175,6 +163,7 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         'business_phone_number',
         'profile_pic',
         'referred_by',
+        'referrals_summary',
         'is_profile_complete',
         'invite_token',
     )
@@ -224,6 +213,11 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         }
         return render(request, 'admin/bulk_register.html', context)
 
+    def lookup_allowed(self, lookup, value):
+        if lookup == 'referred_by__id__exact':
+            return True
+        return super().lookup_allowed(lookup, value)
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         if not request.user.is_superuser:
@@ -232,13 +226,35 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
-        if obj is None and 'id' in fields:
-            fields.remove('id')
+        if obj is None:
+            for f in ('id', 'referrals_summary'):
+                if f in fields:
+                    fields.remove(f)
         if request.user.is_superuser:
             for extra in ('username', 'set_password', 'is_staff', 'is_active'):
                 if extra not in fields:
                     fields.append(extra)
         return fields
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = ['invite_token', 'referrals_summary']
+        if obj is not None:
+            readonly.insert(0, 'id')
+        return readonly
+
+    @admin.display(description='People Referred')
+    def referrals_summary(self, obj):
+        if not obj or not obj.pk:
+            return '—'
+        count = obj.referrals.count()
+        if count == 0:
+            return '0 members referred'
+        return format_html(
+            '<span style="font-weight:600;color:#1E242B;margin-right:10px;">{} member(s) referred</span>'
+            '<a href="/admin/administration/customuser/?referred_by__id__exact={}" class="btn btn-xs btn-primary" style="border-radius:999px;padding:3px 12px;font-weight:600;">View Referred Members &rarr;</a>',
+            count,
+            obj.pk,
+        )
 
     def has_change_permission(self, request, obj=None):
         if obj is not None and (obj.is_superuser or obj.is_staff) and not request.user.is_superuser:
@@ -257,12 +273,6 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         if obj.is_staff:
             return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#FFF1E6;color:#C8520E;border:1px solid #F3B37E;">Client Admin</span>')
         return format_html('<span style="color:#64748B;font-size:12px;">Member</span>')
-
-    def get_readonly_fields(self, request, obj=None):
-        readonly = ['invite_token']
-        if obj is not None:
-            readonly.insert(0, 'id')
-        return readonly
 
     @admin.display(description='Name', ordering='first_name')
     def show_name(self, obj):
