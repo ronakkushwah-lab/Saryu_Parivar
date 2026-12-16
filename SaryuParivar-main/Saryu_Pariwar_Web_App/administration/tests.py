@@ -311,7 +311,6 @@ class AdminPortalTests(TestCase):
             '/admin/dashboard/articlerequest/',
             '/admin/dashboard/jobvacancy/',
             '/admin/dashboard/jobapplication/',
-            '/admin/auth/group/',
         ]
         for url in admin_urls:
             resp = self.client.get(url)

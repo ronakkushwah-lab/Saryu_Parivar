@@ -3,6 +3,7 @@ from . import models
 from .bulk_users import CSV_COLUMNS, register_from_csv, register_member
 from django import forms
 from django.contrib import admin
+from django.contrib.auth.models import Group
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.utils.html import format_html
@@ -262,17 +263,57 @@ class SamajEventAdmin(admin.ModelAdmin):
 
 
 class SamajGalleryAdmin(admin.ModelAdmin):
-    fields = ('title', 'image', 'remarks', 'created_at', 'updated_at')
-    readonly_fields = ('created_at', 'updated_at')
-    # fieldsets = (
-    #     (None, {
-    #         'fields': ('title', 'image', 'remarks')
-    #     }),
-    #     ('Timestamps', {
-    #         'fields': ('created_at', 'updated_at'),
-    #         'classes': ('collapse',),
-    #     }),
-    # )
+    list_display = ('image_preview', 'title', 'remarks_preview', 'created_at')
+    list_display_links = ('image_preview', 'title')
+    search_fields = ('title', 'remarks')
+    ordering = ('-created_at',)
+    fields = ('title', 'image', 'image_preview', 'remarks', 'created_at', 'updated_at')
+    readonly_fields = ('image_preview', 'created_at', 'updated_at')
+
+    @admin.display(description='Image')
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" style="width:76px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #E8DFD6;box-shadow:0 2px 6px rgba(0,0,0,0.06);" />'
+                '<span style="display:none;align-items:center;justify-content:center;width:76px;height:52px;border-radius:10px;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:11px;font-weight:600;"><i class="fas fa-image mr-1"></i>No File</span>',
+                obj.image.url,
+            )
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;justify-content:center;width:76px;height:52px;border-radius:10px;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:11px;font-weight:600;"><i class="fas fa-image mr-1"></i>No File</span>'
+        )
+
+    @admin.display(description='Remarks')
+    def remarks_preview(self, obj):
+        if not obj.remarks:
+            return format_html('<span style="color:#94A3B8;font-size:12px;">—</span>')
+        return obj.remarks[:65] + ('…' if len(obj.remarks) > 65 else '')
+
+
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ('avatar_preview', 'made_by', 'testimony_preview', 'created_at')
+    list_display_links = ('avatar_preview', 'made_by')
+    search_fields = ('made_by', 'testimony')
+    ordering = ('-created_at',)
+    fields = ('made_by', 'image', 'avatar_preview', 'testimony', 'created_at', 'updated_at')
+    readonly_fields = ('avatar_preview', 'created_at', 'updated_at')
+
+    @admin.display(description='Photo')
+    def avatar_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" style="width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #E8DFD6;" />'
+                '<span style="display:none;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:12px;font-weight:700;"><i class="fas fa-user"></i></span>',
+                obj.image.url,
+            )
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:12px;font-weight:700;"><i class="fas fa-user"></i></span>'
+        )
+
+    @admin.display(description='Testimony')
+    def testimony_preview(self, obj):
+        if not obj.testimony:
+            return '—'
+        return obj.testimony[:80] + ('…' if len(obj.testimony) > 80 else '')
 
 class AppReleaseAdmin(admin.ModelAdmin):
     list_display = ('version_name', 'version_code', 'force_update', 'is_active', 'created_at')
@@ -313,11 +354,12 @@ class PromotionAdmin(admin.ModelAdmin):
         )
 
 
+admin.site.unregister(Group)
 admin.site.register(models.CustomUser, UserAdmin)
 admin.site.register(models.SamajGallery, SamajGalleryAdmin)
 admin.site.register(models.SamajEvent, SamajEventAdmin)
 # admin.site.register(models.UserOTP)
 admin.site.register(models.Promotion, PromotionAdmin)
-admin.site.register(models.Testimonial)
+admin.site.register(models.Testimonial, TestimonialAdmin)
 admin.site.register(models.AppRelease, AppReleaseAdmin)
 # admin.site.register(UserOTP)
