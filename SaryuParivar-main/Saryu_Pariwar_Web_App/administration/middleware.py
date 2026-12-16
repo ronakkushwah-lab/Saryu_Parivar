@@ -12,7 +12,7 @@ class ProfileCompletionRequiredMiddleware:
         if (
             user
             and user.is_authenticated
-            and not user.is_superuser
+            and not (user.is_superuser or user.is_staff)
             and not user.is_profile_complete
         ):
             path = request.path

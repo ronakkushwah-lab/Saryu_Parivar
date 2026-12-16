@@ -390,3 +390,38 @@ class AdminPortalTests(TestCase):
         ver_resp = self.client.get('/app-version/')
         self.assertEqual(ver_resp.status_code, 200)
         self.assertEqual(ver_resp.json()['version_code'], 5)
+
+    def test_client_admin_portal_login_and_role_permissions(self):
+        client_admin = CustomUser.objects.create_user(
+            username='client_admin',
+            email='client_admin@example.com',
+            first_name='Client',
+            last_name='Admin',
+            password='Client@1234',
+            is_staff=True,
+            is_superuser=False,
+            is_profile_complete=False,
+        )
+
+        # Superuser cannot log in via User Portal
+        su_resp = self.client.post('/login-password/', {
+            'phone_number': self.superuser.username,
+            'password': 'Admin@1234',
+        })
+        self.assertEqual(su_resp.status_code, 302)
+        self.assertEqual(su_resp.url, '/')
+
+        # Client Admin logs in via User Portal with username and redirects to /admin/
+        ca_resp = self.client.post('/login-password/', {
+            'phone_number': 'client_admin',
+            'password': 'Client@1234',
+        })
+        self.assertEqual(ca_resp.status_code, 302)
+        self.assertEqual(ca_resp.url, '/admin/')
+
+        # Client Admin can manage community models but NOT AppReleases or Super Admin
+        self.assertEqual(self.client.get('/admin/administration/customuser/').status_code, 200)
+        self.assertEqual(self.client.get('/admin/dashboard/candidateprofile/').status_code, 200)
+        self.assertEqual(self.client.get('/admin/administration/apprelease/').status_code, 403)
+        su_change_resp = self.client.get(f'/admin/administration/customuser/{self.superuser.id}/change/')
+        self.assertIn(su_change_resp.status_code, (302, 403, 404))

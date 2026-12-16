@@ -21,12 +21,12 @@ def dashboard_home(request):
     Presents quick stats, member status, and navigation to:
     Home, Matrimonial, Newspaper, Directory.
     """
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
 
     user_avatar = request.user.profile_pic.url if (hasattr(request.user, 'profile_pic') and request.user.profile_pic) else ''
     total_candidates = models.CandidateProfile.objects.count()
-    total_members = CustomUser.objects.filter(is_superuser=False).count()
+    total_members = CustomUser.objects.filter(is_superuser=False, is_staff=False).count()
     total_newspapers = models.CommunityNewspaper.objects.count()
     has_candidate_profile = models.CandidateProfile.objects.filter(user=request.user).exists()
     user_candidate_profile = models.CandidateProfile.objects.filter(user=request.user).first()
@@ -39,7 +39,7 @@ def dashboard_home(request):
         featured_newspaper = models.CommunityNewspaper.objects.order_by('-edition_date').first()
 
     recent_candidates = models.CandidateProfile.objects.all().order_by('-created_at')[:6]
-    recent_members = CustomUser.objects.filter(is_superuser=False).order_by('-id')[:4]
+    recent_members = CustomUser.objects.filter(is_superuser=False, is_staff=False).order_by('-id')[:4]
 
     context = {
         'username': request.user.show_username(),
@@ -60,7 +60,7 @@ def dashboard_home(request):
 
 
 def profile_create_edit(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
     try:
         profile = models.CandidateProfile.objects.get(user=request.user)
@@ -93,7 +93,7 @@ def profile_create_edit(request):
 
 
 def all_profiles(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
     page = 1
 
@@ -248,7 +248,7 @@ def newspaper_view(request):
     Community Newspaper & E-Paper page.
     Displays latest edition, past archives, and community bulletin.
     """
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
 
     user_avatar = request.user.profile_pic.url if (hasattr(request.user, 'profile_pic') and request.user.profile_pic) else ''
@@ -320,7 +320,7 @@ def directory_view(request):
     Community Members Directory.
     Allows searching and filtering by Name, Village, District, Tehsil.
     """
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
 
     user_avatar = request.user.profile_pic.url if (hasattr(request.user, 'profile_pic') and request.user.profile_pic) else ''
@@ -331,7 +331,7 @@ def directory_view(request):
     tehsil = request.GET.get('tehsil', '').strip()
     page = request.GET.get('page', 1)
 
-    members = CustomUser.objects.filter(is_superuser=False)
+    members = CustomUser.objects.filter(is_superuser=False, is_staff=False)
 
     if q:
         members = members.filter(
@@ -393,13 +393,13 @@ def directory_view(request):
     except EmptyPage:
         members_page = paginator.page(paginator.num_pages)
 
-    districts = CustomUser.objects.filter(is_superuser=False).exclude(district__isnull=True).exclude(district='').values_list('district', flat=True).distinct().order_by('district')
-    villages = CustomUser.objects.filter(is_superuser=False).exclude(native_village__isnull=True).exclude(native_village='').values_list('native_village', flat=True).distinct().order_by('native_village')
-    tehsils = CustomUser.objects.filter(is_superuser=False).exclude(tehsil__isnull=True).exclude(tehsil='').values_list('tehsil', flat=True).distinct().order_by('tehsil')
+    districts = CustomUser.objects.filter(is_superuser=False, is_staff=False).exclude(district__isnull=True).exclude(district='').values_list('district', flat=True).distinct().order_by('district')
+    villages = CustomUser.objects.filter(is_superuser=False, is_staff=False).exclude(native_village__isnull=True).exclude(native_village='').values_list('native_village', flat=True).distinct().order_by('native_village')
+    tehsils = CustomUser.objects.filter(is_superuser=False, is_staff=False).exclude(tehsil__isnull=True).exclude(tehsil='').values_list('tehsil', flat=True).distinct().order_by('tehsil')
 
     map_points = {}
     unmapped_members = 0
-    for district_name in CustomUser.objects.filter(is_superuser=False).values_list('district', flat=True):
+    for district_name in CustomUser.objects.filter(is_superuser=False, is_staff=False).values_list('district', flat=True):
         place = coordinates_for(district_name)
         if not place:
             unmapped_members += 1
@@ -443,7 +443,7 @@ def _member_context(request):
 
 
 def _redirect_superuser(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
     return None
 

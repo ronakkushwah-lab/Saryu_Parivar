@@ -70,11 +70,16 @@ class AccountEditForm(ProfileCompletionForm):
 
 
 class PasswordLoginForm(forms.Form):
-    phone_number = forms.CharField(max_length=10, min_length=10)
+    phone_number = forms.CharField(max_length=150, min_length=1)
     password = forms.CharField(widget=forms.PasswordInput)
 
     def clean_phone_number(self):
-        return validate_phone_number(self.cleaned_data.get('phone_number'))
+        raw = (self.cleaned_data.get('phone_number') or '').strip()
+        if not raw:
+            raise forms.ValidationError('Enter your mobile number or username.')
+        if raw.isdigit():
+            return validate_phone_number(raw)
+        return raw
 
 
 class SetPasswordForm(forms.Form):

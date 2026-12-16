@@ -1,8 +1,9 @@
 from . import models
+from administration.admin import ClientAdminMixin
 from django.contrib import admin
 from django.utils.html import format_html
 
-class CandidateProfileAdmin(admin.ModelAdmin):
+class CandidateProfileAdmin(ClientAdminMixin, admin.ModelAdmin):
     list_display = ('photo_preview', 'candidate_name', 'gender_badge', 'age', 'gotra', 'city', 'phone_number', 'manglik_badge')
     list_display_links = ('photo_preview', 'candidate_name')
     search_fields = ('candidate_name', 'father_name', 'city', 'gotra', 'phone_number', 'education')
@@ -41,7 +42,7 @@ admin.site.register(models.CandidateProfile, CandidateProfileAdmin)
 # admin.site.register(models.MarriageProfile)
 
 
-class CommunityNewspaperAdmin(admin.ModelAdmin):
+class CommunityNewspaperAdmin(ClientAdminMixin, admin.ModelAdmin):
     list_display = ('title', 'edition_name', 'edition_date', 'featured_badge', 'pdf_badge', 'pages_count')
     list_filter = ('is_featured', 'edition_date')
     search_fields = ('title', 'edition_name', 'description')
@@ -75,7 +76,7 @@ class ArticleRequestCommentInline(admin.TabularInline):
 
 
 @admin.register(models.ArticleRequest)
-class ArticleRequestAdmin(admin.ModelAdmin):
+class ArticleRequestAdmin(ClientAdminMixin, admin.ModelAdmin):
     list_display = ('topic', 'author', 'status_badge', 'pictures_count', 'created_at')
     list_filter = ('status',)
     search_fields = ('topic', 'details', 'author__first_name', 'author__phone_number')
@@ -115,7 +116,7 @@ class JobQuestionInline(admin.TabularInline):
 
 
 @admin.register(models.JobVacancy)
-class JobVacancyAdmin(admin.ModelAdmin):
+class JobVacancyAdmin(ClientAdminMixin, admin.ModelAdmin):
     list_display = ('role', 'organisation', 'location', 'job_type_badge', 'poster', 'applications_count', 'status_badge', 'created_at')
     list_filter = ('is_open', 'job_type')
     search_fields = ('role', 'location', 'organisation')
@@ -140,7 +141,7 @@ class JobVacancyAdmin(admin.ModelAdmin):
 
 
 @admin.register(models.JobApplication)
-class JobApplicationAdmin(admin.ModelAdmin):
+class JobApplicationAdmin(ClientAdminMixin, admin.ModelAdmin):
     list_display = ('vacancy', 'applicant', 'applicant_phone', 'created_at')
     list_filter = ('vacancy',)
     search_fields = ('vacancy__role', 'applicant__first_name', 'applicant__phone_number')

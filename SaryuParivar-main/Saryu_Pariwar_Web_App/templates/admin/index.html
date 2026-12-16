@@ -20,7 +20,7 @@
     <div class="col-12 mb-4">
         <div class="sp-admin-hero">
             <div class="sp-admin-hero__left">
-                <span class="sp-admin-hero__badge"><i class="fas fa-shield-alt mr-1"></i> Saryu Parivar Admin</span>
+                <span class="sp-admin-hero__badge"><i class="fas fa-shield-alt mr-1"></i> {% if request.user.is_superuser %}Super Admin{% else %}Client Admin{% endif %}</span>
                 <h2 class="sp-admin-hero__title">Welcome back, {{ request.user.show_username|default:"Admin" }}</h2>
                 <p class="sp-admin-hero__sub">Manage community members, matrimonial biodatas, e-newspapers, events, and job postings from one place.</p>
             </div>

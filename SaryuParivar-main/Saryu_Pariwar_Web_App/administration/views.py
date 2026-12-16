@@ -60,7 +60,7 @@ def _public_home_context():
 
 
 def _redirect_authenticated(user):
-    if user.is_superuser:
+    if user.is_superuser or user.is_staff:
         return redirect('/admin/')
     if not user.is_profile_complete:
         return redirect('complete_profile')
@@ -117,7 +117,7 @@ def invite_login(request, token):
 
 
 def complete_profile(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
     if request.user.is_profile_complete:
         return redirect('/dashboard/')
@@ -142,7 +142,7 @@ def complete_profile(request):
 
 def edit_account(request):
     """Edit owner/account profile (name, address, photo) — not matrimonial biodata."""
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
 
     if request.method == 'POST':
@@ -171,7 +171,7 @@ def edit_account(request):
 
 
 def onboarding(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.is_staff:
         return redirect('/admin/')
 
     form = OnboardingForm()
@@ -256,11 +256,18 @@ def login_with_password(request):
         messages.error(request, form.errors.as_text())
         return redirect('/')
 
-    phone_number = form.cleaned_data['phone_number']
+    identifier = form.cleaned_data['phone_number']
     password = form.cleaned_data['password']
-    user = models.CustomUser.objects.filter(phone_number=phone_number).first()
+    if identifier.isdigit():
+        user = models.CustomUser.objects.filter(phone_number=identifier).first()
+    else:
+        user = models.CustomUser.objects.filter(username__iexact=identifier).first()
     if not user:
-        messages.error(request, 'No account found for this mobile number.')
+        messages.error(request, 'No account found for this mobile number or username.')
+        return redirect('/')
+
+    if user.is_superuser:
+        messages.error(request, 'Super Admin must sign in at /admin/login/.')
         return redirect('/')
 
     if not user.has_usable_password():
