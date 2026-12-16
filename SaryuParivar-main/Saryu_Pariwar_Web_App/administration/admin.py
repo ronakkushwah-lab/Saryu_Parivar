@@ -5,6 +5,7 @@ from django import forms
 from django.contrib import admin
 from django.shortcuts import redirect, render
 from django.urls import path
+from django.utils.html import format_html
 
 
 class ReferralFilter(admin.SimpleListFilter):
@@ -247,11 +248,41 @@ class AppReleaseAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'updated_at')
 
 
+class PromotionAdmin(admin.ModelAdmin):
+    list_display = ('banner_preview', 'advertiser_name', 'advertiser_phone', 'advertiser_email', 'status_badge', 'expires_at', 'created_at')
+    list_display_links = ('banner_preview', 'advertiser_name')
+    search_fields = ('advertiser_name', 'advertiser_phone', 'advertiser_email')
+    list_filter = ('expires_at',)
+    ordering = ('-created_at',)
+    fields = ('advertiser_name', 'banner', 'banner_preview', 'advertiser_phone', 'advertiser_email', 'expires_at', 'created_at', 'updated_at')
+    readonly_fields = ('banner_preview', 'created_at', 'updated_at')
+
+    @admin.display(description='Banner')
+    def banner_preview(self, obj):
+        if obj.banner:
+            return format_html(
+                '<img src="{}" alt="{}" style="width:92px;height:50px;object-fit:cover;border-radius:10px;border:1px solid #E8DFD6;box-shadow:0 2px 6px rgba(0,0,0,0.06);" />',
+                obj.banner.url,
+                obj.advertiser_name,
+            )
+        return format_html('<span style="color:#94A3B8;font-size:12px;">No banner</span>')
+
+    @admin.display(description='Status')
+    def status_badge(self, obj):
+        if obj.expires_at and obj.expires_at < datetime.date.today():
+            return format_html(
+                '<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;">Expired</span>'
+            )
+        return format_html(
+            '<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">Active</span>'
+        )
+
+
 admin.site.register(models.CustomUser, UserAdmin)
 admin.site.register(models.SamajGallery, SamajGalleryAdmin)
 admin.site.register(models.SamajEvent, SamajEventAdmin)
 # admin.site.register(models.UserOTP)
-admin.site.register(models.Promotion)
+admin.site.register(models.Promotion, PromotionAdmin)
 admin.site.register(models.Testimonial)
 admin.site.register(models.AppRelease, AppReleaseAdmin)
 # admin.site.register(UserOTP)

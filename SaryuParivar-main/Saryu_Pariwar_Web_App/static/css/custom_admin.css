@@ -357,3 +357,14 @@ body.login-page {
   color: var(--sp-muted);
   margin-top: 0.1rem;
 }
+
+/* Changelist Table Polish */
+#result_list td,
+#result_list th {
+  vertical-align: middle !important;
+  padding-top: 0.65rem !important;
+  padding-bottom: 0.65rem !important;
+}
+#result_list tbody tr:hover {
+  background-color: #FFF8F2 !important;
+}
