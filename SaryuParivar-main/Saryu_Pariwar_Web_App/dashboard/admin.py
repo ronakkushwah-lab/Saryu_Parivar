@@ -3,8 +3,39 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 class CandidateProfileAdmin(admin.ModelAdmin):
-    fields = ('user', 'candidate_name', 'gender', 'color', 'height', 'education', 'occupation', 'annual_income', 'father_name', 'date_of_birth', 'time_of_birth', 'birth_place', 'gotra', 'city', 'current_address', 'phone_number', 'whatsapp_phone_number', 'marriage_profile_pic')
-    # readonly_fields = ('user', 'candidate_name', 'gender', 'color', 'height', 'education', 'occupation', 'annual_income', 'father_name', 'date_of_birth', 'time_of_birth', 'birth_place', 'gotra', 'city', 'current_address', 'phone_number', 'whatsapp_phone_number', 'marriage_profile_pic')
+    list_display = ('photo_preview', 'candidate_name', 'gender_badge', 'age', 'gotra', 'city', 'phone_number', 'manglik_badge')
+    list_display_links = ('photo_preview', 'candidate_name')
+    search_fields = ('candidate_name', 'father_name', 'city', 'gotra', 'phone_number', 'education')
+    list_filter = ('gender', 'is_manglik', 'gotra')
+    list_per_page = 25
+    ordering = ('-created_at',)
+    fields = ('user', 'candidate_name', 'gender', 'color', 'height', 'education', 'occupation', 'annual_income', 'father_name', 'date_of_birth', 'time_of_birth', 'birth_place', 'gotra', 'is_manglik', 'city', 'current_address', 'phone_number', 'whatsapp_phone_number', 'marriage_profile_pic')
+
+    @admin.display(description='Photo')
+    def photo_preview(self, obj):
+        if obj.marriage_profile_pic:
+            return format_html(
+                '<img src="{}" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" style="width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #E8DFD6;" />'
+                '<span style="display:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#FFF3EB;color:#C8520E;font-weight:700;font-size:13px;">{}</span>',
+                obj.marriage_profile_pic.url,
+                (obj.candidate_name or 'S')[:1].upper(),
+            )
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#FFF3EB;color:#C8520E;font-weight:700;font-size:13px;">{}</span>',
+            (obj.candidate_name or 'S')[:1].upper(),
+        )
+
+    @admin.display(description='Gender')
+    def gender_badge(self, obj):
+        if obj.gender == 'Female':
+            return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#FCE7F3;color:#BE185D;border:1px solid #FBCFE8;">Female</span>')
+        return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;">Male</span>')
+
+    @admin.display(description='Manglik')
+    def manglik_badge(self, obj):
+        if obj.is_manglik:
+            return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;">Yes</span>')
+        return format_html('<span style="color:#94A3B8;font-size:12px;">No</span>')
 
 admin.site.register(models.CandidateProfile, CandidateProfileAdmin)
 # admin.site.register(models.MarriageProfile)
@@ -85,10 +116,23 @@ class JobQuestionInline(admin.TabularInline):
 
 @admin.register(models.JobVacancy)
 class JobVacancyAdmin(admin.ModelAdmin):
-    list_display = ('role', 'organisation', 'location', 'job_type', 'poster', 'applications_count', 'is_open', 'created_at')
+    list_display = ('role', 'organisation', 'location', 'job_type_badge', 'poster', 'applications_count', 'status_badge', 'created_at')
     list_filter = ('is_open', 'job_type')
     search_fields = ('role', 'location', 'organisation')
     inlines = [JobQuestionInline]
+
+    @admin.display(description='Job Type')
+    def job_type_badge(self, obj):
+        return format_html(
+            '<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;background:#FFF1E6;color:#C8520E;border:1px solid #F3B37E;white-space:nowrap;">{}</span>',
+            obj.job_type,
+        )
+
+    @admin.display(description='Status')
+    def status_badge(self, obj):
+        if obj.is_open:
+            return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">Open</span>')
+        return format_html('<span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#F1F5F9;color:#64748B;border:1px solid #CBD5E1;">Closed</span>')
 
     @admin.display(description='Applications')
     def applications_count(self, obj):
@@ -97,6 +141,11 @@ class JobVacancyAdmin(admin.ModelAdmin):
 
 @admin.register(models.JobApplication)
 class JobApplicationAdmin(admin.ModelAdmin):
-    list_display = ('vacancy', 'applicant', 'created_at')
+    list_display = ('vacancy', 'applicant', 'applicant_phone', 'created_at')
+    list_filter = ('vacancy',)
     search_fields = ('vacancy__role', 'applicant__first_name', 'applicant__phone_number')
+
+    @admin.display(description='Phone')
+    def applicant_phone(self, obj):
+        return obj.applicant.phone_number or '—'
 
