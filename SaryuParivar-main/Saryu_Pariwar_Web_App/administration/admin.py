@@ -294,11 +294,13 @@ class PromotionAdmin(admin.ModelAdmin):
     def banner_preview(self, obj):
         if obj.banner:
             return format_html(
-                '<img src="{}" alt="{}" style="width:92px;height:50px;object-fit:cover;border-radius:10px;border:1px solid #E8DFD6;box-shadow:0 2px 6px rgba(0,0,0,0.06);" />',
+                '<img src="{}" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" style="width:92px;height:50px;object-fit:cover;border-radius:10px;border:1px solid #E8DFD6;box-shadow:0 2px 6px rgba(0,0,0,0.06);" />'
+                '<span style="display:none;align-items:center;justify-content:center;width:92px;height:50px;border-radius:10px;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:11px;font-weight:600;"><i class="fas fa-image mr-1"></i>No File</span>',
                 obj.banner.url,
-                obj.advertiser_name,
             )
-        return format_html('<span style="color:#94A3B8;font-size:12px;">No banner</span>')
+        return format_html(
+            '<span style="display:inline-flex;align-items:center;justify-content:center;width:92px;height:50px;border-radius:10px;background:#FFF3EB;color:#C8520E;border:1px dashed #F3B37E;font-size:11px;font-weight:600;"><i class="fas fa-image mr-1"></i>No File</span>'
+        )
 
     @admin.display(description='Status')
     def status_badge(self, obj):
