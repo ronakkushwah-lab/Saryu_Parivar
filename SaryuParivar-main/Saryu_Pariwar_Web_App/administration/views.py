@@ -23,7 +23,6 @@ from .forms import (
     ProfileCompletionForm,
     SetPasswordForm,
 )
-from .utils import send_otp_sms
 from .validators import validate_phone_number
 
 
@@ -324,10 +323,6 @@ def send_otp(request):
 
     otp = models.UserOTP.generate_otp(user)
     print(f'OTP for {purpose} ({phone_number}) is: {otp.otp_code}')
-    # ok, sms_message = send_otp_sms(phone_number, otp.otp_code)
-    # if not ok:
-    #     otp.delete()
-    #     return JsonResponse({'success': False, 'message': sms_message}, status=502)
 
     return JsonResponse(
         {

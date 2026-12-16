@@ -31,7 +31,6 @@ def _dummy_image(name='test.png'):
 
 @override_settings(
     STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage',
-    FAST2SMS_API_KEY='',
 )
 class AdministrationWebTests(TestCase):
     def setUp(self):

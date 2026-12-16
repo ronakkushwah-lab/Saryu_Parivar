@@ -120,8 +120,6 @@ class UserOTP(models.Model):
     @staticmethod
     def generate_otp(user):
         otp_code = '123456'
-        # if getattr(settings, 'FAST2SMS_API_KEY', ''):
-        #     otp_code = generate_otp_code()
         expires_at = timezone.now() + timezone.timedelta(minutes=5)
         otp = UserOTP.objects.create(
             user=user,
