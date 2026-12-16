@@ -41,6 +41,7 @@
         <li><a href="{% url 'directory' %}" class="flex items-center gap-3"><div class="parent-icon text-xl text-emerald-600"><i class="bx bxs-contact"></i></div><div class="menu-title"><span>Directory (निर्देशिका)</span></div></a></li>
         <li><a href="{% url 'jobs' %}" class="flex items-center gap-3"><div class="parent-icon text-xl text-orange-600"><i class="bx bxs-briefcase"></i></div><div class="menu-title"><span>Jobs (रोजगार)</span></div></a></li>
         <li class="mm-active"><a href="{% url 'onboarding' %}" class="flex items-center gap-3"><div class="parent-icon text-xl text-amber-600"><i class="bx bxs-user-plus"></i></div><div class="menu-title"><span>Onboarding (आमंत्रण)</span></div></a></li>
+        {% include 'includes/manage_sidebar_link.html' %}
         <li class="border-t border-orange-100 my-2 pt-2"></li>
         <li><a href="{% url 'logout_user' %}" class="flex items-center gap-3 text-red-600"><div class="parent-icon text-xl text-red-600"><i class="bx bx-log-out-circle"></i></div><div class="menu-title"><span>Logout (लॉग आउट)</span></div></a></li>
       </ul>

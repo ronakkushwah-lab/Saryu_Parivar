@@ -60,9 +60,9 @@ def _public_home_context():
 
 
 def _redirect_authenticated(user):
-    if user.is_superuser or user.is_staff:
+    if user.is_superuser:
         return redirect('/admin/')
-    if not user.is_profile_complete:
+    if not user.is_staff and not user.is_profile_complete:
         return redirect('complete_profile')
     return redirect('/dashboard/')
 
@@ -117,7 +117,7 @@ def invite_login(request, token):
 
 
 def complete_profile(request):
-    if request.user.is_superuser or request.user.is_staff:
+    if request.user.is_superuser:
         return redirect('/admin/')
     if request.user.is_profile_complete:
         return redirect('/dashboard/')
@@ -142,7 +142,7 @@ def complete_profile(request):
 
 def edit_account(request):
     """Edit owner/account profile (name, address, photo) — not matrimonial biodata."""
-    if request.user.is_superuser or request.user.is_staff:
+    if request.user.is_superuser:
         return redirect('/admin/')
 
     if request.method == 'POST':
@@ -171,7 +171,7 @@ def edit_account(request):
 
 
 def onboarding(request):
-    if request.user.is_superuser or request.user.is_staff:
+    if request.user.is_superuser:
         return redirect('/admin/')
 
     form = OnboardingForm()

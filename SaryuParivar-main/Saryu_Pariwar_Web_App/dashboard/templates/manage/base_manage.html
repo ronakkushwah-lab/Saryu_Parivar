@@ -1,0 +1,165 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>Saryu Parivar - Community Management</title>
+  <link rel="stylesheet" href="https://unpkg.com/simplebar@latest/dist/simplebar.css"/>
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..800&family=Poppins:ital,wght@0,300..700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=7">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}?v=12">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=2"></script>
+  <style>
+    .poppins { font-family: 'Poppins', sans-serif; }
+    .montserrat { font-family: 'Montserrat', sans-serif; }
+    .sidebar_wrapper { background: var(--brand-card); border-right: 1px solid var(--brand-border); }
+    .metisMenu li a { font-family: 'Poppins', sans-serif; font-size: 15px; padding: 10px 18px; color: var(--brand-text-muted); display: flex; align-items: center; border-radius: 10px; margin: 4px 10px; transition: all 0.2s ease; }
+    .metisMenu li a:hover, .metisMenu li.mm-active > a { background: var(--brand-primary-soft); color: var(--brand-primary-dark); font-weight: 600; }
+    .metisMenu li.mm-active > a .parent-icon { color: var(--brand-primary); }
+  </style>
+</head>
+<body class="bg-brand-surface">
+
+  <section class="wrapper">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar_wrapper" data-simplebar>
+      <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-b border-orange-100">
+        <a href="{% url 'dashboard_home' %}">
+          <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Pariwar">
+        </a>
+        <div class="toggle-icon cursor-pointer text-2xl text-orange-600" id="btn">
+          <i class="bx bx-menu"></i>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;padding:8px 4px 2px;">
+        {% include 'includes/lang_toggle.html' %}
+      </div>
+
+      <ul class="metisMenu mm-show pt-3" id="menu">
+        <li>
+          <a href="{% url 'dashboard_home' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600"><i class="bx bxs-home-circle"></i></div>
+            <div class="menu-title"><span>Home (मुख्य पृष्ठ)</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'all_profiles' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-pink-600"><i class="bx bxs-heart"></i></div>
+            <div class="menu-title"><span>Matrimonial (वैवाहिक)</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'newspaper' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-blue-600"><i class="bx bxs-news"></i></div>
+            <div class="menu-title"><span>Newspaper (पत्रिका)</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'directory' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-emerald-600"><i class="bx bxs-contact"></i></div>
+            <div class="menu-title"><span>Directory (निर्देशिका)</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'jobs' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-orange-600"><i class="bx bxs-briefcase"></i></div>
+            <div class="menu-title"><span>Jobs (रोजगार)</span></div>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'onboarding' %}" class="flex items-center gap-3">
+            <div class="parent-icon text-xl text-amber-600"><i class="bx bxs-user-plus"></i></div>
+            <div class="menu-title"><span>Onboarding (आमंत्रण)</span></div>
+          </a>
+        </li>
+
+        {% include 'includes/manage_sidebar_link.html' %}
+
+        <li class="border-t border-orange-100 my-2 pt-2"></li>
+        <li>
+          <a href="{% url 'logout_user' %}" class="flex items-center gap-3 text-red-600 hover:bg-red-50">
+            <div class="parent-icon text-xl text-red-600"><i class="bx bx-log-out-circle"></i></div>
+            <div class="menu-title"><span>Logout (लॉग आउट)</span></div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <button type="button" class="btn btn-sm text-2xl text-orange-600 floating-menu-btn" id="mobile-toggle">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <div class="page_wrapper">
+      <div class="page-content p-4 md:p-6 max-w-7xl mx-auto">
+
+        <!-- Manage Header + Sub-Nav Tabs -->
+        <div class="mb-6 pb-4 border-b border-[#EFE4D8]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 mb-1">
+                <i class="bx bxs-shield"></i> Client Admin Workspace
+              </span>
+              <h1 class="text-xl md:text-2xl font-bold text-gray-900 montserrat mb-0">Community Management</h1>
+            </div>
+            <a href="{% url 'dashboard_home' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs font-semibold text-gray-700 hover:bg-orange-50 no-underline self-start sm:self-auto">
+              <i class="bx bx-arrow-back"></i> Back to Member Home
+            </a>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <a href="{% url 'manage_home' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'overview' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-dashboard me-1"></i> Overview
+            </a>
+            <a href="{% url 'manage_users' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'users' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-group me-1"></i> Members &amp; Bulk Upload
+            </a>
+            <a href="{% url 'manage_matrimonial' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'matrimonial' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-heart me-1"></i> Matrimonial
+            </a>
+            <a href="{% url 'manage_newspaper' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'newspaper' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-news me-1"></i> Newspaper &amp; Articles
+            </a>
+            <a href="{% url 'manage_content' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'content' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-calendar-event me-1"></i> Events, Gallery &amp; Banners
+            </a>
+            <a href="{% url 'manage_jobs' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'jobs' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
+              <i class="bx bxs-briefcase me-1"></i> Jobs
+            </a>
+          </div>
+        </div>
+
+        {% if messages %}
+          <div class="space-y-2 mb-5">
+            {% for msg in messages %}
+              <div class="px-4 py-3 rounded-xl text-xs md:text-sm font-medium border {% if 'error' in msg.tags %}bg-red-50 border-red-200 text-red-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block manage_content %}{% endblock %}
+      </div>
+    </div>
+
+    <footer class="poppins">
+      <p>Copyright &copy; 2026 सरयूपारीण ब्राह्मण परिवार (Saryu Pariwar). सर्वाधिकार सुरक्षित।</p>
+    </footer>
+  </section>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/simplebar@latest/dist/simplebar.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/metisMenu/3.0.7/metisMenu.min.js"></script>
+  <script src="{% static 'js/script.js' %}?v=7"></script>
+  <script src="{% static 'js/i18n.js' %}?v=1"></script>
+</body>
+</html>

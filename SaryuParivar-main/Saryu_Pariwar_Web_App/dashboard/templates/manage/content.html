@@ -1,0 +1,90 @@
+{% extends 'manage/base_manage.html' %}
+{% block manage_content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- 1. Samaj Events -->
+  <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Samaj Events ({{ events|length }})</h2>
+    <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_event">
+      <input type="text" name="title" required placeholder="Event Title" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="date" name="date_of_event" required class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="text" name="remarks" placeholder="Remarks / Venue (optional)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-orange-600 text-white font-bold border-0">+ Add Event</button>
+    </form>
+    <div class="space-y-2 max-h-64 overflow-y-auto">
+      {% for e in events %}
+        <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] flex items-center justify-between gap-2 text-xs">
+          <div><strong>{{ e.title }}</strong> <span class="text-gray-500">· {{ e.date_of_event|date:"d M Y" }}</span></div>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_event"><input type="hidden" name="item_id" value="{{ e.id }}"><button class="px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-semibold">Delete</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 2. Samaj Gallery -->
+  <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Samaj Gallery ({{ gallery_items|length }})</h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-2.5 text-xs mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_gallery">
+      <input type="text" name="title" required placeholder="Photo Title" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="file" name="image" accept="image/*" required class="w-full bg-white border border-[#EFE4D8] rounded-xl p-1.5">
+      <input type="text" name="remarks" placeholder="Caption / Remarks (optional)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <button type="submit" class="w-full py-2 rounded-xl bg-orange-600 text-white font-bold border-0">+ Add Photo</button>
+    </form>
+    <div class="space-y-2 max-h-64 overflow-y-auto">
+      {% for g in gallery_items %}
+        <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">{{ g.title }}</span>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_gallery"><input type="hidden" name="item_id" value="{{ g.id }}"><button class="px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-semibold">Delete</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 3. Promotions -->
+  <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Promotions ({{ promotions|length }})</h2>
+    <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_promotion">
+      <input type="text" name="advertiser_name" required placeholder="Advertiser Name" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="date" name="expires_at" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="text" name="advertiser_phone" maxlength="10" placeholder="Phone (optional)" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="email" name="advertiser_email" placeholder="Email (optional)" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="file" name="banner" accept="image/*" required class="sm:col-span-2 bg-white border border-[#EFE4D8] rounded-xl p-1.5">
+      <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-orange-600 text-white font-bold border-0">+ Add Promotion</button>
+    </form>
+    <div class="space-y-2 max-h-64 overflow-y-auto">
+      {% for pr in promotions %}
+        <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">{{ pr.advertiser_name }}</span>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_promotion"><input type="hidden" name="item_id" value="{{ pr.id }}"><button class="px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-semibold">Delete</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 4. Testimonials -->
+  <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Testimonials ({{ testimonials|length }})</h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-2.5 text-xs mb-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_testimonial">
+      <input type="text" name="made_by" required placeholder="Person Name" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <textarea name="testimony" required rows="2" placeholder="Testimonial quote..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]"></textarea>
+      <input type="file" name="image" accept="image/*" required class="w-full bg-white border border-[#EFE4D8] rounded-xl p-1.5">
+      <button type="submit" class="w-full py-2 rounded-xl bg-orange-600 text-white font-bold border-0">+ Add Testimonial</button>
+    </form>
+    <div class="space-y-2 max-h-64 overflow-y-auto">
+      {% for t in testimonials %}
+        <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">{{ t.made_by }}</span>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_testimonial"><input type="hidden" name="item_id" value="{{ t.id }}"><button class="px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-semibold">Delete</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

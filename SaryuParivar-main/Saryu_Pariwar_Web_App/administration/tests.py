@@ -411,17 +411,29 @@ class AdminPortalTests(TestCase):
         self.assertEqual(su_resp.status_code, 302)
         self.assertEqual(su_resp.url, '/')
 
-        # Client Admin logs in via User Portal with username and redirects to /admin/
+        # Client Admin logs in via User Portal with username and stays in /dashboard/
         ca_resp = self.client.post('/login-password/', {
             'phone_number': 'client_admin',
             'password': 'Client@1234',
         })
         self.assertEqual(ca_resp.status_code, 302)
-        self.assertEqual(ca_resp.url, '/admin/')
+        self.assertEqual(ca_resp.url, '/dashboard/')
 
-        # Client Admin can manage community models but NOT AppReleases or Super Admin
-        self.assertEqual(self.client.get('/admin/administration/customuser/').status_code, 200)
-        self.assertEqual(self.client.get('/admin/dashboard/candidateprofile/').status_code, 200)
-        self.assertEqual(self.client.get('/admin/administration/apprelease/').status_code, 403)
-        su_change_resp = self.client.get(f'/admin/administration/customuser/{self.superuser.id}/change/')
-        self.assertIn(su_change_resp.status_code, (302, 403, 404))
+        # Client Admin sees Manage link on /dashboard/ and can open all /dashboard/manage/ pages
+        dash_resp = self.client.get('/dashboard/')
+        self.assertEqual(dash_resp.status_code, 200)
+        self.assertContains(dash_resp, '/dashboard/manage/')
+        for m_url in (
+            '/dashboard/manage/',
+            '/dashboard/manage/users/',
+            '/dashboard/manage/matrimonial/',
+            '/dashboard/manage/newspaper/',
+            '/dashboard/manage/content/',
+            '/dashboard/manage/jobs/',
+        ):
+            self.assertEqual(self.client.get(m_url).status_code, 200, f'{m_url} failed')
+
+        # Regular member cannot access /dashboard/manage/
+        self.client.force_login(self.regular_user)
+        self.assertEqual(self.client.get('/dashboard/manage/').status_code, 403)
+        self.assertNotContains(self.client.get('/dashboard/'), '/dashboard/manage/')

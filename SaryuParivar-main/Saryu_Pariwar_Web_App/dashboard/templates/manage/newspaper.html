@@ -1,0 +1,86 @@
+{% extends 'manage/base_manage.html' %}
+{% block manage_content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Add Newspaper Edition -->
+  <div class="lg:col-span-5 bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Publish New Newspaper Edition</h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-3 text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_newspaper">
+      <input type="text" name="title" required placeholder="Title (e.g. सरयूपारीण ब्राह्मण संदेश)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <input type="text" name="edition_name" required placeholder="Edition Name (e.g. Nov 2026 Special)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <div class="grid grid-cols-2 gap-2.5">
+        <input type="date" name="edition_date" required class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+        <input type="number" name="pages_count" value="12" min="1" placeholder="Pages" class="px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      </div>
+      <textarea name="description" rows="2" placeholder="Short description..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]"></textarea>
+      <div>
+        <label class="block text-[11px] font-semibold text-gray-500 mb-1">Upload PDF File</label>
+        <input type="file" name="pdf_file" accept=".pdf" class="w-full bg-white border border-[#EFE4D8] rounded-xl p-2">
+      </div>
+      <input type="url" name="external_url" placeholder="Or External PDF URL (optional)" class="w-full px-3 py-2 rounded-xl bg-white border border-[#EFE4D8]">
+      <label class="inline-flex items-center gap-2">
+        <input type="checkbox" name="is_featured"> Mark as Featured Edition
+      </label>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold border-0">+ Publish Edition</button>
+    </form>
+
+    <hr class="my-5 border-[#F3E9DE]">
+    <h3 class="text-sm font-bold text-gray-900 mb-2.5">Published Editions ({{ newspapers|length }})</h3>
+    <div class="space-y-2">
+      {% for paper in newspapers %}
+        <div class="p-3 rounded-xl bg-white border border-[#EFE4D8] flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-gray-900 truncate">{{ paper.edition_name }}</div>
+            <div class="text-[11px] text-gray-500">{{ paper.edition_date|date:"d M Y" }} · {{ paper.pages_count }} pages</div>
+          </div>
+          <form method="post" onsubmit="return confirm('Delete this edition?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_newspaper">
+            <input type="hidden" name="paper_id" value="{{ paper.id }}">
+            <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 font-semibold">Delete</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Review Article Requests -->
+  <div class="lg:col-span-7 bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-3">Member Article Requests ({{ articles|length }})</h2>
+    <div class="space-y-3">
+      {% for art in articles %}
+        <div class="p-4 rounded-2xl bg-white border border-[#EFE4D8] text-xs">
+          <div class="flex flex-wrap justify-between gap-2 mb-1.5">
+            <h3 class="font-bold text-sm text-gray-900 mb-0">{{ art.topic }}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200">{{ art.get_status_display }}</span>
+          </div>
+          <p class="text-[11px] text-gray-500 mb-2">By {{ art.author.show_username }} · {{ art.created_at|date:"d M Y" }}</p>
+          <p class="text-gray-700 whitespace-pre-line mb-3">{{ art.details }}</p>
+          {% if art.comments.all %}
+            <div class="space-y-1.5 mb-3">
+              {% for c in art.comments.all %}
+                <div class="p-2 rounded-xl bg-orange-50/70 border border-orange-100"><strong>{{ c.author.show_username }}:</strong> {{ c.message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <form method="post" class="flex flex-wrap gap-2 items-center pt-2 border-t border-[#F3E9DE]">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_article">
+            <input type="hidden" name="article_id" value="{{ art.id }}">
+            <select name="status" class="px-2.5 py-1.5 rounded-xl border border-[#EFE4D8] bg-white">
+              {% for code, label in status_choices %}
+                <option value="{{ code }}" {% if art.status == code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" name="comment" placeholder="Optional admin reply..." class="flex-1 px-3 py-1.5 rounded-xl border border-[#EFE4D8] bg-white">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-orange-600 text-white font-bold border-0">Update</button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="text-xs text-gray-400">No article requests submitted yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

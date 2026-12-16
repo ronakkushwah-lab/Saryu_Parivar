@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 
 # Local Imports
 from . import views
+from . import manage_views
 from administration.views import onboarding
 
 urlpatterns = [
@@ -19,4 +20,12 @@ urlpatterns = [
     path('jobs/<int:vacancy_id>/', login_required(views.job_detail), name='job_detail'),
     path('jobs/<int:vacancy_id>/apply/', login_required(views.job_apply), name='job_apply'),
     path('jobs/<int:vacancy_id>/applicants/', login_required(views.job_applicants), name='job_applicants'),
+
+    # Client Admin Management Portal (inside User Portal UI)
+    path('manage/', login_required(manage_views.manage_home), name='manage_home'),
+    path('manage/users/', login_required(manage_views.manage_users), name='manage_users'),
+    path('manage/matrimonial/', login_required(manage_views.manage_matrimonial), name='manage_matrimonial'),
+    path('manage/newspaper/', login_required(manage_views.manage_newspaper), name='manage_newspaper'),
+    path('manage/content/', login_required(manage_views.manage_content), name='manage_content'),
+    path('manage/jobs/', login_required(manage_views.manage_jobs), name='manage_jobs'),
 ]
