@@ -464,40 +464,15 @@ footer p {
     justify-content: center;
 }
 @media (max-width: 991px) {
-    #mobile-toggle.floating-menu-btn {
-        display: inline-flex !important;
-        top: calc(10px + env(safe-area-inset-top, 0px));
+    #mobile-toggle.floating-menu-btn,
+    .wrapper .sidebar_wrapper,
+    .sp-mobile-backdrop {
+        display: none !important;
     }
     html, body {
         overflow-x: hidden;
         max-width: 100%;
         -webkit-tap-highlight-color: transparent;
-    }
-    .wrapper .sidebar_wrapper {
-        transform: translateX(-110%);
-        width: 270px;
-        z-index: 90;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .wrapper.nav-open .sidebar_wrapper {
-        transform: translateX(0);
-        width: 270px;
-        box-shadow: 12px 0 36px rgba(15, 23, 42, 0.22);
-    }
-    .sp-mobile-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.45);
-        backdrop-filter: blur(2px);
-        z-index: 85;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.22s ease;
-    }
-    .wrapper.nav-open .sp-mobile-backdrop {
-        opacity: 1;
-        pointer-events: auto;
     }
     .wrapper .page_wrapper,
     .wrapper.active .page_wrapper {
@@ -513,10 +488,10 @@ footer p {
     footer,
     .wrapper.active footer {
         margin-left: 0;
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     }
     .page_wrapper .page-content {
-        padding: calc(3.6rem + env(safe-area-inset-top, 0px)) 0.75rem calc(5.2rem + env(safe-area-inset-bottom, 0px));
+        padding: calc(4.2rem + env(safe-area-inset-top, 0px)) 0.75rem calc(5.4rem + env(safe-area-inset-bottom, 0px)) !important;
     }
     .events, .gallery, .testimonials {
         padding-top: 36px !important;
@@ -532,32 +507,82 @@ footer p {
     }
 }
 
-/* Native APK / Mobile Bottom Tab Bar */
+/* Native APK / Mobile Slim Top Bar + Full Bottom Tab Bar */
+.sp-mobile-topbar,
 .sp-bottom-nav {
     display: none;
 }
 @media (max-width: 991px) {
+    .sp-mobile-topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+        background: rgba(255, 253, 249, 0.96);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid #EFE4D8;
+        box-shadow: 0 2px 10px rgba(30, 36, 43, 0.05);
+    }
+    .sp-mobile-topbar__logo img {
+        height: 32px;
+        width: auto;
+        display: block;
+    }
+    .sp-mobile-topbar__actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .sp-mobile-logout {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #DC2626 !important;
+        font-family: 'Poppins', sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none !important;
+    }
     .sp-bottom-nav {
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 75;
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        background: rgba(255, 253, 249, 0.96);
+        z-index: 80;
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        background: rgba(255, 253, 249, 0.97);
         backdrop-filter: blur(12px);
         border-top: 1px solid #EFE4D8;
         box-shadow: 0 -6px 20px rgba(30, 36, 43, 0.08);
-        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .sp-bottom-nav::-webkit-scrollbar {
+        display: none;
     }
     .sp-bottom-nav__item {
+        flex: 1 0 auto;
+        min-width: 62px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 2px;
-        padding: 4px 2px;
+        padding: 5px 6px;
         font-family: 'Poppins', sans-serif;
         font-size: 10px;
         font-weight: 600;
@@ -566,6 +591,7 @@ footer p {
         border: 0;
         background: transparent;
         border-radius: 10px;
+        white-space: nowrap;
         transition: color 0.16s ease, background 0.16s ease;
     }
     .sp-bottom-nav__item i {

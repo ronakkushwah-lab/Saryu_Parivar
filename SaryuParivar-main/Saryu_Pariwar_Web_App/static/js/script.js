@@ -161,44 +161,74 @@ $(document).on("click", function (event) {
     }
 });
 
-/* Mobile / APK Bottom Navigation Bar + Drawer Backdrop */
+/* Mobile / APK Slim Top Bar + Full Bottom Navigation Bar */
 $(function () {
     var wrapper = document.querySelector(".wrapper");
     var sidebar = document.querySelector(".sidebar_wrapper");
     if (!wrapper || !sidebar) return;
 
-    if (!document.querySelector(".sp-mobile-backdrop")) {
-        var backdrop = document.createElement("div");
-        backdrop.className = "sp-mobile-backdrop";
-        backdrop.addEventListener("click", function () {
-            wrapper.classList.remove("nav-open");
-        });
-        wrapper.appendChild(backdrop);
+    if (!document.querySelector(".sp-mobile-topbar")) {
+        var logoImg = sidebar.querySelector(".logo");
+        var logoSrc = logoImg ? logoImg.getAttribute("src") : "/static/images/saryu-parivar-logo.png";
+        var langToggle = sidebar.querySelector("[data-lang-toggle]");
+        var logoutLink = sidebar.querySelector('a[href*="logout"]');
+        var logoutHref = logoutLink ? logoutLink.getAttribute("href") : "/logout/";
+
+        var topbar = document.createElement("div");
+        topbar.className = "sp-mobile-topbar";
+        topbar.innerHTML =
+            '<a href="/dashboard/" class="sp-mobile-topbar__logo"><img src="' + logoSrc + '" alt="Saryu Parivar"></a>' +
+            '<div class="sp-mobile-topbar__actions"></div>';
+
+        var actions = topbar.querySelector(".sp-mobile-topbar__actions");
+        if (langToggle) {
+            var clonedLang = langToggle.cloneNode(true);
+            clonedLang.addEventListener("click", function () {
+                if (window.SaryuI18n && window.SaryuI18n.toggleLang) {
+                    window.SaryuI18n.toggleLang();
+                }
+            });
+            actions.appendChild(clonedLang);
+        }
+        var outA = document.createElement("a");
+        outA.href = logoutHref;
+        outA.className = "sp-mobile-logout";
+        outA.innerHTML = '<i class="bx bx-log-out-circle"></i><span>Logout</span>';
+        actions.appendChild(outA);
+
+        document.body.appendChild(topbar);
+        if (window.SaryuI18n && window.SaryuI18n.apply) {
+            window.SaryuI18n.apply();
+        }
     }
 
     if (!document.querySelector(".sp-bottom-nav")) {
         var path = window.location.pathname;
-        var isHome = path === "/dashboard/" || path === "/dashboard/home/";
-        var isMatrimonial = path.indexOf("/dashboard/matrimonial") === 0 || path.indexOf("/dashboard/my_profile") === 0;
-        var isNewspaper = path.indexOf("/dashboard/newspaper") === 0;
-        var isDirectory = path.indexOf("/dashboard/directory") === 0;
+        var hasManage = !!sidebar.querySelector('a[href*="/manage"]');
+
+        var items = [
+            { href: "/dashboard/", icon: "bxs-home-circle", label: "Home", active: path === "/dashboard/" || path === "/dashboard/home/" },
+            { href: "/dashboard/matrimonial/", icon: "bxs-heart", label: "Matrimonial", active: path.indexOf("/dashboard/matrimonial") === 0 || path.indexOf("/dashboard/my_profile") === 0 },
+            { href: "/dashboard/newspaper/", icon: "bxs-news", label: "Newspaper", active: path.indexOf("/dashboard/newspaper") === 0 },
+            { href: "/dashboard/directory/", icon: "bxs-contact", label: "Directory", active: path.indexOf("/dashboard/directory") === 0 },
+            { href: "/dashboard/jobs/", icon: "bxs-briefcase", label: "Jobs", active: path.indexOf("/dashboard/jobs") === 0 },
+            { href: "/dashboard/onboarding/", icon: "bxs-user-plus", label: "Invite", active: path.indexOf("/dashboard/onboarding") === 0 }
+        ];
+        if (hasManage) {
+            items.push({ href: "/dashboard/manage/", icon: "bxs-dashboard", label: "Manage", active: path.indexOf("/dashboard/manage") === 0 });
+        }
 
         var nav = document.createElement("nav");
         nav.className = "sp-bottom-nav";
         nav.setAttribute("aria-label", "Mobile navigation");
-        nav.innerHTML =
-            '<a href="/dashboard/" class="sp-bottom-nav__item ' + (isHome ? 'is-active' : '') + '"><i class="bx bxs-home-circle"></i><span>Home</span></a>' +
-            '<a href="/dashboard/matrimonial/" class="sp-bottom-nav__item ' + (isMatrimonial ? 'is-active' : '') + '"><i class="bx bxs-heart"></i><span>Matrimonial</span></a>' +
-            '<a href="/dashboard/newspaper/" class="sp-bottom-nav__item ' + (isNewspaper ? 'is-active' : '') + '"><i class="bx bxs-news"></i><span>Paper</span></a>' +
-            '<a href="/dashboard/directory/" class="sp-bottom-nav__item ' + (isDirectory ? 'is-active' : '') + '"><i class="bx bxs-contact"></i><span>Directory</span></a>' +
-            '<button type="button" class="sp-bottom-nav__item" id="sp-bottom-more"><i class="bx bx-menu"></i><span>Menu</span></button>';
+        nav.innerHTML = items.map(function (it) {
+            return '<a href="' + it.href + '" class="sp-bottom-nav__item ' + (it.active ? 'is-active' : '') + '"><i class="bx ' + it.icon + '"></i><span>' + it.label + '</span></a>';
+        }).join("");
         document.body.appendChild(nav);
 
-        var moreBtn = document.getElementById("sp-bottom-more");
-        if (moreBtn) {
-            moreBtn.addEventListener("click", function () {
-                wrapper.classList.toggle("nav-open");
-            });
+        var activeEl = nav.querySelector(".sp-bottom-nav__item.is-active");
+        if (activeEl && activeEl.scrollIntoView) {
+            activeEl.scrollIntoView({ inline: "center", block: "nearest" });
         }
     }
 });
