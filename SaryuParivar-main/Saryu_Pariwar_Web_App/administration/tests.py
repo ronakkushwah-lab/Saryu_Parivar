@@ -392,6 +392,32 @@ class AdminPortalTests(TestCase):
         self.assertEqual(created_user.referred_by_id, self.regular_user.id)
         self.assertEqual(str(created_user.profile_pic), 'user_profile_pics/member_001.png')
 
+    def test_bulk_pdf_register(self):
+        self.client.force_login(self.superuser)
+        stream = b'BT /F1 12 Tf 50 750 Td (name,phone_number) Tj 0 -20 Td (Mohan Dubey,9876508899) Tj ET'
+        objs = [
+            b'1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+            b'2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+            b'3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
+            f'4 0 obj << /Length {len(stream)} >> stream\n'.encode() + stream + b'\nendstream endobj\n',
+            b'5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n',
+        ]
+        pdf_bytes = b'%PDF-1.4\n'
+        offsets = []
+        for obj in objs:
+            offsets.append(len(pdf_bytes))
+            pdf_bytes += obj
+        xref_pos = len(pdf_bytes)
+        pdf_bytes += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode()
+        for off in offsets:
+            pdf_bytes += f'{off:010d} 00000 n \n'.encode()
+        pdf_bytes += f'trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF'.encode()
+
+        pdf_file = SimpleUploadedFile('members.pdf', pdf_bytes, content_type='application/pdf')
+        resp = self.client.post('/dashboard/manage/users/', {'action': 'bulk_upload', 'csv_file': pdf_file})
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(CustomUser.objects.filter(phone_number='9876508899', first_name='Mohan').exists())
+
     def test_admin_app_release_updates_app_version_endpoint(self):
         self.client.force_login(self.superuser)
         resp = self.client.post('/admin/administration/apprelease/add/', {

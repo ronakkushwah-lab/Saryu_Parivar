@@ -3,12 +3,12 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
   <!-- Bulk Upload Card -->
   <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 shadow-sm">
-    <h2 class="text-base font-bold text-gray-900 montserrat mb-1">Bulk Upload Members (Excel / CSV)</h2>
-    <p class="text-xs text-gray-500 mb-3">Upload a `.xlsx` or `.csv` file with columns: <code class="text-[11px] text-orange-700">name, phone_number, ...</code></p>
+    <h2 class="text-base font-bold text-gray-900 montserrat mb-1">Bulk Upload Members (Excel / CSV / PDF)</h2>
+    <p class="text-xs text-gray-500 mb-3">Upload a `.xlsx`, `.csv`, or `.pdf` file with columns/lines: <code class="text-[11px] text-orange-700">name, phone_number, ...</code></p>
     <form method="post" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2.5">
       {% csrf_token %}
       <input type="hidden" name="action" value="bulk_upload">
-      <input type="file" name="csv_file" accept=".csv,.xlsx,.xlsm" required class="flex-1 text-xs bg-white border border-[#EFE4D8] rounded-xl p-2">
+      <input type="file" name="csv_file" accept=".csv,.xlsx,.xlsm,.pdf,application/pdf" required class="flex-1 text-xs bg-white border border-[#EFE4D8] rounded-xl p-2">
       <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold border-0">Upload File</button>
     </form>
     {% if bulk_result %}

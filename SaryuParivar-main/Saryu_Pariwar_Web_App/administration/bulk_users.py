@@ -1,10 +1,12 @@
 import csv
 import io
 import random
+import re
 import string
 import uuid
 
 import openpyxl
+import pdfplumber
 from django.contrib.auth.hashers import make_password
 
 from .models import CustomUser
@@ -151,11 +153,87 @@ def _make_unique_username(first_name, phone, existing_usernames):
     return username
 
 
+def _iter_pdf_rows(raw_bytes):
+    """Extract member rows from a PDF (supports both tables and plain text lines)."""
+    try:
+        pdf_ctx = pdfplumber.open(io.BytesIO(raw_bytes))
+    except Exception as exc:
+        raise ValueError('Could not read PDF file.') from exc
+
+    rows_yielded = 0
+    with pdf_ctx as pdf:
+        # 1. Try table extraction across pages
+        headers = None
+        row_num = 1
+        for page in pdf.pages:
+            for table in (page.extract_tables() or []):
+                for raw_row in table:
+                    cells = [(' '.join(str(c or '').split())) for c in raw_row]
+                    if not any(cells):
+                        continue
+                    row_num += 1
+                    if headers is None:
+                        lower_cells = [c.lower() for c in cells]
+                        if any('name' in c for c in lower_cells) and any('phone' in c or 'mobile' in c for c in lower_cells):
+                            headers = cells
+                            continue
+                    if headers is not None:
+                        # Skip repeated header rows on subsequent pages
+                        if [c.lower() for c in cells[:len(headers)]] == [h.lower() for h in headers]:
+                            continue
+                        row_dict = {headers[i]: (cells[i] if i < len(cells) else '') for i in range(len(headers))}
+                        rows_yielded += 1
+                        yield row_num, row_dict
+
+        if rows_yielded:
+            return
+
+        # 2. Fallback: extract text lines (CSV-style or "Name ... 10-digit phone")
+        line_num = 0
+        text_lines = []
+        for page in pdf.pages:
+            txt = page.extract_text() or ''
+            for ln in txt.splitlines():
+                ln = ln.strip()
+                if ln:
+                    text_lines.append(ln)
+
+        if not text_lines:
+            raise ValueError('No readable table or text found in the PDF.')
+
+        # Check if comma-separated with headers
+        if ',' in text_lines[0] and ('name' in text_lines[0].lower() and ('phone' in text_lines[0].lower() or 'mobile' in text_lines[0].lower())):
+            reader = csv.DictReader(io.StringIO('\n'.join(text_lines)))
+            for idx, r in enumerate(reader, start=2):
+                rows_yielded += 1
+                yield idx, r
+            if rows_yielded:
+                return
+
+        phone_re = re.compile(r'(?:\+?91[\s-]?)?([6-9]\d{9})\b')
+        for ln in text_lines:
+            line_num += 1
+            m = phone_re.search(ln)
+            if not m:
+                continue
+            phone = m.group(1)
+            before = ln[:m.start()].strip(' ,|-\t:0123456789.')
+            if len(before) < 2:
+                continue
+            rows_yielded += 1
+            yield line_num, {'name': before, 'phone_number': phone}
+
+    if not rows_yielded:
+        raise ValueError('No member rows (with name and 10-digit phone) found in PDF.')
+
+
 def register_from_csv(uploaded_file, referred_by=None):
     raw = uploaded_file.read()
     filename = (getattr(uploaded_file, 'name', '') or '').lower()
-    if filename.endswith('.xlsx'):
+    if filename.endswith('.xlsx') or filename.endswith('.xlsm'):
         row_iter = _iter_xlsx_rows(raw)
+    elif filename.endswith('.pdf'):
+        row_iter = _iter_pdf_rows(raw)
     else:
         row_iter = _iter_csv_rows(raw)
 

@@ -3,7 +3,7 @@
 <div id="content-main" class="container-fluid px-0">
   <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
     <p class="mb-0 text-muted" style="max-width:720px;font-size:0.92rem;">
-      Upload a <strong>CSV</strong> or <strong>Excel (.xlsx)</strong> file to register multiple members at once.
+      Upload a <strong>CSV</strong>, <strong>Excel (.xlsx)</strong>, or <strong>PDF (.pdf)</strong> file to register multiple members at once.
       Only <code>name</code> and <code>phone_number</code> are required. Members with father name, district, and current address are marked complete.
     </p>
     <a href="{% url 'admin:administration_customuser_changelist' %}" class="btn btn-info btn-sm px-3">
@@ -42,14 +42,14 @@
 
   <div class="card mb-4">
     <div class="card-header">
-      <i class="fas fa-file-upload mr-2 text-warning"></i> Bulk Upload (CSV / Excel .xlsx)
+      <i class="fas fa-file-upload mr-2 text-warning"></i> Bulk Upload (CSV / Excel / PDF)
     </div>
     <div class="card-body">
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="form-group mb-3">
-          <label for="bulk-file-input" class="font-weight-bold d-block mb-2">Choose CSV or Excel (.xlsx) file</label>
-          <input id="bulk-file-input" type="file" name="csv_file" class="form-control p-2" style="height:auto;" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          <label for="bulk-file-input" class="font-weight-bold d-block mb-2">Choose CSV, Excel (.xlsx), or PDF (.pdf) file</label>
+          <input id="bulk-file-input" type="file" name="csv_file" class="form-control p-2" style="height:auto;" accept=".csv,.xlsx,.xlsm,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
         </div>
         <button type="submit" class="btn btn-primary px-4">
           <i class="fas fa-upload mr-1"></i> Upload and Register
