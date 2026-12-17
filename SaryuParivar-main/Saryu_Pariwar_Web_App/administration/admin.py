@@ -165,6 +165,11 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         'referred_by',
         'referrals_summary',
         'is_profile_complete',
+        'can_manage_users',
+        'can_manage_matrimonial',
+        'can_manage_newspaper',
+        'can_manage_content',
+        'can_manage_jobs',
         'invite_token',
     )
 

@@ -478,3 +478,10 @@ class AdminPortalTests(TestCase):
         self.client.force_login(self.regular_user)
         self.assertEqual(self.client.get('/dashboard/manage/').status_code, 403)
         self.assertNotContains(self.client.get('/dashboard/'), '/dashboard/manage/')
+
+        # Granting can_manage_users unlocks ONLY Members & Bulk Upload
+        self.regular_user.can_manage_users = True
+        self.regular_user.save(update_fields=['can_manage_users'])
+        self.assertContains(self.client.get('/dashboard/'), '/dashboard/manage/')
+        self.assertEqual(self.client.get('/dashboard/manage/users/').status_code, 200)
+        self.assertEqual(self.client.get('/dashboard/manage/jobs/').status_code, 403)

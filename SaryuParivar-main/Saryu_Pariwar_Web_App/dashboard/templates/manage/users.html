@@ -78,6 +78,18 @@
           <label class="inline-flex items-center gap-2 px-3 py-2">
             <input type="checkbox" name="is_profile_complete" {% if m.is_profile_complete %}checked{% endif %}> Profile Complete
           </label>
+          {% if is_full_admin %}
+          <div class="sm:col-span-3 p-3 rounded-xl bg-orange-50/60 border border-[#EFE4D8]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-orange-800 mb-2">Section Permissions</div>
+            <div class="flex flex-wrap gap-4">
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="can_manage_users" {% if m.can_manage_users %}checked{% endif %}> Members &amp; Bulk Upload</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="can_manage_matrimonial" {% if m.can_manage_matrimonial %}checked{% endif %}> Matrimonial</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="can_manage_newspaper" {% if m.can_manage_newspaper %}checked{% endif %}> Newspaper &amp; Articles</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="can_manage_content" {% if m.can_manage_content %}checked{% endif %}> Events, Gallery &amp; Banners</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="can_manage_jobs" {% if m.can_manage_jobs %}checked{% endif %}> Jobs</label>
+            </div>
+          </div>
+          {% endif %}
           <div class="sm:col-span-3 flex justify-between items-center pt-1">
             <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold border-0">Save Changes</button>
         </form>

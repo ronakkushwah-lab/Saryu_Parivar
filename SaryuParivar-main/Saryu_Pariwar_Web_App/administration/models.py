@@ -79,12 +79,32 @@ class CustomUser(AbstractUser):
     )
     is_profile_complete = models.BooleanField(default=True)
     invite_token = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+    can_manage_users = models.BooleanField(default=False, verbose_name='Manage Members & Bulk Upload')
+    can_manage_matrimonial = models.BooleanField(default=False, verbose_name='Manage Matrimonial Profiles')
+    can_manage_newspaper = models.BooleanField(default=False, verbose_name='Manage Newspaper & Articles')
+    can_manage_content = models.BooleanField(default=False, verbose_name='Manage Events, Gallery & Banners')
+    can_manage_jobs = models.BooleanField(default=False, verbose_name='Manage Jobs')
 
     objects = CustomUserManager()
 
     def ensure_invite_token(self):
         if not self.invite_token:
             self.invite_token = uuid.uuid4()
+
+    @property
+    def has_manage_access(self):
+        return bool(
+            self.is_superuser
+            or self.is_staff
+            or self.can_manage_users
+            or self.can_manage_matrimonial
+            or self.can_manage_newspaper
+            or self.can_manage_content
+            or self.can_manage_jobs
+        )
+
+    def has_manage_perm(self, perm_name):
+        return bool(self.is_superuser or self.is_staff or getattr(self, perm_name, False))
 
     def __str__(self):
         return self.show_username()

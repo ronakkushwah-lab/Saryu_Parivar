@@ -104,8 +104,8 @@
         <div class="mb-6 pb-4 border-b border-[#EFE4D8]">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 mb-1">
-                <i class="bx bxs-shield"></i> Client Admin Workspace
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200 mb-1">
+                <i class="bx bxs-shield"></i> Management
               </span>
               <h1 class="text-xl md:text-2xl font-bold text-gray-900 montserrat mb-0">Community Management</h1>
             </div>
@@ -118,21 +118,31 @@
             <a href="{% url 'manage_home' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'overview' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-dashboard me-1"></i> Overview
             </a>
+            {% if perm_users %}
             <a href="{% url 'manage_users' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'users' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-group me-1"></i> Members &amp; Bulk Upload
             </a>
+            {% endif %}
+            {% if perm_matrimonial %}
             <a href="{% url 'manage_matrimonial' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'matrimonial' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-heart me-1"></i> Matrimonial
             </a>
+            {% endif %}
+            {% if perm_newspaper %}
             <a href="{% url 'manage_newspaper' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'newspaper' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-news me-1"></i> Newspaper &amp; Articles
             </a>
+            {% endif %}
+            {% if perm_content %}
             <a href="{% url 'manage_content' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'content' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-calendar-event me-1"></i> Events, Gallery &amp; Banners
             </a>
+            {% endif %}
+            {% if perm_jobs %}
             <a href="{% url 'manage_jobs' %}" class="px-3.5 py-2 rounded-xl text-xs font-bold no-underline transition {% if manage_section == 'jobs' %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 hover:bg-orange-50{% endif %}">
               <i class="bx bxs-briefcase me-1"></i> Jobs
             </a>
+            {% endif %}
           </div>
         </div>
 

@@ -17,16 +17,22 @@ from .models import (
 )
 
 
-def staff_required(view_func):
-    """Allow only authenticated Client Admins (is_staff) or Superusers."""
-    @wraps(view_func)
-    def _wrapped(request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return redirect('/')
-        if not (request.user.is_staff or request.user.is_superuser):
-            return HttpResponseForbidden('Client Admin access required.')
-        return view_func(request, *args, **kwargs)
-    return _wrapped
+def manage_perm_required(perm_name=None):
+    """Allow Superusers, Client Admins (is_staff), or users granted that specific permission."""
+    def _decorator(view_func):
+        @wraps(view_func)
+        def _wrapped(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return redirect('/')
+            if perm_name is None:
+                allowed = request.user.has_manage_access
+            else:
+                allowed = request.user.has_manage_perm(perm_name)
+            if not allowed:
+                return HttpResponseForbidden('Permission denied.')
+            return view_func(request, *args, **kwargs)
+        return _wrapped
+    return _decorator
 
 
 def _base_context(request, section):
@@ -41,6 +47,12 @@ def _base_context(request, section):
         'user_avatar': avatar,
         'active_tab': 'manage',
         'manage_section': section,
+        'is_full_admin': bool(request.user.is_superuser or request.user.is_staff),
+        'perm_users': request.user.has_manage_perm('can_manage_users'),
+        'perm_matrimonial': request.user.has_manage_perm('can_manage_matrimonial'),
+        'perm_newspaper': request.user.has_manage_perm('can_manage_newspaper'),
+        'perm_content': request.user.has_manage_perm('can_manage_content'),
+        'perm_jobs': request.user.has_manage_perm('can_manage_jobs'),
     }
 
 
@@ -55,7 +67,7 @@ def _paginate(qs, page_num, per_page=12):
     return page_obj, paginator
 
 
-@staff_required
+@manage_perm_required()
 def manage_home(request):
     ctx = _base_context(request, 'overview')
     ctx.update({
@@ -73,7 +85,7 @@ def manage_home(request):
     return render(request, 'manage/overview.html', ctx)
 
 
-@staff_required
+@manage_perm_required('can_manage_users')
 def manage_users(request):
     bulk_result = None
     if request.method == 'POST':
@@ -111,6 +123,12 @@ def manage_users(request):
             member.tehsil = (request.POST.get('tehsil') or '').strip()
             member.current_address = (request.POST.get('current_address') or '').strip()
             member.is_profile_complete = request.POST.get('is_profile_complete') == 'on'
+            if request.user.is_superuser or request.user.is_staff:
+                member.can_manage_users = request.POST.get('can_manage_users') == 'on'
+                member.can_manage_matrimonial = request.POST.get('can_manage_matrimonial') == 'on'
+                member.can_manage_newspaper = request.POST.get('can_manage_newspaper') == 'on'
+                member.can_manage_content = request.POST.get('can_manage_content') == 'on'
+                member.can_manage_jobs = request.POST.get('can_manage_jobs') == 'on'
             member.save()
             messages.success(request, f'Updated {member.show_username()}.')
             return redirect('manage_users')
@@ -146,7 +164,7 @@ def manage_users(request):
     return render(request, 'manage/users.html', ctx)
 
 
-@staff_required
+@manage_perm_required('can_manage_matrimonial')
 def manage_matrimonial(request):
     if request.method == 'POST':
         action = request.POST.get('action', '')
@@ -196,7 +214,7 @@ def manage_matrimonial(request):
     return render(request, 'manage/matrimonial.html', ctx)
 
 
-@staff_required
+@manage_perm_required('can_manage_newspaper')
 def manage_newspaper(request):
     if request.method == 'POST':
         action = request.POST.get('action', '')
@@ -245,7 +263,7 @@ def manage_newspaper(request):
     return render(request, 'manage/newspaper.html', ctx)
 
 
-@staff_required
+@manage_perm_required('can_manage_content')
 def manage_content(request):
     if request.method == 'POST':
         action = request.POST.get('action', '')
@@ -320,7 +338,7 @@ def manage_content(request):
     return render(request, 'manage/content.html', ctx)
 
 
-@staff_required
+@manage_perm_required('can_manage_jobs')
 def manage_jobs(request):
     if request.method == 'POST':
         action = request.POST.get('action', '')
