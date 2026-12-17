@@ -11,7 +11,7 @@ jmespath==1.0.1
 openpyxl==3.1.5
 packaging==24.2
 pdfplumber==0.11.11
-pillow==11.0.0
+pillow==13.0.0
 psycopg2-binary==2.9.10
 python-dateutil==2.9.0.post0
 python-dotenv==1.0.1
