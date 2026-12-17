@@ -754,6 +754,26 @@
     .mm-card__photo {
       transform: translateZ(20px);
     }
+    @media (max-width: 991px), (hover: none) {
+      #profile-list {
+        perspective: none !important;
+      }
+      .mm-card {
+        transform: none !important;
+        transform-style: flat !important;
+        overflow: hidden;
+      }
+      .mm-card__top,
+      .mm-card__fields,
+      .mm-card__actions,
+      .mm-card__photo {
+        transform: none !important;
+      }
+      .mm-card::before,
+      .mm-card::after {
+        display: none !important;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .mm-card {
         transform: none !important;
