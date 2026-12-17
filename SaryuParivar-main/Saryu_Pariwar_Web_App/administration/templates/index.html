@@ -95,6 +95,14 @@
           border: 1px solid #EFE4D8 !important;
           background: #FFFDF9 !important;
       }
+      .owl-carousel .owl-item img.sp-testimonial-avatar {
+          width: 46px !important;
+          height: 46px !important;
+          min-width: 46px !important;
+          border-radius: 9999px !important;
+          object-fit: cover !important;
+          display: block !important;
+      }
   </style>
 </head>
 <body>
@@ -261,7 +269,7 @@
         <p class="text-xs md:text-sm text-gray-500 mb-0">Words from families connected through Saryu Parivar</p>
       </div>
 
-      <div>
+      <div class="px-4 md:px-6 relative">
         <div class="owl-carousel owl-theme testimonial-slider relative">
           {% for testimonial in testimonials %}
             <div class="item sp-card p-6 md:p-7 h-full flex flex-col justify-between">
@@ -272,7 +280,7 @@
                 <p class="poppins text-sm text-gray-700 leading-relaxed mb-5">{{ testimonial.testimony }}</p>
               </div>
               <div class="flex items-center gap-3 pt-4 border-t border-[#F3E9DE]">
-                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="w-11 h-11 rounded-full object-cover border border-[#EFE4D8]" alt="{{ testimonial.made_by }}">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="sp-testimonial-avatar border border-[#EFE4D8] shrink-0" alt="{{ testimonial.made_by }}">
                 <div>
                   <h6 class="text-sm font-bold text-gray-900 montserrat mb-0">{{ testimonial.made_by }}</h6>
                   <span class="text-[11px] text-orange-600 font-semibold">Saryu Parivar Member</span>
