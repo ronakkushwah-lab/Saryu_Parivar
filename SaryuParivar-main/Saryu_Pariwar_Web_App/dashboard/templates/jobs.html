@@ -78,56 +78,113 @@
       {% if notice %}<div class="mb-4 rounded-2xl bg-emerald-50 text-emerald-800 px-4 py-3 text-sm">{{ notice }}</div>{% endif %}
 
       {% if mode == 'create' %}
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center justify-between mb-6 pb-3 border-b border-[#EFE4D8]">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">नई नौकरी पोस्ट करें (Post a job)</h1>
-          <p class="text-sm text-gray-500">भूमिका, स्थान और वे प्रश्न जोड़ें जो आप आवेदक से पूछना चाहते हैं।</p>
+          <h1 class="text-xl md:text-2xl font-bold text-gray-900 mb-0.5">Post a New Job</h1>
+          <p class="text-xs md:text-sm text-gray-500 mb-0">Fill in the job details and screening questions for applicants.</p>
         </div>
-        <a href="{% url 'jobs' %}" class="text-sm text-orange-700 font-semibold">वापस</a>
+        <a href="{% url 'jobs' %}" class="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs font-semibold text-orange-700 no-underline hover:bg-orange-50">&larr; Back to Jobs</a>
       </div>
-      <form method="post" class="bg-white border border-orange-300 rounded-3xl p-5 shadow-sm space-y-4">
+      <form method="post" class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 md:p-6 shadow-sm space-y-5">
         {% csrf_token %}
-        <div class="grid md:grid-cols-2 gap-4">
-          <label class="text-sm font-medium text-gray-700">भूमिका (Role)<input name="role" required class="field mt-1" placeholder="जैसे Accountant"></label>
-          <label class="text-sm font-medium text-gray-700">स्थान (Location)<input name="location" required class="field mt-1" placeholder="जैसे Indore / Work from home"></label>
-          <label class="text-sm font-medium text-gray-700">संस्था (Organisation)<input name="organisation" class="field mt-1"></label>
-          <label class="text-sm font-medium text-gray-700">प्रकार
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="text-xs md:text-sm font-semibold text-gray-700">1. Job Title <span class="text-red-500">*</span>
+            <input name="role" required class="field mt-1" placeholder="e.g. Office Assistant, Accountant, Home Maid">
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">2. Category <span class="text-red-500">*</span>
+            <select name="category" class="field mt-1">
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">3. No. of Openings
+            <input type="number" name="openings" min="1" value="1" class="field mt-1">
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">4. Work Type <span class="text-red-500">*</span>
             <select name="job_type" class="field mt-1">
               <option>Full time</option><option>Part time</option><option>Contract</option><option>Work from home</option>
             </select>
           </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">5. Location <span class="text-red-500">*</span>
+            <input name="location" required class="field mt-1" placeholder="e.g. Indore, Lucknow, or Remote">
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">Organisation / Household
+            <input name="organisation" class="field mt-1" placeholder="Company, Shop, or Family name">
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">8. Experience Range
+            <input name="experience_range" class="field mt-1" placeholder="e.g. Fresher, 1–3 years">
+          </label>
+          <label class="text-xs md:text-sm font-semibold text-gray-700">9. Salary Range
+            <input name="salary_range" class="field mt-1" placeholder="e.g. ₹12,000 – ₹18,000 / month">
+          </label>
         </div>
-        <label class="text-sm font-medium text-gray-700 block">विवरण<textarea name="description" required rows="4" class="field mt-1" placeholder="काम, अनुभव और समय के बारे में लिखें"></textarea></label>
+        <label class="text-xs md:text-sm font-semibold text-gray-700 block">6. Role Summary <span class="text-red-500">*</span>
+          <textarea name="description" required rows="3" class="field mt-1" placeholder="Brief overview of the job, timings, and ideal candidate"></textarea>
+        </label>
+        <label class="text-xs md:text-sm font-semibold text-gray-700 block">7. Key Responsibilities
+          <textarea name="key_responsibilities" rows="3" class="field mt-1" placeholder="List main day-to-day duties or tasks"></textarea>
+        </label>
+        <label class="text-xs md:text-sm font-semibold text-gray-700 block">10. Perks &amp; Benefits
+          <textarea name="perks_benefits" rows="2" class="field mt-1" placeholder="e.g. Meals provided, Accommodation, Travel allowance, Weekly off"></textarea>
+        </label>
 
-        <div class="border-t border-orange-100 pt-4">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-semibold text-gray-900">आवेदन फ़ॉर्म (Application form)</h2>
-            <button type="button" id="add-question" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-sm font-semibold">+ प्रश्न जोड़ें</button>
+        <div class="border-t border-[#F3E9DE] pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-bold text-gray-900 mb-0">Application Screening Questions</h2>
+            <button type="button" id="add-question" class="px-3.5 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-bold border-0">+ Add Question</button>
           </div>
-          <p class="text-xs text-gray-500 mb-3">रिज्यूमे हर आवेदन में माँगा जाएगा। बाकी प्रश्न आप खुद तय करें।</p>
+          <p class="text-xs text-gray-500 mb-3">Resume upload is included automatically. Add any extra questions below.</p>
           <div id="questions" class="space-y-3"></div>
         </div>
-        <button class="px-5 py-2.5 rounded-xl bg-orange-600 text-white font-semibold">नौकरी प्रकाशित करें</button>
+        <button class="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold border-0 shadow-sm">Publish Job Post</button>
       </form>
 
       {% elif mode == 'detail' %}
-      <a href="{% url 'jobs' %}" class="text-sm text-orange-700 font-semibold">← सभी नौकरियाँ</a>
-      <div class="bg-white border border-orange-300 rounded-3xl p-6 shadow-sm mt-3 mb-6">
-        <div class="flex flex-wrap items-start justify-between gap-3">
+      <a href="{% url 'jobs' %}" class="text-xs md:text-sm text-orange-700 font-semibold no-underline">&larr; All Jobs</a>
+      <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-5 md:p-6 shadow-sm mt-3 mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
-            <div class="flex flex-wrap gap-2 mb-2">
-              <span class="text-xs font-bold bg-orange-50 text-orange-800 border border-orange-300 rounded-full px-2.5 py-1">{{ vacancy.location }}</span>
-              <span class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-100 rounded-full px-2.5 py-1">{{ vacancy.job_type }}</span>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2.5 py-0.5">{{ vacancy.category|default:"Other" }}</span>
+              <span class="text-[11px] font-bold bg-orange-50 text-orange-800 border border-[#EFE4D8] rounded-full px-2.5 py-0.5"><i class="bx bx-map me-0.5"></i>{{ vacancy.location }}</span>
+              <span class="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-2.5 py-0.5"><i class="bx bx-time me-0.5"></i>{{ vacancy.job_type }}</span>
+              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2.5 py-0.5">{{ vacancy.openings }} Opening{{ vacancy.openings|pluralize }}</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">{{ vacancy.role }}</h1>
-            {% if vacancy.organisation %}<p class="text-sm font-medium text-gray-700 mt-1">{{ vacancy.organisation }}</p>{% endif %}
-            <p class="text-xs text-gray-400 mt-1">पोस्ट किया: {{ vacancy.poster.show_username }}</p>
+            <h1 class="text-xl md:text-2xl font-bold text-gray-900 mb-0.5">{{ vacancy.role }}</h1>
+            {% if vacancy.organisation %}<p class="text-sm font-medium text-gray-700 mb-0.5">{{ vacancy.organisation }}</p>{% endif %}
+            <p class="text-xs text-gray-400 mb-0">Posted by {{ vacancy.poster.show_username }}</p>
           </div>
           {% if is_owner %}
-          <a href="{% url 'job_applicants' vacancy.id %}" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold">आवेदन देखें</a>
+          <a href="{% url 'job_applicants' vacancy.id %}" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold no-underline">View Applications</a>
           {% endif %}
         </div>
-        <p class="mt-4 text-gray-700 whitespace-pre-line border-t border-orange-50 pt-4">{{ vacancy.description }}</p>
+
+        {% if vacancy.experience_range or vacancy.salary_range %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-white border border-[#EFE4D8] mb-4 text-xs">
+          {% if vacancy.experience_range %}<div><span class="text-gray-500 font-semibold">Experience:</span> <strong class="text-gray-900">{{ vacancy.experience_range }}</strong></div>{% endif %}
+          {% if vacancy.salary_range %}<div><span class="text-gray-500 font-semibold">Salary Range:</span> <strong class="text-emerald-700">{{ vacancy.salary_range }}</strong></div>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="space-y-4 border-t border-[#F3E9DE] pt-4 text-sm text-gray-700">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Role Summary</h2>
+            <p class="whitespace-pre-line mb-0">{{ vacancy.description }}</p>
+          </div>
+          {% if vacancy.key_responsibilities %}
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Key Responsibilities</h2>
+            <p class="whitespace-pre-line mb-0">{{ vacancy.key_responsibilities }}</p>
+          </div>
+          {% endif %}
+          {% if vacancy.perks_benefits %}
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Perks &amp; Benefits</h2>
+            <p class="whitespace-pre-line mb-0">{{ vacancy.perks_benefits }}</p>
+          </div>
+          {% endif %}
+        </div>
       </div>
 
       {% if is_owner %}
@@ -215,13 +272,21 @@
       <!-- Search & Filter Bar (scales cleanly for 100+ jobs) -->
       <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-4 shadow-sm mb-6">
         <form method="GET" action="{% url 'jobs' %}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div class="md:col-span-5 relative">
+          <div class="md:col-span-4 relative">
             <i class="bx bx-search absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-400"></i>
             <input type="text" name="q" value="{{ search_query }}" placeholder="Search role, company, or location..." class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2">
+            <select name="category" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="md:col-span-2">
             <select name="job_type" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
-              <option value="">All Job Types</option>
+              <option value="">All Work Types</option>
               {% for jt in job_types %}
                 <option value="{{ jt }}" {% if selected_job_type == jt %}selected{% endif %}>{{ jt }}</option>
               {% endfor %}
@@ -236,7 +301,7 @@
             </select>
           </div>
           <div class="md:col-span-2 flex gap-2 justify-end">
-            {% if search_query or selected_job_type or selected_location %}
+            {% if search_query or selected_job_type or selected_location or selected_category %}
               <a href="{% url 'jobs' %}" class="px-3 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-gray-600 text-xs font-semibold hover:bg-orange-50 no-underline">Clear</a>
             {% endif %}
             <button type="submit" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm border-0 transition">
@@ -264,14 +329,22 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-1.5 mb-3">
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              <span class="inline-flex items-center gap-1 text-[10px] bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2 py-0.5 font-semibold">{{ job.category|default:"Other" }}</span>
               <span class="inline-flex items-center gap-1 text-[11px] bg-orange-50 text-orange-800 border border-[#EFE4D8] rounded-full px-2.5 py-0.5 max-w-full truncate"><i class="bx bx-map shrink-0"></i> <span class="truncate">{{ job.location }}</span></span>
               <span class="inline-flex items-center gap-1 text-[11px] bg-amber-50 text-amber-800 border border-amber-200/70 rounded-full px-2.5 py-0.5"><i class="bx bx-time"></i> {{ job.job_type }}</span>
             </div>
+            {% if job.salary_range or job.experience_range %}
+            <p class="text-[11px] text-gray-600 truncate mb-2">
+              {% if job.salary_range %}<strong class="text-emerald-700">{{ job.salary_range }}</strong>{% endif %}
+              {% if job.salary_range and job.experience_range %} · {% endif %}
+              {% if job.experience_range %}{{ job.experience_range }}{% endif %}
+            </p>
+            {% endif %}
           </div>
 
           <div class="pt-3 border-t border-[#F3E9DE] flex items-center justify-between gap-2 text-xs">
-            <span class="text-gray-500 truncate">{{ job.poster.show_username }} · {{ job.applications.count }} Applied</span>
+            <span class="text-gray-500 truncate">{{ job.openings }} Opening{{ job.openings|pluralize }} · {{ job.applications.count }} Applied</span>
             <span class="font-bold text-orange-600 group-hover:translate-x-0.5 transition shrink-0">Apply &rarr;</span>
           </div>
         </a>

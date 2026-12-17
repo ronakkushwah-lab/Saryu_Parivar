@@ -117,9 +117,9 @@ class JobQuestionInline(admin.TabularInline):
 
 @admin.register(models.JobVacancy)
 class JobVacancyAdmin(ClientAdminMixin, admin.ModelAdmin):
-    list_display = ('role', 'organisation', 'location', 'job_type_badge', 'poster', 'applications_count', 'status_badge', 'created_at')
-    list_filter = ('is_open', 'job_type')
-    search_fields = ('role', 'location', 'organisation')
+    list_display = ('role', 'category', 'openings', 'organisation', 'location', 'job_type_badge', 'salary_range', 'poster', 'applications_count', 'status_badge', 'created_at')
+    list_filter = ('is_open', 'job_type', 'category')
+    search_fields = ('role', 'location', 'organisation', 'category')
     inlines = [JobQuestionInline]
 
     @admin.display(description='Job Type')

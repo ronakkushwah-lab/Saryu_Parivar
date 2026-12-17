@@ -148,13 +148,31 @@ class JobVacancy(DateFields):
         ('Contract', 'Contract'),
         ('Work from home', 'Work from home'),
     ]
+    CATEGORY_CHOICES = [
+        ('Office & Admin', 'Office & Admin'),
+        ('Home & Care', 'Home & Care'),
+        ('Retail & Delivery', 'Retail & Delivery'),
+        ('Skilled Trades', 'Skilled Trades'),
+        ('Education', 'Education'),
+        ('Medical & Health', 'Medical & Health'),
+        ('IT & Digital', 'IT & Digital'),
+        ('Accounting & Finance', 'Accounting & Finance'),
+        ('Religious & Trust', 'Religious & Trust'),
+        ('Other', 'Other'),
+    ]
 
     poster = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='job_vacancies')
     role = models.CharField(max_length=200)
+    category = models.CharField(max_length=60, choices=CATEGORY_CHOICES, default='Other')
+    openings = models.PositiveIntegerField(default=1)
     organisation = models.CharField(max_length=200, blank=True)
     location = models.CharField(max_length=200)
     job_type = models.CharField(max_length=30, choices=JOB_TYPES, default='Full time')
     description = models.TextField()
+    key_responsibilities = models.TextField(blank=True)
+    experience_range = models.CharField(max_length=100, blank=True)
+    salary_range = models.CharField(max_length=100, blank=True)
+    perks_benefits = models.TextField(blank=True)
     is_open = models.BooleanField(default=True)
 
     class Meta:

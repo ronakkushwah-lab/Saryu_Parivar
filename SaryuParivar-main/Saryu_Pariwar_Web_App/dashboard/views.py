@@ -460,21 +460,25 @@ def jobs_view(request):
     q = (request.GET.get('q') or '').strip()
     job_type = (request.GET.get('job_type') or '').strip()
     location = (request.GET.get('location') or '').strip()
+    category = (request.GET.get('category') or '').strip()
     page = request.GET.get('page', 1)
 
     open_jobs_base = JobVacancy.objects.filter(is_open=True).select_related('poster').order_by('-id')
     job_types = list(open_jobs_base.exclude(job_type='').values_list('job_type', flat=True).distinct().order_by('job_type'))
     locations = list(open_jobs_base.exclude(location='').values_list('location', flat=True).distinct().order_by('location'))
+    categories = [c[0] for c in JobVacancy.CATEGORY_CHOICES]
 
     jobs_qs = open_jobs_base
     if q:
         jobs_qs = jobs_qs.filter(
-            Q(role__icontains=q) | Q(organisation__icontains=q) | Q(location__icontains=q)
+            Q(role__icontains=q) | Q(organisation__icontains=q) | Q(location__icontains=q) | Q(category__icontains=q)
         )
     if job_type:
         jobs_qs = jobs_qs.filter(job_type=job_type)
     if location:
         jobs_qs = jobs_qs.filter(location=location)
+    if category:
+        jobs_qs = jobs_qs.filter(category=category)
 
     paginator = Paginator(jobs_qs, 12)
     try:
@@ -494,9 +498,11 @@ def jobs_view(request):
         'ellipsis_token': paginator.ELLIPSIS,
         'job_types': job_types,
         'locations': locations,
+        'categories': categories,
         'search_query': q,
         'selected_job_type': job_type,
         'selected_location': location,
+        'selected_category': category,
         'my_jobs': JobVacancy.objects.filter(poster=request.user).select_related('poster').order_by('-id'),
     })
     return render(request, 'jobs.html', context)
@@ -508,10 +514,20 @@ def job_create(request):
         return bounced
     context = _member_context(request)
     context['mode'] = 'create'
+    context['categories'] = [c[0] for c in JobVacancy.CATEGORY_CHOICES]
     if request.method == 'POST':
         role = request.POST.get('role', '').strip()
+        category = request.POST.get('category', 'Other').strip()
+        try:
+            openings = max(1, int(request.POST.get('openings') or 1))
+        except (TypeError, ValueError):
+            openings = 1
         location = request.POST.get('location', '').strip()
         description = request.POST.get('description', '').strip()
+        key_responsibilities = request.POST.get('key_responsibilities', '').strip()
+        experience_range = request.POST.get('experience_range', '').strip()
+        salary_range = request.POST.get('salary_range', '').strip()
+        perks_benefits = request.POST.get('perks_benefits', '').strip()
         organisation = request.POST.get('organisation', '').strip()
         job_type = request.POST.get('job_type', 'Full time')
         labels = request.POST.getlist('question_label')
@@ -519,15 +535,21 @@ def job_create(request):
         choices = request.POST.getlist('question_choices')
         required_flags = request.POST.getlist('question_required')
         if not role or not location or not description:
-            context['error'] = 'Role, location, and description are required.'
+            context['error'] = 'Title, location, and role summary are required.'
             return render(request, 'jobs.html', context)
         vacancy = JobVacancy.objects.create(
             poster=request.user,
             role=role,
+            category=category if category in dict(JobVacancy.CATEGORY_CHOICES) else 'Other',
+            openings=openings,
             organisation=organisation,
             location=location,
             job_type=job_type if job_type in dict(JobVacancy.JOB_TYPES) else 'Full time',
             description=description,
+            key_responsibilities=key_responsibilities,
+            experience_range=experience_range,
+            salary_range=salary_range,
+            perks_benefits=perks_benefits,
         )
         for index, label in enumerate(labels):
             label = label.strip()
