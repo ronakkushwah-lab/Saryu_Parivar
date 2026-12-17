@@ -56,9 +56,16 @@ class ProfileCompletionForm(RegistrationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['phone_number'].widget.attrs['readonly'] = True
+        self.fields['profile_pic'].required = True
 
     def clean_phone_number(self):
         return self.instance.phone_number
+
+    def clean_profile_pic(self):
+        pic = self.cleaned_data.get('profile_pic')
+        if not pic and not (self.instance and self.instance.profile_pic):
+            raise forms.ValidationError('Profile photo is required to complete your registration.')
+        return pic
 
 
 class AccountEditForm(ProfileCompletionForm):
@@ -67,6 +74,9 @@ class AccountEditForm(ProfileCompletionForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['profile_pic'].required = False
+
+    def clean_profile_pic(self):
+        return self.cleaned_data.get('profile_pic') or (self.instance.profile_pic if self.instance else None)
 
 
 class PasswordLoginForm(forms.Form):

@@ -182,6 +182,21 @@ class AdministrationWebTests(TestCase):
         resp = self.client.get('/app-version/')
         self.assertEqual(resp.status_code, 200)
 
+        # Submitting without profile_pic must fail and keep is_profile_complete=False
+        no_pic_resp = self.client.post('/complete-profile/', {
+            'first_name': 'Amit',
+            'last_name': 'Shukla',
+            'father_name': 'Ramesh Shukla',
+            'native_village': 'Rampur',
+            'district': 'Indore',
+            'tehsil': 'Indore',
+            'current_address': 'Vijay Nagar, Indore',
+            'phone_number': '9123456789',
+        })
+        self.assertEqual(no_pic_resp.status_code, 200)
+        self.first_time_user.refresh_from_db()
+        self.assertFalse(self.first_time_user.is_profile_complete)
+
         # Complete profile -> unlocks /dashboard/
         resp = self.client.post('/complete-profile/', {
             'first_name': 'Amit',

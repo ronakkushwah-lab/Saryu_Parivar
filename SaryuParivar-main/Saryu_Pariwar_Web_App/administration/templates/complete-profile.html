@@ -10,108 +10,222 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=1">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=7">
+  <link href='https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css' rel='stylesheet'>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="{% static 'js/brand-theme.js' %}?v=1"></script>
+  <script src="{% static 'js/brand-theme.js' %}?v=2"></script>
   <style>
     .poppins { font-family: 'Poppins', sans-serif; }
     .montserrat { font-family: 'Montserrat', sans-serif; }
+    .cp-input {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      background: #FFFFFF;
+      border: 1px solid #EFE4D8;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      color: #1E293B;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .cp-input:focus {
+      border-color: #EA6A1A;
+      box-shadow: 0 0 0 3px rgba(234, 106, 26, 0.14);
+    }
+    .cp-input[readonly] {
+      background: #F8F4F0;
+      color: #64748B;
+    }
+    .cp-label {
+      display: block;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 0.3rem;
+    }
   </style>
 </head>
 <body class="bg-brand-surface">
-  <section class="logo-banner bg-brand-card border-b border-brand">
-    <div class="container m-auto">
-      <div class="grid grid-cols-2 items-center py-3">
-        <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-36" alt="Saryu Parivar">
-        <div class="text-end flex items-center justify-end gap-2">
+  <section class="logo-banner bg-[#FFFDF9] border-b border-[#EFE4D8]">
+    <div class="container m-auto px-3">
+      <div class="flex items-center justify-between py-3">
+        <img src="{% static 'images/saryu-parivar-logo.png' %}" class="logo w-28 sm:w-36" alt="Saryu Parivar">
+        <div class="flex items-center gap-2">
           {% include 'includes/lang_toggle.html' %}
-          <a href="{% url 'logout_user' %}" class="border border-brand-primary py-2.5 px-5 rounded-3xl text-brand poppins">Logout</a>
+          <a href="{% url 'logout_user' %}" class="border border-red-200 bg-red-50 py-2 px-4 rounded-full text-red-600 text-xs font-semibold poppins no-underline">Logout</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="py-10">
-    <div class="container m-auto max-w-4xl bg-white rounded-3xl p-4 sm:p-8">
-      <h1 class="text-4xl font-medium montserrat text-center mb-2">Complete your profile</h1>
-      <p class="text-center poppins mb-6">
-        {% if referrer_name %}
-          You were referred by <strong>{{ referrer_name }}</strong>.
-        {% endif %}
-        Your name and mobile number are already saved. Fill in the rest of the registration details.
-      </p>
+  <section class="py-6 sm:py-10 px-3">
+    <div class="container m-auto max-w-4xl bg-[#FFFDF9] border border-[#EFE4D8] shadow-sm rounded-3xl p-5 sm:p-8">
+      <div class="text-center mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200 mb-2">
+          <i class="bx bxs-user-check"></i> Member Onboarding
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold montserrat text-gray-900 mb-1">Complete Your Profile</h1>
+        <p class="poppins text-xs sm:text-sm text-gray-500 mb-0">
+          {% if referrer_name %}
+            Referred by <strong class="text-orange-700">{{ referrer_name }}</strong>.
+          {% endif %}
+          Fill in your details and upload a profile photo to activate your account.
+        </p>
+      </div>
+
       {% if form.errors %}
-        <div class="mx-3 mb-4 p-3 border border-red-300 text-red-700 poppins">
+        <div class="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 poppins">
           {{ form.errors }}
         </div>
       {% endif %}
-      <form method="POST" action="{% url 'complete_profile' %}" enctype="multipart/form-data">
+
+      <form method="POST" action="{% url 'complete_profile' %}" enctype="multipart/form-data" id="complete-profile-form">
         {% csrf_token %}
-        <div class="block sm:flex">
-          <div class="mx-3 mb-3 w-full sm:w-1/2">
-            <label for="first_name" class="poppins">नाम (स्पष्ट अक्षरों में)</label>
-            <input type="text" name="first_name" id="first-name" value="{{ form.first_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="First Name" required />
+
+        <!-- Mandatory Profile Photo Card (Camera OR Gallery) -->
+        <div class="p-4 rounded-2xl bg-white border border-[#EFE4D8] mb-5 flex flex-col sm:flex-row items-center gap-4">
+          <div id="photo-preview-box" class="w-24 h-24 rounded-full overflow-hidden bg-orange-50 border-2 border-[#EFE4D8] flex items-center justify-center shrink-0">
+            <i class="bx bxs-user text-4xl text-orange-300" id="photo-placeholder-icon"></i>
+            <img id="photo-preview-img" src="" alt="Preview" class="w-full h-full object-cover hidden">
           </div>
-          <div class="mx-3 mb-3 w-full sm:w-1/2">
-            <label for="last_name" class="poppins">उपनाम (स्पष्ट अक्षरों में)</label>
-            <input type="text" name="last_name" id="last-name" value="{{ form.last_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Last Name" required />
-          </div>
-        </div>
-        <div class="block sm:flex">
-          <div class="mx-3 mb-3 w-full sm:w-1/2">
-            <label for="father_name" class="poppins">पिता का नाम</label>
-            <input type="text" name="father_name" id="father-name" value="{{ form.father_name.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Father's Name" required />
-          </div>
-        </div>
-        <div class="block sm:flex">
-          <div class="mx-3 mb-3 w-full w-2/6">
-            <label for="native_village" class="poppins">मूल निवासी गाँव</label>
-            <input type="text" name="native_village" id="native-village" value="{{ form.native_village.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Native Village" required />
-          </div>
-          <div class="mx-3 mb-3 w-full w-2/6">
-            <label for="district" class="poppins">जिला</label>
-            <input type="text" name="district" id="dist" value="{{ form.district.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Dist." required />
-          </div>
-          <div class="mx-3 mb-3 w-full w-2/6">
-            <label for="tehsil" class="poppins">तहसील</label>
-            <input type="text" name="tehsil" id="tehsil" value="{{ form.tehsil.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Tehsil" required />
+          <div class="flex-1 text-center sm:text-left">
+            <div class="text-sm font-bold text-gray-900 montserrat mb-0.5">
+              Profile Photo <span class="text-red-600">*</span>
+            </div>
+            <p class="text-xs text-gray-500 poppins mb-3">
+              Required to complete registration. Take a selfie now or choose a photo from your gallery.
+            </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <button type="button" onclick="document.getElementById('camera-pic-input').click()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold border-0 shadow-sm">
+                <i class="bx bxs-camera text-base"></i> Take Photo
+              </button>
+              <button type="button" onclick="document.getElementById('upload-pic').click()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#EFE4D8] hover:bg-orange-50 text-gray-700 text-xs font-bold">
+                <i class="bx bxs-image-add text-base text-orange-600"></i> Upload from Gallery
+              </button>
+            </div>
+            <p id="photo-file-name" class="text-[11px] text-emerald-700 font-semibold mt-2 mb-0 hidden"></p>
+            <input type="file" name="profile_pic" id="upload-pic" accept="image/*" class="sr-only" required />
+            <input type="file" id="camera-pic-input" accept="image/*" capture="user" class="sr-only" />
           </div>
         </div>
-        <div class="block sm:flex">
-          <div class="mx-3 mb-3 w-full w-1/2">
-            <label for="current_address" class="poppins">वर्तमान पता</label>
-            <input type="text" name="current_address" id="current-address" value="{{ form.current_address.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Current Address" required />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="first-name" class="cp-label">First Name <span class="text-red-500">*</span></label>
+            <input type="text" name="first_name" id="first-name" value="{{ form.first_name.value|default_if_none:'' }}" class="cp-input" placeholder="First Name" required />
           </div>
-          <div class="mx-3 mb-3 w-full w-1/2">
-            <label for="phone_number" class="poppins">फोन</label>
-            <input type="text" name="phone_number" id="phone-number" value="{{ form.phone_number.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Phone Number" minlength="10" maxlength="10" pattern="\d{10}" readonly required />
+          <div>
+            <label for="last-name" class="cp-label">Last Name / Surname <span class="text-red-500">*</span></label>
+            <input type="text" name="last_name" id="last-name" value="{{ form.last_name.value|default_if_none:'' }}" class="cp-input" placeholder="Last Name" required />
           </div>
-        </div>
-        <div class="block sm:flex">
-          <div class="mx-3 mb-3 w-full w-1/2">
-            <label for="email" class="poppins">ईमेल</label>
-            <input type="email" name="email" id="email" value="{{ form.email.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="name@example.com" />
-            {% if form.email.errors %}<p class="text-sm text-red-600">{{ form.email.errors|striptags }}</p>{% endif %}
-          </div>
-          <div class="mx-3 mb-3 w-full w-1/2">
-            <label for="business_address" class="poppins">व्यवसाय का पता</label>
-            <input type="text" name="business_address" id="business-address" value="{{ form.business_address.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="Business Address"/>
-          </div>
-          <div class="mx-3 mb-3 w-full w-1/2">
-            <label for="business_phone_number" class="poppins">व्यवसाय फोन</label>
-            <input type="text" name="business_phone_number" id="business-phone-number" value="{{ form.business_phone_number.value|default_if_none:'' }}" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" placeholder="10-digit Business Phone" minlength="10" maxlength="10" pattern="\d{10}"/>
+          <div class="sm:col-span-2">
+            <label for="father-name" class="cp-label">Father's Name <span class="text-red-500">*</span></label>
+            <input type="text" name="father_name" id="father-name" value="{{ form.father_name.value|default_if_none:'' }}" class="cp-input" placeholder="Father's Name" required />
           </div>
         </div>
-        <div class="block">
-          <div class="mx-3 mb-3 w-full">
-            <label for="profile_pic" class="poppins">Upload Picture Here</label>
-            <input type="file" name="profile_pic" id="upload-pic" class="w-full p-1.5 bg-transparent border-b-[1px] border-[#000] poppins focus-visible:outline-0" required />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label for="native-village" class="cp-label">Native Village <span class="text-red-500">*</span></label>
+            <input type="text" name="native_village" id="native-village" value="{{ form.native_village.value|default_if_none:'' }}" class="cp-input" placeholder="Native Village" required />
+          </div>
+          <div>
+            <label for="dist" class="cp-label">District <span class="text-red-500">*</span></label>
+            <input type="text" name="district" id="dist" value="{{ form.district.value|default_if_none:'' }}" class="cp-input" placeholder="District" required />
+          </div>
+          <div>
+            <label for="tehsil" class="cp-label">Tehsil <span class="text-red-500">*</span></label>
+            <input type="text" name="tehsil" id="tehsil" value="{{ form.tehsil.value|default_if_none:'' }}" class="cp-input" placeholder="Tehsil" required />
           </div>
         </div>
-        <button type="submit" class="block bg-black text-[#fff] mb-3 hover:bg-white hover:text-black py-2.5 px-10 border-solid border-[1px] border-black rounded-3xl focus:outline-none focus:shadow-outline poppins m-auto">Submit</button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="current-address" class="cp-label">Current Address <span class="text-red-500">*</span></label>
+            <input type="text" name="current_address" id="current-address" value="{{ form.current_address.value|default_if_none:'' }}" class="cp-input" placeholder="Current Address" required />
+          </div>
+          <div>
+            <label for="phone-number" class="cp-label">Mobile Number</label>
+            <input type="text" name="phone_number" id="phone-number" value="{{ form.phone_number.value|default_if_none:'' }}" class="cp-input" placeholder="Phone Number" minlength="10" maxlength="10" pattern="\d{10}" readonly required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div>
+            <label for="email" class="cp-label">Email (optional)</label>
+            <input type="email" name="email" id="email" value="{{ form.email.value|default_if_none:'' }}" class="cp-input" placeholder="name@example.com" />
+            {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="business-address" class="cp-label">Business Address (optional)</label>
+            <input type="text" name="business_address" id="business-address" value="{{ form.business_address.value|default_if_none:'' }}" class="cp-input" placeholder="Business Address" />
+          </div>
+          <div>
+            <label for="business-phone-number" class="cp-label">Business Phone (optional)</label>
+            <input type="text" name="business_phone_number" id="business-phone-number" value="{{ form.business_phone_number.value|default_if_none:'' }}" class="cp-input" placeholder="10-digit Business Phone" minlength="10" maxlength="10" pattern="\d{10}" />
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-full text-white font-bold text-sm poppins shadow-md border-0" style="background: linear-gradient(135deg, #F07B2E 0%, #EA6A1A 60%, #C8520E 100%);">
+            <i class="bx bx-check-circle me-1"></i> Complete Profile
+          </button>
+        </div>
       </form>
     </div>
   </section>
+
+  <script>
+    (function () {
+      var galleryInput = document.getElementById('upload-pic');
+      var cameraInput = document.getElementById('camera-pic-input');
+      var previewImg = document.getElementById('photo-preview-img');
+      var placeholderIcon = document.getElementById('photo-placeholder-icon');
+      var fileNameEl = document.getElementById('photo-file-name');
+      var form = document.getElementById('complete-profile-form');
+
+      function showPreview(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          previewImg.src = e.target.result;
+          previewImg.classList.remove('hidden');
+          placeholderIcon.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+        fileNameEl.textContent = 'Selected: ' + file.name;
+        fileNameEl.classList.remove('hidden');
+      }
+
+      if (galleryInput) {
+        galleryInput.addEventListener('change', function () {
+          if (this.files && this.files[0]) showPreview(this.files[0]);
+        });
+      }
+      if (cameraInput) {
+        cameraInput.addEventListener('change', function () {
+          if (this.files && this.files[0]) {
+            try {
+              var dt = new DataTransfer();
+              dt.items.add(this.files[0]);
+              galleryInput.files = dt.files;
+            } catch (e) {}
+            showPreview(this.files[0]);
+          }
+        });
+      }
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          if (!galleryInput.files || !galleryInput.files.length) {
+            e.preventDefault();
+            alert('Please take a photo or upload a profile picture from your gallery to complete your profile.');
+          }
+        });
+      }
+    })();
+  </script>
   <script src="{% static 'js/i18n.js' %}?v=2"></script>
 </body>
 </html>
