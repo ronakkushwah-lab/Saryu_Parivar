@@ -469,10 +469,12 @@ footer p {
     .sp-mobile-backdrop {
         display: none !important;
     }
-    html, body {
-        overflow-x: hidden;
-        max-width: 100%;
+    html {
         -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        overflow-x: clip;
+        max-width: 100%;
     }
     .wrapper .page_wrapper,
     .wrapper.active .page_wrapper {

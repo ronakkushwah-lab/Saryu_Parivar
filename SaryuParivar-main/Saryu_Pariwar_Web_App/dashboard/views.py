@@ -134,7 +134,7 @@ def all_profiles(request):
         if request.POST.get('count_only') == '1':
             return JsonResponse({'total_profiles': profile_objs.count()})
 
-        profile_objs = profile_objs.order_by('created_at')
+        profile_objs = profile_objs.order_by('-created_at')
         paginator = Paginator(profile_objs, 12)
 
         try:
@@ -206,7 +206,7 @@ def all_profiles(request):
             age_min = max(18, age_min - 2)
             age_max = age_max + 10
 
-        profile_objs = models.CandidateProfile.objects.all().order_by('created_at')
+        profile_objs = models.CandidateProfile.objects.all().order_by('-created_at')
         paginator = Paginator(profile_objs, 12)
 
         try:
