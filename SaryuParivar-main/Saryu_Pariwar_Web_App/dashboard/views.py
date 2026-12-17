@@ -220,6 +220,7 @@ def all_profiles(request):
             'username': request.user.show_username(),
             'user_avatar': user_avatar,
             'active_tab': 'matrimonial',
+            'has_candidate_profile': models.CandidateProfile.objects.filter(user=request.user).exists(),
             'genders': genders,
             'ages': ages,
             'age_min': age_min,

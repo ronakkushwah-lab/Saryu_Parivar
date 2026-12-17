@@ -236,29 +236,9 @@
               <h1 class="text-2xl md:text-[1.65rem] font-bold montserrat tracking-tight mb-1.5">
                 Hello, {{ username }} ji!
               </h1>
-              <p class="text-orange-50/90 text-sm max-w-2xl leading-relaxed mb-0">
+              <p class="text-orange-50/90 text-sm max-w-3xl leading-relaxed mb-0">
                 Welcome to Saryu Parivar — connect with community members, explore matrimonial profiles, read Samaj Patrika, and discover opportunities.
               </p>
-            </div>
-
-            <!-- Biodata Status Card -->
-            <div class="bg-white/15 backdrop-blur-md border border-white/25 px-4 py-3.5 rounded-2xl flex flex-col items-start md:items-end justify-center shrink-0">
-              <span class="text-[11px] text-orange-100 uppercase tracking-wider font-semibold">Matrimonial Status</span>
-              {% if has_candidate_profile %}
-                <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-sm">
-                  <i class="bx bx-check-circle"></i> Profile Active
-                </span>
-                <a href="{% url 'profile' %}" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 bg-white text-orange-700 rounded-xl text-xs font-bold shadow-sm hover:bg-orange-50 transition">
-                  <i class="bx bx-edit"></i> Edit Biodata
-                </a>
-              {% else %}
-                <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-300 text-gray-900 shadow-sm">
-                  <i class="bx bx-info-circle"></i> Incomplete
-                </span>
-                <a href="{% url 'profile' %}" class="mt-2 inline-flex items-center gap-1 px-3 py-1.5 bg-white text-orange-700 rounded-xl text-xs font-bold shadow-sm hover:bg-orange-50 transition">
-                  <i class="bx bx-plus"></i> Create Biodata
-                </a>
-              {% endif %}
             </div>
           </div>
         </div>
