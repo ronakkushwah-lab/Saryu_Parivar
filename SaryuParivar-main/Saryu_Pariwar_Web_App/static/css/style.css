@@ -466,15 +466,38 @@ footer p {
 @media (max-width: 991px) {
     #mobile-toggle.floating-menu-btn {
         display: inline-flex !important;
+        top: calc(10px + env(safe-area-inset-top, 0px));
     }
-    body { overflow-x: hidden; }
+    html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
     .wrapper .sidebar_wrapper {
         transform: translateX(-110%);
-        width: 260px;
+        width: 270px;
+        z-index: 90;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .wrapper.nav-open .sidebar_wrapper {
         transform: translateX(0);
-        width: 260px;
+        width: 270px;
+        box-shadow: 12px 0 36px rgba(15, 23, 42, 0.22);
+    }
+    .sp-mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 85;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+    }
+    .wrapper.nav-open .sp-mobile-backdrop {
+        opacity: 1;
+        pointer-events: auto;
     }
     .wrapper .page_wrapper,
     .wrapper.active .page_wrapper {
@@ -490,13 +513,14 @@ footer p {
     footer,
     .wrapper.active footer {
         margin-left: 0;
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     }
     .page_wrapper .page-content {
-        padding: 3.75rem 0.75rem 1rem;
+        padding: calc(3.6rem + env(safe-area-inset-top, 0px)) 0.75rem calc(5.2rem + env(safe-area-inset-bottom, 0px));
     }
     .events, .gallery, .testimonials {
-        padding-top: 40px !important;
-        padding-bottom: 40px !important;
+        padding-top: 36px !important;
+        padding-bottom: 36px !important;
     }
     .home-hero-strip {
         padding: 0.75rem 0 1rem;
@@ -505,5 +529,51 @@ footer p {
         height: 180px;
         padding: 5px;
         border-radius: 12px;
+    }
+}
+
+/* Native APK / Mobile Bottom Tab Bar */
+.sp-bottom-nav {
+    display: none;
+}
+@media (max-width: 991px) {
+    .sp-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 75;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        background: rgba(255, 253, 249, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid #EFE4D8;
+        box-shadow: 0 -6px 20px rgba(30, 36, 43, 0.08);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .sp-bottom-nav__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 2px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        color: #64748B;
+        text-decoration: none !important;
+        border: 0;
+        background: transparent;
+        border-radius: 10px;
+        transition: color 0.16s ease, background 0.16s ease;
+    }
+    .sp-bottom-nav__item i {
+        font-size: 20px;
+        line-height: 1;
+    }
+    .sp-bottom-nav__item.is-active {
+        color: #D9530F;
+        background: #FFF1E6;
     }
 }

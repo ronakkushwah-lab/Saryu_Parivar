@@ -160,3 +160,45 @@ $(document).on("click", function (event) {
         $("#collapsed-submenu").remove();
     }
 });
+
+/* Mobile / APK Bottom Navigation Bar + Drawer Backdrop */
+$(function () {
+    var wrapper = document.querySelector(".wrapper");
+    var sidebar = document.querySelector(".sidebar_wrapper");
+    if (!wrapper || !sidebar) return;
+
+    if (!document.querySelector(".sp-mobile-backdrop")) {
+        var backdrop = document.createElement("div");
+        backdrop.className = "sp-mobile-backdrop";
+        backdrop.addEventListener("click", function () {
+            wrapper.classList.remove("nav-open");
+        });
+        wrapper.appendChild(backdrop);
+    }
+
+    if (!document.querySelector(".sp-bottom-nav")) {
+        var path = window.location.pathname;
+        var isHome = path === "/dashboard/" || path === "/dashboard/home/";
+        var isMatrimonial = path.indexOf("/dashboard/matrimonial") === 0 || path.indexOf("/dashboard/my_profile") === 0;
+        var isNewspaper = path.indexOf("/dashboard/newspaper") === 0;
+        var isDirectory = path.indexOf("/dashboard/directory") === 0;
+
+        var nav = document.createElement("nav");
+        nav.className = "sp-bottom-nav";
+        nav.setAttribute("aria-label", "Mobile navigation");
+        nav.innerHTML =
+            '<a href="/dashboard/" class="sp-bottom-nav__item ' + (isHome ? 'is-active' : '') + '"><i class="bx bxs-home-circle"></i><span>Home</span></a>' +
+            '<a href="/dashboard/matrimonial/" class="sp-bottom-nav__item ' + (isMatrimonial ? 'is-active' : '') + '"><i class="bx bxs-heart"></i><span>Matrimonial</span></a>' +
+            '<a href="/dashboard/newspaper/" class="sp-bottom-nav__item ' + (isNewspaper ? 'is-active' : '') + '"><i class="bx bxs-news"></i><span>Paper</span></a>' +
+            '<a href="/dashboard/directory/" class="sp-bottom-nav__item ' + (isDirectory ? 'is-active' : '') + '"><i class="bx bxs-contact"></i><span>Directory</span></a>' +
+            '<button type="button" class="sp-bottom-nav__item" id="sp-bottom-more"><i class="bx bx-menu"></i><span>Menu</span></button>';
+        document.body.appendChild(nav);
+
+        var moreBtn = document.getElementById("sp-bottom-more");
+        if (moreBtn) {
+            moreBtn.addEventListener("click", function () {
+                wrapper.classList.toggle("nav-open");
+            });
+        }
+    }
+});
