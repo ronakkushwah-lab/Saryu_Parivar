@@ -332,37 +332,37 @@
       {% endfor %}
 
       {% else %}
-      <!-- Sleek Header Banner -->
-      <div class="rounded-3xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white p-5 md:p-6 mb-6 shadow-md flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 bg-white/20 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider">
-            Saryu Parivar • {{ total_jobs }} Open Role{{ total_jobs|pluralize }}
-          </span>
-          <h1 class="text-xl md:text-2xl font-bold mt-2 mb-1">Samaj Employment Portal</h1>
-          <p class="text-xs md:text-sm text-orange-50 mb-0">Explore open roles shared by community members or post a vacancy for your organization.</p>
+      <!-- Sleek Compact Header -->
+      <div class="bg-white border border-[#EFE4D8] rounded-2xl p-4 md:p-5 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-2xl shadow-sm shrink-0" style="background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%);">
+            <i class="bx bxs-briefcase-alt-2"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg md:text-2xl font-bold text-gray-900 mb-0">Samaj Employment Portal</h1>
+              <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {{ total_jobs }} Open Role{{ total_jobs|pluralize }}
+              </span>
+            </div>
+            <p class="text-xs md:text-sm text-gray-500 mt-0.5 mb-0">Verified opportunities across Saryu Parivar — from office &amp; IT roles to household &amp; skilled trades.</p>
+          </div>
         </div>
-        <a href="{% url 'job_create' %}" class="px-4 py-2.5 rounded-xl bg-white text-orange-700 text-xs md:text-sm font-bold shadow-sm hover:bg-orange-50 transition no-underline shrink-0">
-          <i class="bx bx-plus-circle me-1"></i> Post a Job
+        <a href="{% url 'job_create' %}" class="px-4 py-2.5 rounded-xl text-white text-xs md:text-sm font-bold shadow-sm hover:opacity-95 transition no-underline shrink-0 inline-flex items-center gap-1.5" style="background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%);">
+          <i class="bx bx-plus-circle text-base"></i> Post a Job
         </a>
       </div>
 
-      <!-- Search & Filter Bar (scales cleanly for 100+ jobs) -->
-      <div class="bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-4 shadow-sm mb-6">
-        <form method="GET" action="{% url 'jobs' %}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div class="md:col-span-4 relative">
+      <!-- Search, Filters & Quick Category Chips -->
+      <div class="bg-white border border-[#EFE4D8] rounded-2xl p-4 shadow-sm mb-6 space-y-3.5">
+        <form method="GET" action="{% url 'jobs' %}" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+          <div class="md:col-span-5 relative">
             <i class="bx bx-search absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-400"></i>
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search role, company, or location..." class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search job title, company, or city..." class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
           </div>
-          <div class="md:col-span-2">
-            <select name="category" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
-              <option value="">All Categories</option>
-              {% for cat in categories %}
-                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="md:col-span-2">
-            <select name="job_type" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
+          <div class="md:col-span-3">
+            <select name="job_type" class="w-full py-2.5 px-3 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
               <option value="">All Work Types</option>
               {% for jt in job_types %}
                 <option value="{{ jt }}" {% if selected_job_type == jt %}selected{% endif %}>{{ jt }}</option>
@@ -370,7 +370,7 @@
             </select>
           </div>
           <div class="md:col-span-2">
-            <select name="location" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
+            <select name="location" class="w-full py-2.5 px-3 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs md:text-sm text-gray-700 focus:outline-none focus:border-orange-500">
               <option value="">All Locations</option>
               {% for loc in locations %}
                 <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
@@ -379,54 +379,95 @@
           </div>
           <div class="md:col-span-2 flex gap-2 justify-end">
             {% if search_query or selected_job_type or selected_location or selected_category %}
-              <a href="{% url 'jobs' %}" class="px-3 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-gray-600 text-xs font-semibold hover:bg-orange-50 no-underline">Clear</a>
+              <a href="{% url 'jobs' %}" class="px-3 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-gray-600 text-xs font-semibold hover:bg-orange-50 no-underline">Reset</a>
             {% endif %}
-            <button type="submit" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm border-0 transition">
+            <button type="submit" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shadow-sm border-0 transition">
               Search
             </button>
           </div>
         </form>
+
+        <!-- Quick Category Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-[#F5ECE2]">
+          <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if selected_job_type %}job_type={{ selected_job_type }}&{% endif %}{% if selected_location %}location={{ selected_location }}{% endif %}"
+             class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold no-underline transition {% if not selected_category %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFF8F2] text-gray-600 border border-[#EFE4D8] hover:border-orange-300 hover:text-orange-700{% endif %}">
+            All Categories
+          </a>
+          {% for cat in categories %}
+          <a href="?category={{ cat|urlencode }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}"
+             class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold no-underline transition {% if selected_category == cat %}bg-orange-600 text-white shadow-sm{% else %}bg-[#FFF8F2] text-gray-600 border border-[#EFE4D8] hover:border-orange-300 hover:text-orange-700{% endif %}">
+            {{ cat }}
+          </a>
+          {% endfor %}
+        </div>
       </div>
 
-      <!-- Uniform Jobs Grid (12 per page, never stretches on long titles) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <!-- Spacious 2-Column Job Cards (Full Titles, Clear Hierarchy) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         {% for job in jobs %}
-        <a href="{% url 'job_detail' job.id %}" class="group bg-[#FFFDF9] border border-[#EFE4D8] rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-orange-300 hover:-translate-y-0.5 transition flex flex-col justify-between no-underline">
+        <a href="{% url 'job_detail' job.id %}" class="group bg-white border border-[#EFE4D8] rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-orange-300 transition flex flex-col justify-between no-underline">
           <div>
-            <div class="flex items-start gap-3 mb-3">
-              <div class="w-11 h-11 rounded-xl bg-orange-50 border border-[#EFE4D8] text-orange-600 flex items-center justify-center text-xl shrink-0">
-                <i class="bx bxs-briefcase"></i>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-start justify-between gap-2">
-                  <h2 class="text-base font-bold text-gray-900 group-hover:text-orange-700 truncate mb-0">{{ job.role }}</h2>
-                  <span class="text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">Open</span>
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-orange-50 border border-[#EFE4D8] text-orange-600 flex items-center justify-center text-xl shrink-0 mt-0.5">
+                  <i class="bx bxs-briefcase"></i>
                 </div>
-                <p class="text-xs font-medium text-gray-600 truncate mt-0.5 mb-0">{{ job.organisation|default:"Community Organization" }}</p>
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-gray-900 group-hover:text-orange-700 leading-snug mb-0.5">{{ job.role }}</h2>
+                  <p class="text-xs font-medium text-gray-500 mb-0">{{ job.organisation|default:"Community Organization" }}</p>
+                </div>
               </div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Open
+              </span>
             </div>
 
-            <div class="flex flex-wrap gap-1.5 mb-2.5">
-              <span class="inline-flex items-center gap-1 text-[10px] bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2 py-0.5 font-semibold">{{ job.category|default:"Other" }}</span>
-              <span class="inline-flex items-center gap-1 text-[11px] bg-orange-50 text-orange-800 border border-[#EFE4D8] rounded-full px-2.5 py-0.5 max-w-full truncate"><i class="bx bx-map shrink-0"></i> <span class="truncate">{{ job.location }}</span></span>
-              <span class="inline-flex items-center gap-1 text-[11px] bg-amber-50 text-amber-800 border border-amber-200/70 rounded-full px-2.5 py-0.5"><i class="bx bx-time"></i> {{ job.job_type }}</span>
+            <!-- Key Metadata Badges -->
+            <div class="flex flex-wrap items-center gap-1.5 mb-3">
+              {% if job.salary_range %}
+              <span class="inline-flex items-center gap-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg px-2.5 py-1">
+                {{ job.salary_range }}
+              </span>
+              {% endif %}
+              {% if job.experience_range %}
+              <span class="inline-flex items-center gap-1 text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200 rounded-lg px-2.5 py-1">
+                <i class="bx bx-briefcase-alt text-gray-400"></i> {{ job.experience_range }}
+              </span>
+              {% endif %}
+              <span class="inline-flex items-center gap-1 text-xs font-medium bg-orange-50/70 text-orange-800 border border-[#EFE4D8] rounded-lg px-2.5 py-1">
+                <i class="bx bx-map text-orange-500"></i> {{ job.location }}
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium bg-amber-50/70 text-amber-800 border border-amber-200/70 rounded-lg px-2.5 py-1">
+                <i class="bx bx-time text-amber-600"></i> {{ job.job_type }}
+              </span>
+              <span class="inline-flex items-center text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200/80 rounded-lg px-2 py-1">
+                {{ job.category|default:"Other" }}
+              </span>
             </div>
-            {% if job.salary_range or job.experience_range %}
-            <p class="text-[11px] text-gray-600 truncate mb-2">
-              {% if job.salary_range %}<strong class="text-emerald-700">{{ job.salary_range }}</strong>{% endif %}
-              {% if job.salary_range and job.experience_range %} · {% endif %}
-              {% if job.experience_range %}{{ job.experience_range }}{% endif %}
+
+            <!-- Role Summary Snippet -->
+            {% if job.description %}
+            <p class="text-xs text-gray-600 leading-relaxed mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              {{ job.description }}
             </p>
             {% endif %}
           </div>
 
-          <div class="pt-3 border-t border-[#F3E9DE] flex items-center justify-between gap-2 text-xs">
-            <span class="text-gray-500 truncate">{{ job.openings }} Opening{{ job.openings|pluralize }} · {{ job.applications.count }} Applied</span>
-            <span class="font-bold text-orange-600 group-hover:translate-x-0.5 transition shrink-0">Apply &rarr;</span>
+          <!-- Card Footer -->
+          <div class="pt-3 border-t border-[#F5ECE2] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-xs text-gray-500">
+              <span><strong class="text-gray-800">{{ job.openings }}</strong> Opening{{ job.openings|pluralize }}</span>
+              <span class="text-gray-300">•</span>
+              <span>{{ job.applications.count }} Applied</span>
+            </div>
+            <span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-orange-50 text-orange-700 group-hover:bg-orange-600 group-hover:text-white text-xs font-bold border border-orange-200/70 transition shrink-0">
+              View &amp; Apply <i class="bx bx-right-arrow-alt text-sm"></i>
+            </span>
           </div>
         </a>
         {% empty %}
-        <div class="col-span-full text-center py-12 bg-[#FFFDF9] rounded-2xl border border-dashed border-[#EFE4D8] text-sm text-gray-500">
+        <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-[#EFE4D8] text-sm text-gray-500">
           <i class="bx bx-briefcase text-4xl text-gray-300 mb-2 block"></i>
           No open jobs match your search right now.
         </div>
@@ -440,7 +481,7 @@
         <nav aria-label="Jobs pagination">
           <ul class="inline-flex flex-wrap items-center justify-center gap-1.5 list-none p-0 m-0">
             {% if jobs.has_previous %}
-              <li><a href="?page={{ jobs.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline"><i class="bx bx-chevron-left"></i> Prev</a></li>
+              <li><a href="?page={{ jobs.previous_page_number }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline"><i class="bx bx-chevron-left"></i> Prev</a></li>
             {% else %}
               <li><span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300"><i class="bx bx-chevron-left"></i> Prev</span></li>
             {% endif %}
@@ -451,12 +492,12 @@
               {% elif jobs.number == page_num %}
                 <li><span class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl text-xs font-bold text-white shadow-sm" style="background: linear-gradient(135deg, #E86A17 0%, #D9530F 100%);">{{ page_num }}</span></li>
               {% else %}
-                <li><a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">{{ page_num }}</a></li>
+                <li><a href="?page={{ page_num }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">{{ page_num }}</a></li>
               {% endif %}
             {% endfor %}
 
             {% if jobs.has_next %}
-              <li><a href="?page={{ jobs.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">Next <i class="bx bx-chevron-right"></i></a></li>
+              <li><a href="?page={{ jobs.next_page_number }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 no-underline">Next <i class="bx bx-chevron-right"></i></a></li>
             {% else %}
               <li><span class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-300">Next <i class="bx bx-chevron-right"></i></span></li>
             {% endif %}
