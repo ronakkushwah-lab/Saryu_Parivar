@@ -213,17 +213,17 @@
       </div>
 
       {% if samaj_events %}
-        <div class="px-4 md:px-6 relative">
+        <div class="px-7 sm:px-10 relative">
           <div class="owl-carousel owl-theme events-slider">
             {% for samaj_event in samaj_events %}
-              <div class="sp-card p-4 flex items-center gap-4">
-                <div class="rounded-2xl text-white text-center px-3.5 py-2.5 shrink-0 min-w-[72px]" style="background: linear-gradient(135deg, #F07B2E, #C8520E);">
-                  <span class="block text-[11px] font-bold uppercase tracking-wider leading-none">{{ samaj_event.date_of_event|date:"M Y" }}</span>
-                  <span class="block text-2xl font-extrabold leading-tight mt-0.5">{{ samaj_event.date_of_event|date:"d" }}</span>
+              <div class="sp-card p-4 flex items-center gap-3.5">
+                <div class="rounded-2xl text-white text-center px-3 py-2.5 shrink-0 min-w-[68px]" style="background: linear-gradient(135deg, #F07B2E, #C8520E);">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider leading-none">{{ samaj_event.month_year }}</span>
+                  <span class="block text-2xl font-extrabold leading-tight mt-0.5">{{ samaj_event.day }}</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <h3 class="text-base md:text-lg font-bold text-gray-900 truncate mb-0.5">{{ samaj_event.title }}</h3>
-                  <p class="text-xs text-gray-500 truncate mb-0">{{ samaj_event.remarks|default:"All community members are warmly invited." }}</p>
+                  <h3 class="text-sm sm:text-base font-bold text-gray-900 leading-snug mb-1">{{ samaj_event.title }}</h3>
+                  <p class="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-0">{{ samaj_event.remarks|default:"All community members are warmly invited." }}</p>
                 </div>
               </div>
             {% endfor %}

@@ -47,7 +47,10 @@ def _public_home_context():
     samaj_events = [
         {
             'title': samaj_event.title,
-            'date_of_event': samaj_event.date_of_event.strftime('%d %b, %Y')
+            'date_of_event': samaj_event.date_of_event.strftime('%d %b, %Y'),
+            'day': samaj_event.date_of_event.strftime('%d'),
+            'month_year': samaj_event.date_of_event.strftime('%b %Y'),
+            'remarks': samaj_event.remarks or '',
         } for samaj_event in samaj_event_objs
     ]
     return {
