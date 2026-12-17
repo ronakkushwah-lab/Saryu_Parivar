@@ -583,6 +583,7 @@ def job_detail(request, vacancy_id):
         'vacancy': vacancy,
         'is_owner': vacancy.poster_id == request.user.id,
         'already_applied': JobApplication.objects.filter(vacancy=vacancy, applicant=request.user).exists(),
+        'notice_period_choices': JobApplication.NOTICE_PERIOD_CHOICES,
     })
     return render(request, 'jobs.html', context)
 
@@ -597,17 +598,54 @@ def job_apply(request, vacancy_id):
     if JobApplication.objects.filter(vacancy=vacancy, applicant=request.user).exists():
         return redirect('job_detail', vacancy_id=vacancy.id)
     context = _member_context(request)
-    context.update({'mode': 'detail', 'vacancy': vacancy, 'is_owner': False, 'already_applied': False})
+    context.update({
+        'mode': 'detail',
+        'vacancy': vacancy,
+        'is_owner': False,
+        'already_applied': False,
+        'notice_period_choices': JobApplication.NOTICE_PERIOD_CHOICES,
+    })
     if request.method != 'POST':
         return redirect('job_detail', vacancy_id=vacancy.id)
 
+    full_legal_name = request.POST.get('full_legal_name', '').strip()
+    contact_number = request.POST.get('contact_number', '').strip()
+    current_address = request.POST.get('current_address', '').strip()
+    permanent_address = request.POST.get('permanent_address', '').strip()
+    online_profile = request.POST.get('online_profile', '').strip()
+    total_experience = request.POST.get('total_experience', '').strip()
+    relevant_experience = request.POST.get('relevant_experience', '').strip()
+    expected_salary = request.POST.get('expected_salary', '').strip()
+    notice_period = request.POST.get('notice_period', 'Immediate').strip()
+    academics = request.POST.get('academics', '').strip()
+    context['form_data'] = request.POST
+
+    required_fields = [
+        (full_legal_name, 'Full Legal Name'),
+        (contact_number, 'Contact Number'),
+        (current_address, 'Current Address'),
+        (permanent_address, 'Permanent Address'),
+        (total_experience, 'Total Experience'),
+        (relevant_experience, 'Relevant Experience'),
+        (expected_salary, 'Expected Salary'),
+        (academics, 'Academics / Degree'),
+    ]
+    for val, label in required_fields:
+        if not val:
+            context['error'] = f'Please enter {label}.'
+            return render(request, 'jobs.html', context)
+
+    if notice_period not in dict(JobApplication.NOTICE_PERIOD_CHOICES):
+        notice_period = 'Immediate'
+
     resume = request.FILES.get('resume')
-    if not resume or not resume.name.lower().endswith(ALLOWED_RESUME):
-        context['error'] = 'Please upload a resume as PDF, DOC, or DOCX.'
-        return render(request, 'jobs.html', context)
-    if resume.size > 5 * 1024 * 1024:
-        context['error'] = 'Resume must be 5 MB or smaller.'
-        return render(request, 'jobs.html', context)
+    if resume:
+        if not resume.name.lower().endswith(ALLOWED_RESUME):
+            context['error'] = 'Resume must be a PDF, DOC, or DOCX file.'
+            return render(request, 'jobs.html', context)
+        if resume.size > 5 * 1024 * 1024:
+            context['error'] = 'Resume must be 5 MB or smaller.'
+            return render(request, 'jobs.html', context)
 
     answers = []
     for question in vacancy.questions.all():
@@ -620,7 +658,21 @@ def job_apply(request, vacancy_id):
             return render(request, 'jobs.html', context)
         answers.append((question, value))
 
-    application = JobApplication.objects.create(vacancy=vacancy, applicant=request.user, resume=resume)
+    application = JobApplication.objects.create(
+        vacancy=vacancy,
+        applicant=request.user,
+        full_legal_name=full_legal_name,
+        contact_number=contact_number,
+        current_address=current_address,
+        permanent_address=permanent_address,
+        online_profile=online_profile,
+        total_experience=total_experience,
+        relevant_experience=relevant_experience,
+        expected_salary=expected_salary,
+        notice_period=notice_period,
+        academics=academics,
+        resume=resume,
+    )
     JobAnswer.objects.bulk_create([
         JobAnswer(application=application, question=question, value=value)
         for question, value in answers

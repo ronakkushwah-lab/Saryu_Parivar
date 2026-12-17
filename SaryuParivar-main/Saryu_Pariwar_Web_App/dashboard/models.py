@@ -209,9 +209,28 @@ class JobQuestion(models.Model):
 
 
 class JobApplication(DateFields):
+    NOTICE_PERIOD_CHOICES = [
+        ('Immediate', 'Immediate'),
+        ('Within 7 Days', 'Within 7 Days'),
+        ('Within 15 Days', 'Within 15 Days'),
+        ('1 Month', '1 Month'),
+        ('2 Months', '2 Months'),
+        ('More than 2 Months', 'More than 2 Months'),
+    ]
+
     vacancy = models.ForeignKey(JobVacancy, on_delete=models.CASCADE, related_name='applications')
     applicant = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='job_applications')
-    resume = models.FileField(upload_to='job_resumes')
+    full_legal_name = models.CharField(max_length=200, blank=True, default='')
+    contact_number = models.CharField(max_length=20, blank=True, default='')
+    current_address = models.TextField(blank=True, default='')
+    permanent_address = models.TextField(blank=True, default='')
+    online_profile = models.CharField(max_length=300, blank=True, default='')
+    total_experience = models.CharField(max_length=80, blank=True, default='')
+    relevant_experience = models.CharField(max_length=80, blank=True, default='')
+    expected_salary = models.CharField(max_length=80, blank=True, default='')
+    notice_period = models.CharField(max_length=40, choices=NOTICE_PERIOD_CHOICES, default='Immediate', blank=True)
+    academics = models.CharField(max_length=200, blank=True, default='')
+    resume = models.FileField(upload_to='job_resumes', blank=True, null=True)
 
     class Meta:
         unique_together = ('vacancy', 'applicant')

@@ -221,6 +221,16 @@ class DashboardWebTests(TestCase):
         self.assertContains(resp, 'Accountant')
 
         resp = self.client.post(f'/dashboard/jobs/{vacancy.id}/apply/', {
+            'full_legal_name': 'Priya Dubey',
+            'contact_number': '9876543210',
+            'current_address': 'Vijay Nagar, Indore',
+            'permanent_address': 'Civil Lines, Gorakhpur',
+            'online_profile': 'https://linkedin.com/in/priya',
+            'total_experience': '3 Years',
+            'relevant_experience': '2 Years',
+            'expected_salary': '₹25,000 / month',
+            'notice_period': 'Immediate',
+            'academics': 'B.Com',
             'resume': _dummy_pdf('priya_cv.pdf'),
             f'answer_{question.id}': '3 years',
         })
@@ -229,6 +239,15 @@ class DashboardWebTests(TestCase):
 
         # Duplicate application prevented
         resp = self.client.post(f'/dashboard/jobs/{vacancy.id}/apply/', {
+            'full_legal_name': 'Priya Dubey',
+            'contact_number': '9876543210',
+            'current_address': 'Vijay Nagar, Indore',
+            'permanent_address': 'Civil Lines, Gorakhpur',
+            'total_experience': '3 Years',
+            'relevant_experience': '2 Years',
+            'expected_salary': '₹25,000 / month',
+            'notice_period': 'Immediate',
+            'academics': 'B.Com',
             'resume': _dummy_pdf('priya_cv2.pdf'),
             f'answer_{question.id}': '3 years',
         })

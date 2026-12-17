@@ -142,11 +142,15 @@ class JobVacancyAdmin(ClientAdminMixin, admin.ModelAdmin):
 
 @admin.register(models.JobApplication)
 class JobApplicationAdmin(ClientAdminMixin, admin.ModelAdmin):
-    list_display = ('vacancy', 'applicant', 'applicant_phone', 'created_at')
-    list_filter = ('vacancy',)
-    search_fields = ('vacancy__role', 'applicant__first_name', 'applicant__phone_number')
+    list_display = ('vacancy', 'applicant_name', 'applicant_phone', 'total_experience', 'expected_salary', 'notice_period', 'created_at')
+    list_filter = ('vacancy', 'notice_period')
+    search_fields = ('vacancy__role', 'full_legal_name', 'contact_number', 'applicant__first_name', 'applicant__phone_number', 'academics')
+
+    @admin.display(description='Applicant')
+    def applicant_name(self, obj):
+        return obj.full_legal_name or obj.applicant.show_username()
 
     @admin.display(description='Phone')
     def applicant_phone(self, obj):
-        return obj.applicant.phone_number or '—'
+        return obj.contact_number or obj.applicant.phone_number or '—'
 
