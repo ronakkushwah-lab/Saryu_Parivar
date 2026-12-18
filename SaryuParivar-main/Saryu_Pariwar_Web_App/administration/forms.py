@@ -7,6 +7,7 @@ from .validators import validate_email_address, validate_password_strength, vali
 class OnboardingForm(forms.Form):
     name = forms.CharField(max_length=200, label='Name')
     phone_number = forms.CharField(max_length=10, min_length=10, label='Phone Number')
+    profile_pic = forms.ImageField(required=False, label='Profile Photo')
 
     def clean_name(self):
         name = ' '.join(self.cleaned_data['name'].split())
@@ -56,7 +57,7 @@ class ProfileCompletionForm(RegistrationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['phone_number'].widget.attrs['readonly'] = True
-        self.fields['profile_pic'].required = True
+        self.fields['profile_pic'].required = not bool(self.instance and self.instance.profile_pic)
 
     def clean_phone_number(self):
         return self.instance.phone_number
@@ -65,7 +66,7 @@ class ProfileCompletionForm(RegistrationForm):
         pic = self.cleaned_data.get('profile_pic')
         if not pic and not (self.instance and self.instance.profile_pic):
             raise forms.ValidationError('Profile photo is required to complete your registration.')
-        return pic
+        return pic or (self.instance.profile_pic if self.instance else None)
 
 
 class AccountEditForm(ProfileCompletionForm):

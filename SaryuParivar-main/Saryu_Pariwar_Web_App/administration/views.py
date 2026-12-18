@@ -180,7 +180,7 @@ def onboarding(request):
     form = OnboardingForm()
     created_invite = None
     if request.method == 'POST':
-        form = OnboardingForm(request.POST)
+        form = OnboardingForm(request.POST, request.FILES)
         if form.is_valid():
             first_name, last_name = form.split_name()
             new_user = models.CustomUser(
@@ -190,6 +190,8 @@ def onboarding(request):
                 referred_by=request.user,
                 is_profile_complete=False,
             )
+            if form.cleaned_data.get('profile_pic'):
+                new_user.profile_pic = form.cleaned_data['profile_pic']
             new_user.ensure_invite_token()
             new_user.set_unusable_password()
             new_user.save()

@@ -295,6 +295,42 @@ class DashboardWebTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'already registered')
 
+    def test_onboarding_with_photo_preloads_on_complete_profile(self):
+        buf = BytesIO()
+        Image.new('RGB', (20, 20), color='orange').save(buf, format='PNG')
+        pic = SimpleUploadedFile('onboard.png', buf.getvalue(), content_type='image/png')
+
+        self.client.force_login(self.user)
+        resp = self.client.post('/dashboard/onboarding/', {
+            'name': 'Suresh Mishra',
+            'phone_number': '9876500088',
+            'profile_pic': pic,
+        })
+        self.assertEqual(resp.status_code, 200)
+        invited = CustomUser.objects.get(phone_number='9876500088')
+        self.assertTrue(bool(invited.profile_pic))
+
+        # Invited user sees preloaded photo and can complete profile without re-uploading
+        self.client.force_login(invited)
+        get_resp = self.client.get('/complete-profile/')
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, invited.profile_pic.url)
+
+        post_resp = self.client.post('/complete-profile/', {
+            'first_name': 'Suresh',
+            'last_name': 'Mishra',
+            'father_name': 'Ramesh Mishra',
+            'native_village': 'Basti',
+            'district': 'Basti',
+            'tehsil': 'Harraiya',
+            'current_address': 'Indore MP',
+            'phone_number': '9876500088',
+        })
+        self.assertEqual(post_resp.status_code, 302)
+        invited.refresh_from_db()
+        self.assertTrue(invited.is_profile_complete)
+        self.assertTrue(bool(invited.profile_pic))
+
     def test_directory_pii_hidden_for_regular_user_and_visible_with_permission(self):
         self.other_user.current_address = '123 Secret Lane, Indore'
         self.other_user.save(update_fields=['current_address'])

@@ -84,18 +84,27 @@
       <form method="POST" action="{% url 'complete_profile' %}" enctype="multipart/form-data" id="complete-profile-form">
         {% csrf_token %}
 
-        <!-- Mandatory Profile Photo Card (Camera OR Gallery) -->
+        <!-- Profile Photo Card (Preloaded if uploaded during onboarding, or Camera / Gallery) -->
         <div class="p-4 rounded-2xl bg-white border border-[#EFE4D8] mb-5 flex flex-col sm:flex-row items-center gap-4">
           <div id="photo-preview-box" class="w-24 h-24 rounded-full overflow-hidden bg-orange-50 border-2 border-[#EFE4D8] flex items-center justify-center shrink-0">
-            <i class="bx bxs-user text-4xl text-orange-300" id="photo-placeholder-icon"></i>
-            <img id="photo-preview-img" src="" alt="Preview" class="w-full h-full object-cover hidden">
+            {% if request.user.profile_pic %}
+              <i class="bx bxs-user text-4xl text-orange-300 hidden" id="photo-placeholder-icon"></i>
+              <img id="photo-preview-img" src="{{ request.user.profile_pic.url }}" alt="Preview" class="w-full h-full object-cover">
+            {% else %}
+              <i class="bx bxs-user text-4xl text-orange-300" id="photo-placeholder-icon"></i>
+              <img id="photo-preview-img" src="" alt="Preview" class="w-full h-full object-cover hidden">
+            {% endif %}
           </div>
           <div class="flex-1 text-center sm:text-left">
             <div class="text-sm font-bold text-gray-900 montserrat mb-0.5">
-              Profile Photo <span class="text-red-600">*</span>
+              Profile Photo {% if not request.user.profile_pic %}<span class="text-red-600">*</span>{% endif %}
             </div>
             <p class="text-xs text-gray-500 poppins mb-3">
-              Required to complete registration. Take a selfie now or choose a photo from your gallery.
+              {% if request.user.profile_pic %}
+                Your photo was added during onboarding. You can keep it or take/upload a new one.
+              {% else %}
+                Required to complete registration. Take a selfie now or choose a photo from your gallery.
+              {% endif %}
             </p>
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
               <button type="button" onclick="document.getElementById('camera-pic-input').click()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold border-0 shadow-sm">
@@ -106,7 +115,7 @@
               </button>
             </div>
             <p id="photo-file-name" class="text-[11px] text-emerald-700 font-semibold mt-2 mb-0 hidden"></p>
-            <input type="file" name="profile_pic" id="upload-pic" accept="image/*" class="sr-only" required />
+            <input type="file" name="profile_pic" id="upload-pic" accept="image/*" class="sr-only" {% if not request.user.profile_pic %}required{% endif %} />
             <input type="file" id="camera-pic-input" accept="image/*" capture="user" class="sr-only" />
           </div>
         </div>
