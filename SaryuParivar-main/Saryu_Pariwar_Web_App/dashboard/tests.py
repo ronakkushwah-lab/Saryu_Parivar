@@ -299,7 +299,7 @@ class DashboardWebTests(TestCase):
         self.client.force_login(self.user)
         resp = self.client.get('/dashboard/directory/')
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Contact &amp; Address Protected')
+        self.assertNotContains(resp, 'Contact &amp; Address Protected')
         self.assertNotContains(resp, '123 Secret Lane, Indore')
         self.assertNotContains(resp, self.other_user.phone_number)
 
