@@ -119,9 +119,11 @@
           <a href="#events" class="sp-nav-link">Events</a>
           <a href="#promotions" class="sp-nav-link">Highlights</a>
           <a href="#testimonials" class="sp-nav-link">Testimonials</a>
+          <a href="{% url 'about_us' %}" class="sp-nav-link">About Us</a>
         </nav>
 
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="{% url 'about_us' %}" class="md:hidden text-[11px] font-bold text-orange-700 bg-orange-50 border border-[#EFE4D8] px-2.5 py-1.5 rounded-xl no-underline">About Us</a>
           {% include 'includes/lang_toggle.html' %}
           <button class="sp-login-btn login" type="button" data-bs-toggle="modal" data-bs-target="#loginForm" data-i18n="home_login_btn">
             Member Login

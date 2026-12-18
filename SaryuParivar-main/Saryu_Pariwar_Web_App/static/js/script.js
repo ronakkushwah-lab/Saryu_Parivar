@@ -190,7 +190,8 @@ $(function () {
 
         var menuItems = [
             { href: "/account/", icon: "bxs-user-circle", label: "My Profile", active: path.indexOf("/account") === 0 },
-            { href: "/dashboard/onboarding/", icon: "bxs-user-plus", label: "Invite / Onboarding", active: path.indexOf("/dashboard/onboarding") === 0 }
+            { href: "/dashboard/onboarding/", icon: "bxs-user-plus", label: "Invite / Onboarding", active: path.indexOf("/dashboard/onboarding") === 0 },
+            { href: "/about/", icon: "bxs-info-circle", label: "About Us", active: path.indexOf("/about") === 0 }
         ];
         if (hasManage) {
             menuItems.push({ href: "/dashboard/manage/", icon: "bxs-dashboard", label: "Manage", active: path.indexOf("/dashboard/manage") === 0 });

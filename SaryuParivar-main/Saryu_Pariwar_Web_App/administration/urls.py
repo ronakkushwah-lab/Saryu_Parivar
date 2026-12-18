@@ -7,6 +7,7 @@ from . import views
 
 urlpatterns = [
     path('', views.homepage, name='homepage'),
+    path('about/', views.about_us, name='about_us'),
     path('invite/<uuid:token>/', views.invite_login, name='invite_login'),
     path('complete-profile/', login_required(views.complete_profile), name='complete_profile'),
     path('account/', login_required(views.edit_account), name='edit_account'),

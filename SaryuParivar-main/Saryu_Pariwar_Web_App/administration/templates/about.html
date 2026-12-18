@@ -1,0 +1,301 @@
+<!doctype html>
+{% load static %}
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/saryu-parivar-logo.png' %}">
+  <title>About Us — Saryu Brahmin Samaj Parivar</title>
+  <link href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/brand.css' %}?v=7">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background: #FFF8F2; color: #1E293B; }
+    .montserrat { font-family: 'Montserrat', sans-serif; }
+    .hierarchy-line { width: 2px; height: 22px; background: #F59E0B; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE4D8]">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="{% if request.user.is_authenticated %}{% url 'dashboard_home' %}{% else %}{% url 'homepage' %}{% endif %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-[#EFE4D8] text-xs font-bold no-underline transition">
+          <i class="bx bx-arrow-back text-sm"></i>
+          <span>{% if request.user.is_authenticated %}Back to Dashboard{% else %}Back to Home{% endif %}</span>
+        </a>
+        <span class="hidden sm:inline-block text-xs font-bold text-gray-500">About Us &amp; Organization Structure</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        {% include 'includes/lang_toggle.html' %}
+        <img src="{% static 'images/saryu-parivar-logo.png' %}" alt="Saryu Parivar" class="h-9 w-auto">
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 md:py-8 space-y-8">
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-lg" style="background: linear-gradient(135deg, #C84B0C 0%, #E86A17 55%, #F59E0B 100%);">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="relative z-10 max-w-4xl">
+        <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm border border-white/25 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
+          SARYU BRAHMIN SAMAJ PARIVAR
+        </span>
+        <h1 class="text-2xl md:text-3xl font-extrabold montserrat mb-1.5">
+          संगठनात्मक संरचना एवं 115 पदाधिकारियों की सूची
+        </h1>
+        <p class="text-sm md:text-base text-orange-50 mb-4">
+          Organizational Structure &amp; Office Bearers Directory
+        </p>
+        <div class="inline-flex flex-wrap items-center gap-2 bg-white text-orange-800 px-4 py-2 rounded-2xl text-xs md:text-sm font-bold shadow-sm">
+          <span>संगठन का आदर्श वाक्य:</span>
+          <span class="text-orange-600">एकता • संस्कार • शिक्षा • सेवा • संगठन</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Organizational Hierarchy Tree -->
+    <section class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm">
+      <div class="text-center mb-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">Organizational Hierarchy</span>
+        <h2 class="text-lg md:text-xl font-bold text-gray-900 montserrat mt-0.5 mb-0">त्रि-स्तरीय संगठनात्मक पदानुक्रम</h2>
+      </div>
+
+      <!-- Level 1 Node -->
+      <div class="max-w-xl mx-auto rounded-2xl p-4 text-center border-2 border-orange-400 bg-gradient-to-br from-orange-50 to-amber-50 shadow-sm">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold uppercase mb-1">Level 1 • Posts 1–15</span>
+        <h3 class="text-sm md:text-base font-bold text-gray-900 mb-0.5">वरिष्ठ नेतृत्व एवं केंद्रीय निर्णय समिति</h3>
+        <p class="text-xs text-gray-600 mb-0">Senior Leadership &amp; Central Governing Body (राष्ट्रीय संरक्षक से राष्ट्रीय अनुशासन प्रमुख)</p>
+      </div>
+      <div class="hierarchy-line"></div>
+
+      <!-- Level 2 Departments -->
+      <div class="rounded-2xl p-4 border border-[#EFE4D8] bg-[#FFFDF9]">
+        <div class="text-center mb-3">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold uppercase mb-1">Level 2 • Posts 16–80</span>
+          <h3 class="text-sm md:text-base font-bold text-gray-900 mb-0">केंद्रीय कार्यकारिणी एवं 7 विभागीय प्रकोष्ठ</h3>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-[11px]">
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">A. केंद्रीय प्रशासन<span class="block text-[10px] text-orange-600 mt-0.5">16–25</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">B. संगठन विस्तार<span class="block text-[10px] text-orange-600 mt-0.5">26–35</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">C. शिक्षा एवं प्रतिभा<span class="block text-[10px] text-orange-600 mt-0.5">36–43</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">D. युवा एवं महिला<span class="block text-[10px] text-orange-600 mt-0.5">44–53</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">E. सामाजिक सेवा<span class="block text-[10px] text-orange-600 mt-0.5">54–63</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800">F. मीडिया एवं संचार<span class="block text-[10px] text-orange-600 mt-0.5">64–73</span></div>
+          <div class="p-2.5 rounded-xl bg-white border border-[#EFE4D8] font-semibold text-gray-800 col-span-2 sm:col-span-1">G. संस्कृति एवं धर्म<span class="block text-[10px] text-orange-600 mt-0.5">74–80</span></div>
+        </div>
+      </div>
+      <div class="hierarchy-line"></div>
+
+      <!-- Level 3 Regional Units -->
+      <div class="rounded-2xl p-4 border border-[#EFE4D8] bg-[#FFFDF9]">
+        <div class="text-center mb-3">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase mb-1">Level 3 • Posts 81–115</span>
+          <h3 class="text-sm md:text-base font-bold text-gray-900 mb-0">राज्य, संभाग, जिला, नगर, ब्लॉक एवं ग्राम इकाइयाँ</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-center text-xs">
+          <div class="p-3 rounded-xl bg-white border border-[#EFE4D8]"><strong class="text-gray-900 block">A. राज्य स्तरीय इकाई</strong><span class="text-[11px] text-emerald-700 font-semibold">Posts 81–90</span></div>
+          <div class="p-3 rounded-xl bg-white border border-[#EFE4D8]"><strong class="text-gray-900 block">B. संभाग एवं जिला इकाई</strong><span class="text-[11px] text-emerald-700 font-semibold">Posts 91–103</span></div>
+          <div class="p-3 rounded-xl bg-white border border-[#EFE4D8]"><strong class="text-gray-900 block">C. नगर, ब्लॉक एवं तहसील</strong><span class="text-[11px] text-emerald-700 font-semibold">Posts 104–111</span></div>
+          <div class="p-3 rounded-xl bg-white border border-[#EFE4D8]"><strong class="text-gray-900 block">D. ग्राम एवं वार्ड इकाई</strong><span class="text-[11px] text-emerald-700 font-semibold">Posts 112–115</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 1: Objectives -->
+    <section class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm">
+      <h2 class="text-lg md:text-xl font-bold text-gray-900 montserrat mb-4">भाग 1 – संगठन का उद्देश्य</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {% for obj in objectives %}
+        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FFFDF9] border border-[#EFE4D8]">
+          <span class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">{{ forloop.counter }}</span>
+          <p class="text-xs md:text-sm text-gray-700 font-medium mb-0 leading-relaxed">{{ obj }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 115 Designations Directory with Search & Level Tabs -->
+    <section class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg md:text-xl font-bold text-gray-900 montserrat mb-0.5">115 पदाधिकारियों की पूर्ण सूची</h2>
+          <p class="text-xs text-gray-500 mb-0">Complete Office Bearers Hierarchy (Hindi &amp; English)</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <i class="bx bx-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input type="text" id="designation-search" placeholder="Search पद / designation..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500" oninput="filterDesignations()">
+        </div>
+      </div>
+
+      <!-- Level Filter Tabs -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button type="button" onclick="selectLevel('all', this)" class="level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-600 text-white border-0">All (115)</button>
+        <button type="button" onclick="selectLevel('level1', this)" class="level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FFF8F2] text-gray-700 border border-[#EFE4D8]">Level 1 (1–15)</button>
+        <button type="button" onclick="selectLevel('level2', this)" class="level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FFF8F2] text-gray-700 border border-[#EFE4D8]">Level 2 (16–80)</button>
+        <button type="button" onclick="selectLevel('level3', this)" class="level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FFF8F2] text-gray-700 border border-[#EFE4D8]">Level 3 (81–115)</button>
+      </div>
+
+      <div class="space-y-6">
+        {% for level in levels %}
+        <div class="level-block" data-level="{{ level.id }}">
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50/70 border border-[#EFE4D8] mb-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-bold mb-1">{{ level.badge }}</span>
+            <h3 class="text-base md:text-lg font-bold text-gray-900 mb-0">{{ level.title }}</h3>
+            <p class="text-xs text-gray-600 mb-0">{{ level.subtitle }}</p>
+            {% if level.note %}
+            <p class="text-xs text-orange-900 font-medium mt-2 mb-0 pt-2 border-t border-orange-200/70">{{ level.note }}</p>
+            {% endif %}
+          </div>
+
+          <div class="space-y-4">
+            {% for group in level.groups %}
+            <div class="group-block border border-[#EFE4D8] rounded-2xl overflow-hidden">
+              <div class="px-4 py-2.5 bg-[#FFF8F2] border-b border-[#EFE4D8] text-xs md:text-sm font-bold text-orange-900">
+                {{ group.name }}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs md:text-sm">
+                  <thead>
+                    <tr class="bg-white border-b border-[#F3E9DE] text-[11px] uppercase text-gray-500">
+                      <th class="py-2 px-3 w-14">क्र.</th>
+                      <th class="py-2 px-3">पद का नाम (हिंदी)</th>
+                      <th class="py-2 px-3">Designation (English)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#F5ECE2] bg-white">
+                    {% for num, hi_title, en_title in group.rows %}
+                    <tr class="designation-row hover:bg-orange-50/40" data-text="{{ num }} {{ hi_title|lower }} {{ en_title|lower }}">
+                      <td class="py-2 px-3 font-bold text-orange-700">{{ num }}</td>
+                      <td class="py-2 px-3 font-semibold text-gray-900">{{ hi_title }}</td>
+                      <td class="py-2 px-3 text-gray-600">{{ en_title }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Part 2 & Part 3 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-gray-900 montserrat mb-3">भाग 2 – पदाधिकारियों की नियुक्ति एवं कार्यप्रणाली</h2>
+        <ul class="space-y-2 text-xs md:text-sm text-gray-700 pl-4 mb-0">
+          {% for rule in appointment_rules %}
+          <li>{{ rule }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-gray-900 montserrat mb-3">भाग 3 – कार्यकाल एवं प्रशासनिक व्यवस्था</h2>
+        <dl class="space-y-2.5 text-xs md:text-sm mb-0">
+          {% for label, value in tenure_rules %}
+          <div class="flex flex-wrap justify-between gap-2 p-2.5 rounded-xl bg-[#FFFDF9] border border-[#F3E9DE]">
+            <dt class="font-bold text-gray-800">{{ label }}</dt>
+            <dd class="text-gray-700 mb-0">{{ value }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </div>
+    </section>
+
+    <!-- Part 4 & Part 5 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-[#FFFDF9] border-2 border-dashed border-orange-300 rounded-3xl p-5 md:p-6 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">भाग 4 – नियुक्ति पत्र का प्रारूप</span>
+        <h2 class="text-base md:text-lg font-extrabold text-gray-900 montserrat mt-1 mb-3">SARYU BRAHMIN SAMAJ PARIVAR — APPOINTMENT LETTER</h2>
+        <div class="space-y-2 text-xs text-gray-700 leading-relaxed">
+          <div class="flex justify-between"><span>पत्र क्रमांक: ____________</span><span>दिनांक: ____ / ____ / ______</span></div>
+          <p class="mb-1">श्री / श्रीमती / कु. __________________________</p>
+          <p class="mb-1">पिता / पति का नाम: __________________________</p>
+          <p class="mb-2">पता: ______________________________________</p>
+          <p class="mb-2 font-medium text-gray-800">हमें अत्यंत हर्ष है कि आपको Saryu Brahmin Samaj Parivar में निम्न पद पर नियुक्त किया जाता है।</p>
+          <p class="mb-1">पद का नाम: ______________________________</p>
+          <p class="mb-1">क्षेत्र / जिला: _____________________________</p>
+          <p class="mb-2">कार्यकाल: _________________________________</p>
+          <p class="mb-2">आपसे अपेक्षा है कि आप संगठन के उद्देश्यों, नियमों एवं अनुशासन का पालन करते हुए समाज की एकता, शिक्षा, संस्कार एवं सेवा के लिए निष्ठापूर्वक कार्य करेंगे। आपकी नियुक्ति संगठन के स्वीकृत नियमों एवं अधिकृत अनुमोदन के अधीन रहेगी।</p>
+          <div class="pt-3 border-t border-[#EFE4D8] grid grid-cols-2 gap-2 text-[11px] font-semibold text-gray-800">
+            <span>राष्ट्रीय अध्यक्ष: _____________</span>
+            <span>राष्ट्रीय महासचिव: ___________</span>
+            <span>राष्ट्रीय कोषाध्यक्ष: __________</span>
+            <span>संगठन की मुहर: _____________</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#EFE4D8] rounded-3xl p-5 md:p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">भाग 5 – संगठन की स्वीकृति</span>
+          <h2 class="text-lg font-bold text-gray-900 montserrat mt-1 mb-4">संगठन विवरण एवं स्वीकृति</h2>
+          <div class="space-y-3 text-xs md:text-sm text-gray-700">
+            <div class="p-3 rounded-xl bg-[#FFFDF9] border border-[#F3E9DE]">
+              <strong class="text-gray-900 block">संगठन का नाम:</strong>
+              Saryu Brahmin Samaj Parivar
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFFDF9] border border-[#F3E9DE]">
+              <strong class="text-gray-900 block">केंद्रीय कार्यालय का पता:</strong>
+              {{ office_address }}
+            </div>
+            <div class="p-3 rounded-xl bg-[#FFFDF9] border border-[#F3E9DE]">
+              <span class="block">पंजीकरण क्रमांक (यदि लागू हो): _________________</span>
+              <span class="block mt-1">स्वीकृति दिनांक: ______________________________</span>
+              <span class="block mt-1">अधिकृत हस्ताक्षर: _____________________________</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-[#F3E9DE]">
+          <p class="text-sm font-bold text-orange-700 mb-1">एकता ही शक्ति है – समाज सेवा ही हमारा संकल्प है।</p>
+          <p class="text-[11px] text-gray-500 mb-0">
+            नोट: यह प्रस्तावित संगठनात्मक प्रारूप है। इसे आधिकारिक संविधान या पंजीकरण दस्तावेज के रूप में अपनाने से पहले सक्षम कार्यकारिणी की स्वीकृति तथा लागू कानूनी आवश्यकताओं के अनुसार संशोधित किया जाना चाहिए।
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var activeLevel = 'all';
+    function selectLevel(levelId, btn) {
+      activeLevel = levelId;
+      document.querySelectorAll('.level-tab').forEach(function (el) {
+        el.className = 'level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FFF8F2] text-gray-700 border border-[#EFE4D8]';
+      });
+      btn.className = 'level-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-600 text-white border-0';
+      filterDesignations();
+    }
+    function filterDesignations() {
+      var q = (document.getElementById('designation-search').value || '').trim().toLowerCase();
+      document.querySelectorAll('.level-block').forEach(function (lvl) {
+        var levelMatch = (activeLevel === 'all' || lvl.getAttribute('data-level') === activeLevel);
+        if (!levelMatch) {
+          lvl.style.display = 'none';
+          return;
+        }
+        var anyInLevel = false;
+        lvl.querySelectorAll('.group-block').forEach(function (grp) {
+          var anyInGroup = false;
+          grp.querySelectorAll('.designation-row').forEach(function (row) {
+            var match = !q || row.getAttribute('data-text').indexOf(q) !== -1;
+            row.style.display = match ? '' : 'none';
+            if (match) anyInGroup = true;
+          });
+          grp.style.display = anyInGroup ? '' : 'none';
+          if (anyInGroup) anyInLevel = true;
+        });
+        lvl.style.display = anyInLevel ? '' : 'none';
+      });
+    }
+  </script>
+  <script src="{% static 'js/i18n.js' %}?v=2"></script>
+</body>
+</html>

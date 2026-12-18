@@ -358,3 +358,17 @@ class DashboardWebTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, '123 Secret Lane, Indore')
         self.assertContains(resp, self.other_user.phone_number)
+
+    def test_about_us_page_public_and_authenticated(self):
+        # Anonymous visitor (from login page)
+        resp = self.client.get('/about/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'SARYU BRAHMIN SAMAJ PARIVAR')
+        self.assertContains(resp, 'Sehore, Madhya Pradesh')
+        self.assertContains(resp, 'Ward President')
+
+        # Logged-in member
+        self.client.force_login(self.user)
+        resp = self.client.get('/about/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Back to Dashboard')
