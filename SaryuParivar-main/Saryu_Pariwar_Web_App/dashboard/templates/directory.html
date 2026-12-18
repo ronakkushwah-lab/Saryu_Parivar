@@ -329,25 +329,21 @@
         </section>
         {{ map_places|json_script:"member-map-data" }}
 
-        <!-- Search and Filters Card -->
+        <!-- Search and Filters Card (3 options: Name, Father's Name, Native Village) -->
         <div class="bg-[#FFFDF9] rounded-2xl p-4 md:p-5 border border-[#EFE4D8] shadow-sm mb-6">
           <form method="GET" action="{% url 'directory' %}" id="search-filter-form" class="space-y-3.5">
-            <!-- Search Input -->
-            <div class="relative">
-              <i class="bx bx-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-gray-400"></i>
-              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="{% if can_view_pii %}Search by name, father's name, native village, district, tehsil, or phone...{% else %}Search by name, father's name, native village, district, or tehsil...{% endif %}" class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-sm focus:outline-none focus:border-orange-500 transition">
-            </div>
-
-            <!-- Dropdown Filters Row -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">District</label>
-                <select name="district" class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-700 focus:outline-none focus:border-orange-500">
-                  <option value="">All Districts</option>
-                  {% for dist in districts %}
-                    <option value="{{ dist }}" {% if selected_district == dist %}selected{% endif %}>{{ dist }}</option>
-                  {% endfor %}
-                </select>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Member Name</label>
+                <div class="relative">
+                  <i class="bx bx-search absolute left-3 top-1/2 -translate-y-1/2 text-base text-gray-400"></i>
+                  <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="{% if can_view_pii %}Search name or phone...{% else %}Search by member name...{% endif %}" class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-800 focus:outline-none focus:border-orange-500 transition">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Father's Name</label>
+                <input type="text" name="father_name" value="{{ selected_father_name }}" placeholder="Filter by father's name..." class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-800 focus:outline-none focus:border-orange-500 transition">
               </div>
 
               <div>
@@ -359,29 +355,19 @@
                   {% endfor %}
                 </select>
               </div>
-
-              <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Tehsil</label>
-                <select name="tehsil" class="w-full py-2 px-3 rounded-xl bg-white border border-[#EFE4D8] text-xs text-gray-700 focus:outline-none focus:border-orange-500">
-                  <option value="">All Tehsils</option>
-                  {% for teh in tehsils %}
-                    <option value="{{ teh }}" {% if selected_tehsil == teh %}selected{% endif %}>{{ teh }}</option>
-                  {% endfor %}
-                </select>
-              </div>
             </div>
 
             <!-- Buttons -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F3E9DE]">
               <span class="text-xs text-gray-500">
-                {% if search_query or selected_district or selected_village or selected_tehsil %}
+                {% if search_query or selected_father_name or selected_village %}
                   Filter active: <strong class="text-gray-800">{{ total_count }}</strong> result{{ total_count|pluralize }}
                 {% else %}
                   Total <strong class="text-gray-800">{{ total_count }}</strong> members in directory
                 {% endif %}
               </span>
               <div class="flex gap-2">
-                {% if search_query or selected_district or selected_village or selected_tehsil %}
+                {% if search_query or selected_father_name or selected_village %}
                   <a href="{% url 'directory' %}" class="px-4 py-2 rounded-xl bg-white border border-[#EFE4D8] text-gray-700 text-xs font-semibold hover:bg-orange-50 transition no-underline">
                     Clear
                   </a>
@@ -424,16 +410,11 @@
                   </div>
                 </div>
 
-                <!-- Native Roots Info Chip -->
-                <div class="bg-orange-50/60 border border-[#EFE4D8] rounded-xl p-2.5 {% if can_view_pii %}mb-3{% else %}mb-0{% endif %} text-xs space-y-0.5">
+                <!-- Native Village Info Chip -->
+                <div class="bg-orange-50/60 border border-[#EFE4D8] rounded-xl px-3 py-2 {% if can_view_pii %}mb-3{% else %}mb-0{% endif %} text-xs">
                   <div class="flex items-center text-orange-900 font-semibold">
                     <i class="bx bxs-map-pin text-orange-600 me-1.5 text-sm shrink-0"></i>
-                    <span class="truncate">Native: <strong class="text-gray-900">{{ member.native_village|default:"Not specified" }}</strong></span>
-                  </div>
-                  <div class="flex flex-wrap items-center text-gray-600 text-[11px] ps-5 gap-x-2">
-                    <span>Tehsil: <strong class="text-gray-800">{{ member.tehsil|default:"--" }}</strong></span>
-                    <span>•</span>
-                    <span>District: <strong class="text-gray-800">{{ member.district|default:"--" }}</strong></span>
+                    <span class="truncate">Native Village: <strong class="text-gray-900">{{ member.native_village|default:"Not specified" }}</strong></span>
                   </div>
                 </div>
 
@@ -495,7 +476,7 @@
               <ul class="inline-flex flex-wrap items-center justify-center gap-1.5 list-none p-0 m-0">
                 {% if members.has_previous %}
                   <li>
-                    <a href="?page={{ members.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                    <a href="?page={{ members.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_father_name %}&father_name={{ selected_father_name }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
                       <i class="bx bx-chevron-left"></i> Prev
                     </a>
                   </li>
@@ -518,7 +499,7 @@
                     </li>
                   {% else %}
                     <li>
-                      <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                      <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_father_name %}&father_name={{ selected_father_name }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}" class="inline-flex items-center justify-center min-w-[36px] px-2.5 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
                         {{ page_num }}
                       </a>
                     </li>
@@ -527,7 +508,7 @@
 
                 {% if members.has_next %}
                   <li>
-                    <a href="?page={{ members.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_district %}&district={{ selected_district }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}{% if selected_tehsil %}&tehsil={{ selected_tehsil }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
+                    <a href="?page={{ members.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_father_name %}&father_name={{ selected_father_name }}{% endif %}{% if selected_village %}&village={{ selected_village }}{% endif %}" class="inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-white border border-[#EFE4D8] text-xs font-semibold text-gray-600 hover:bg-orange-50 hover:text-orange-700 transition no-underline">
                       Next <i class="bx bx-chevron-right"></i>
                     </a>
                   </li>

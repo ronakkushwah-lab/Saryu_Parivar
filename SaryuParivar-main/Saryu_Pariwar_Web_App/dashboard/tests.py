@@ -166,7 +166,11 @@ class DashboardWebTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Priya Dubey')
 
-        resp = self.client.get('/dashboard/directory/', {'q': 'Varanasi'})
+        resp = self.client.get('/dashboard/directory/', {'q': 'Priya'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Priya Dubey')
+
+        resp = self.client.get('/dashboard/directory/', {'village': self.other_user.native_village})
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Priya Dubey')
 

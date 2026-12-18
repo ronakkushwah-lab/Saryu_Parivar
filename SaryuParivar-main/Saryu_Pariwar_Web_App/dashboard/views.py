@@ -327,6 +327,7 @@ def directory_view(request):
     user_avatar = request.user.profile_pic.url if (hasattr(request.user, 'profile_pic') and request.user.profile_pic) else ''
 
     q = request.GET.get('q', '').strip()
+    father_name = request.GET.get('father_name', '').strip()
     district = request.GET.get('district', '').strip()
     native_village = request.GET.get('village', '').strip()
     tehsil = request.GET.get('tehsil', '').strip()
@@ -336,17 +337,12 @@ def directory_view(request):
     members = CustomUser.objects.filter(is_superuser=False)
 
     if q:
-        search_q = (
-            Q(first_name__icontains=q) |
-            Q(last_name__icontains=q) |
-            Q(father_name__icontains=q) |
-            Q(native_village__icontains=q) |
-            Q(district__icontains=q) |
-            Q(tehsil__icontains=q)
-        )
+        search_q = Q(first_name__icontains=q) | Q(last_name__icontains=q)
         if can_view_pii:
             search_q |= Q(phone_number__icontains=q)
         members = members.filter(search_q)
+    if father_name:
+        members = members.filter(father_name__icontains=father_name)
     if district:
         members = members.filter(district__iexact=district)
     if native_village:
@@ -424,6 +420,7 @@ def directory_view(request):
         'villages': villages,
         'tehsils': tehsils,
         'search_query': q,
+        'selected_father_name': father_name,
         'selected_district': district,
         'selected_village': native_village,
         'selected_tehsil': tehsil,
