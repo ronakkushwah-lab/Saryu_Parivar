@@ -555,6 +555,94 @@ footer p {
         font-weight: 600;
         text-decoration: none !important;
     }
+    .sp-mobile-menu-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        border: 1px solid #EFE4D8;
+        background: #FFF8F2;
+        color: #D9530F;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        cursor: pointer;
+        transition: background 0.16s ease;
+    }
+    .sp-mobile-menu-btn:hover {
+        background: #FFF1E6;
+    }
+    .sp-mobile-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 12px;
+        width: 225px;
+        background: #FFFDF9;
+        border: 1px solid #EFE4D8;
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(30, 36, 43, 0.14);
+        padding: 8px;
+        z-index: 95;
+    }
+    .sp-mobile-dropdown.is-open {
+        display: block;
+    }
+    .sp-mobile-dropdown__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 11px;
+        border-radius: 11px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        text-decoration: none !important;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sp-mobile-dropdown__item i {
+        font-size: 18px;
+        color: #E86A17;
+    }
+    .sp-mobile-dropdown__item:hover,
+    .sp-mobile-dropdown__item.is-active {
+        background: #FFF1E6;
+        color: #D9530F;
+    }
+    .sp-mobile-dropdown__item.is-logout {
+        color: #DC2626;
+    }
+    .sp-mobile-dropdown__item.is-logout i {
+        color: #DC2626;
+    }
+    .sp-mobile-dropdown__item.is-logout:hover {
+        background: #FEF2F2;
+    }
+    .sp-mobile-dropdown__lang {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 11px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .sp-mobile-dropdown__lang span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .sp-mobile-dropdown__lang i {
+        font-size: 17px;
+        color: #E86A17;
+    }
+    .sp-mobile-dropdown__divider {
+        height: 1px;
+        background: #F3E9DE;
+        margin: 6px 4px;
+    }
     .sp-bottom-nav {
         position: fixed;
         left: 0;
@@ -563,28 +651,23 @@ footer p {
         z-index: 80;
         display: flex;
         align-items: stretch;
-        gap: 4px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        gap: 2px;
+        overflow: hidden;
         background: rgba(255, 253, 249, 0.97);
         backdrop-filter: blur(12px);
         border-top: 1px solid #EFE4D8;
         box-shadow: 0 -6px 20px rgba(30, 36, 43, 0.08);
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    }
-    .sp-bottom-nav::-webkit-scrollbar {
-        display: none;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
     }
     .sp-bottom-nav__item {
-        flex: 1 0 auto;
-        min-width: 62px;
+        flex: 1 1 0;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 2px;
-        padding: 5px 6px;
+        padding: 5px 4px;
         font-family: 'Poppins', sans-serif;
         font-size: 10px;
         font-weight: 600;
