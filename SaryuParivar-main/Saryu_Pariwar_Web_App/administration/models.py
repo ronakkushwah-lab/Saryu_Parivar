@@ -84,12 +84,17 @@ class CustomUser(AbstractUser):
     can_manage_newspaper = models.BooleanField(default=False, verbose_name='Manage Newspaper & Articles')
     can_manage_content = models.BooleanField(default=False, verbose_name='Manage Events, Gallery & Banners')
     can_manage_jobs = models.BooleanField(default=False, verbose_name='Manage Jobs')
+    can_view_directory_pii = models.BooleanField(default=False, verbose_name='View Directory Contact & Address (PII)')
 
     objects = CustomUserManager()
 
     def ensure_invite_token(self):
         if not self.invite_token:
             self.invite_token = uuid.uuid4()
+
+    @property
+    def can_see_directory_pii(self):
+        return bool(self.is_superuser or self.is_staff or self.can_view_directory_pii)
 
     @property
     def has_manage_access(self):

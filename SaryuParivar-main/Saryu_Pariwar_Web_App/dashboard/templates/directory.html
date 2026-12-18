@@ -335,7 +335,7 @@
             <!-- Search Input -->
             <div class="relative">
               <i class="bx bx-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-gray-400"></i>
-              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="Search by name, father's name, native village, district, tehsil, or phone..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-sm focus:outline-none focus:border-orange-500 transition">
+              <input type="text" name="q" id="search-input" value="{{ search_query }}" placeholder="{% if can_view_pii %}Search by name, father's name, native village, district, tehsil, or phone...{% else %}Search by name, father's name, native village, district, or tehsil...{% endif %}" class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-sm focus:outline-none focus:border-orange-500 transition">
             </div>
 
             <!-- Dropdown Filters Row -->
@@ -438,6 +438,7 @@
                   </div>
                 </div>
 
+                {% if can_view_pii %}
                 <!-- Addresses Details -->
                 <div class="space-y-1.5 text-xs text-gray-600 mb-4 ps-0.5">
                   {% if member.current_address %}
@@ -454,19 +455,26 @@
                     </div>
                   {% endif %}
                 </div>
+                {% endif %}
               </div>
 
               <!-- Action & Contact Buttons -->
               <div class="pt-3 border-t border-[#F3E9DE] flex flex-wrap gap-2 items-center">
-                {% if member.phone_number %}
-                  <a href="tel:{{ member.phone_number }}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm no-underline">
-                    <i class="bx bxs-phone-call text-sm"></i> Call ({{ member.phone_number }})
-                  </a>
-                  <a href="https://wa.me/91{{ member.phone_number }}" target="_blank" class="py-2 px-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1 no-underline">
-                    <i class="bx bxl-whatsapp text-base text-emerald-600"></i> WhatsApp
-                  </a>
+                {% if can_view_pii %}
+                  {% if member.phone_number %}
+                    <a href="tel:{{ member.phone_number }}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 shadow-sm no-underline">
+                      <i class="bx bxs-phone-call text-sm"></i> Call ({{ member.phone_number }})
+                    </a>
+                    <a href="https://wa.me/91{{ member.phone_number }}" target="_blank" class="py-2 px-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1 no-underline">
+                      <i class="bx bxl-whatsapp text-base text-emerald-600"></i> WhatsApp
+                    </a>
+                  {% else %}
+                    <span class="text-xs text-gray-400 italic">Phone number not available</span>
+                  {% endif %}
                 {% else %}
-                  <span class="text-xs text-gray-400 italic">Phone number not available</span>
+                  <span class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 bg-[#FFF8F2] border border-[#EFE4D8] rounded-xl px-3 py-1.5">
+                    <i class="bx bx-lock-alt text-orange-500"></i> Contact &amp; Address Protected
+                  </span>
                 {% endif %}
               </div>
             </div>

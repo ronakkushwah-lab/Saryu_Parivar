@@ -170,6 +170,7 @@ class UserAdmin(ClientAdminMixin, admin.ModelAdmin):
         'can_manage_newspaper',
         'can_manage_content',
         'can_manage_jobs',
+        'can_view_directory_pii',
         'invite_token',
     )
 

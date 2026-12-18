@@ -290,3 +290,31 @@ class DashboardWebTests(TestCase):
         })
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'already registered')
+
+    def test_directory_pii_hidden_for_regular_user_and_visible_with_permission(self):
+        self.other_user.current_address = '123 Secret Lane, Indore'
+        self.other_user.save(update_fields=['current_address'])
+
+        # Normal user cannot see PII in HTML or JSON
+        self.client.force_login(self.user)
+        resp = self.client.get('/dashboard/directory/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Contact &amp; Address Protected')
+        self.assertNotContains(resp, '123 Secret Lane, Indore')
+        self.assertNotContains(resp, self.other_user.phone_number)
+
+        json_resp = self.client.get('/dashboard/directory/?format=json')
+        self.assertEqual(json_resp.status_code, 200)
+        payload = json_resp.json()
+        self.assertFalse(payload['can_view_pii'])
+        for m in payload['members']:
+            self.assertEqual(m['phone_number'], '')
+            self.assertEqual(m['current_address'], '')
+
+        # Grant can_view_directory_pii -> PII becomes visible
+        self.user.can_view_directory_pii = True
+        self.user.save(update_fields=['can_view_directory_pii'])
+        resp = self.client.get('/dashboard/directory/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '123 Secret Lane, Indore')
+        self.assertContains(resp, self.other_user.phone_number)

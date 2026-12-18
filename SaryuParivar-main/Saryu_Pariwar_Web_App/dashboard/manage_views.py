@@ -129,6 +129,7 @@ def manage_users(request):
                 member.can_manage_newspaper = request.POST.get('can_manage_newspaper') == 'on'
                 member.can_manage_content = request.POST.get('can_manage_content') == 'on'
                 member.can_manage_jobs = request.POST.get('can_manage_jobs') == 'on'
+                member.can_view_directory_pii = request.POST.get('can_view_directory_pii') == 'on'
             member.save()
             messages.success(request, f'Updated {member.show_username()}.')
             return redirect('manage_users')

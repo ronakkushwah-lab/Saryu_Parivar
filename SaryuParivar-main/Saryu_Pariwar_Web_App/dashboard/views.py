@@ -332,18 +332,21 @@ def directory_view(request):
     tehsil = request.GET.get('tehsil', '').strip()
     page = request.GET.get('page', 1)
 
+    can_view_pii = request.user.can_see_directory_pii
     members = CustomUser.objects.filter(is_superuser=False)
 
     if q:
-        members = members.filter(
+        search_q = (
             Q(first_name__icontains=q) |
             Q(last_name__icontains=q) |
             Q(father_name__icontains=q) |
-            Q(phone_number__icontains=q) |
             Q(native_village__icontains=q) |
             Q(district__icontains=q) |
             Q(tehsil__icontains=q)
         )
+        if can_view_pii:
+            search_q |= Q(phone_number__icontains=q)
+        members = members.filter(search_q)
     if district:
         members = members.filter(district__iexact=district)
     if native_village:
@@ -362,6 +365,7 @@ def directory_view(request):
             members_page = paginator.page(1)
 
         data = {
+            'can_view_pii': can_view_pii,
             'members': [
                 {
                     'id': m.id,
@@ -370,10 +374,10 @@ def directory_view(request):
                     'native_village': m.native_village or '',
                     'district': m.district or '',
                     'tehsil': m.tehsil or '',
-                    'phone_number': m.phone_number or '',
-                    'business_phone': m.business_phone_number or '',
-                    'current_address': m.current_address or '',
-                    'business_address': m.business_address or '',
+                    'phone_number': (m.phone_number or '') if can_view_pii else '',
+                    'business_phone': (m.business_phone_number or '') if can_view_pii else '',
+                    'current_address': (m.current_address or '') if can_view_pii else '',
+                    'business_address': (m.business_address or '') if can_view_pii else '',
                     'profile_pic': m.profile_pic.url if (hasattr(m, 'profile_pic') and m.profile_pic) else ''
                 }
                 for m in members_page.object_list
@@ -413,6 +417,7 @@ def directory_view(request):
         'username': request.user.show_username(),
         'user_avatar': user_avatar,
         'active_tab': 'directory',
+        'can_view_pii': can_view_pii,
         'members': members_page,
         'total_count': paginator.count,
         'districts': districts,
