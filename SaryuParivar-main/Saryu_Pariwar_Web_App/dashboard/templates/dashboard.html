@@ -311,16 +311,22 @@
             <div class="sm:col-span-3">
               <input type="text" name="phone_number" required minlength="10" maxlength="10" pattern="\d{10}" placeholder="10-digit Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
             </div>
-            <div class="sm:col-span-3 flex items-center gap-2">
-              <div id="dash-onboard-preview" class="w-10 h-10 rounded-full overflow-hidden bg-orange-50 border border-[#EFE4D8] flex items-center justify-center shrink-0 text-orange-400">
-                <i class="bx bxs-user text-lg"></i>
+            <div class="sm:col-span-3 relative flex items-center gap-2.5">
+              <button type="button" onclick="toggleDashPhotoMenu(event)" class="flex items-center gap-2 w-full px-3 py-2 rounded-xl bg-white hover:bg-orange-50 border border-[#EFE4D8] text-xs font-semibold text-gray-700 transition">
+                <span id="dash-onboard-preview" class="w-7 h-7 rounded-full overflow-hidden bg-orange-50 border border-[#EFE4D8] flex items-center justify-center shrink-0 text-orange-500">
+                  <i class="bx bxs-camera text-sm"></i>
+                </span>
+                <span id="dash-onboard-label" class="truncate">Add Photo</span>
+                <i class="bx bx-chevron-down text-gray-400 ms-auto"></i>
+              </button>
+              <div id="dash-photo-menu" class="hidden absolute left-0 top-full mt-1.5 w-48 bg-[#FFFDF9] border border-[#EFE4D8] rounded-xl shadow-lg p-1.5 z-30">
+                <button type="button" onclick="triggerDashOnboardPhoto('camera')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-orange-50 hover:text-orange-700 border-0 bg-transparent text-left">
+                  <i class="bx bxs-camera text-base text-orange-600"></i> Take Photo
+                </button>
+                <button type="button" onclick="triggerDashOnboardPhoto('gallery')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-orange-50 hover:text-orange-700 border-0 bg-transparent text-left">
+                  <i class="bx bxs-image-add text-base text-orange-600"></i> Upload Photo
+                </button>
               </div>
-              <button type="button" onclick="triggerDashOnboardPhoto('camera')" class="px-2.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-[#EFE4D8] text-xs font-bold inline-flex items-center gap-1" title="Take Photo">
-                <i class="bx bxs-camera text-sm"></i> Camera
-              </button>
-              <button type="button" onclick="triggerDashOnboardPhoto('gallery')" class="px-2.5 py-2 rounded-xl bg-white hover:bg-orange-50 text-gray-700 border border-[#EFE4D8] text-xs font-bold inline-flex items-center gap-1" title="Choose from Gallery">
-                <i class="bx bxs-image-add text-sm text-orange-600"></i> Gallery
-              </button>
               <input type="file" name="profile_pic" id="dash-onboard-pic" accept="image/*" class="hidden" onchange="previewDashOnboardPhoto(this)">
             </div>
             <div class="sm:col-span-2">
@@ -330,7 +336,16 @@
             </div>
           </form>
           <script>
+            function toggleDashPhotoMenu(e) {
+              e.stopPropagation();
+              document.getElementById('dash-photo-menu').classList.toggle('hidden');
+            }
+            document.addEventListener('click', function (e) {
+              var menu = document.getElementById('dash-photo-menu');
+              if (menu && !menu.contains(e.target)) menu.classList.add('hidden');
+            });
             function triggerDashOnboardPhoto(mode) {
+              document.getElementById('dash-photo-menu').classList.add('hidden');
               var el = document.getElementById('dash-onboard-pic');
               if (mode === 'camera') el.setAttribute('capture', 'user');
               else el.removeAttribute('capture');
@@ -342,6 +357,7 @@
               var reader = new FileReader();
               reader.onload = function (e) {
                 document.getElementById('dash-onboard-preview').innerHTML = '<img src="' + e.target.result + '" class="w-full h-full object-cover" alt="Preview">';
+                document.getElementById('dash-onboard-label').textContent = 'Change Photo';
               };
               reader.readAsDataURL(file);
             }
