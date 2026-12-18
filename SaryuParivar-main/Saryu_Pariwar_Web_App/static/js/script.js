@@ -212,7 +212,8 @@ $(function () {
             { href: "/dashboard/newspaper/", icon: "bxs-news", label: "Newspaper", active: path.indexOf("/dashboard/newspaper") === 0 },
             { href: "/dashboard/directory/", icon: "bxs-contact", label: "Directory", active: path.indexOf("/dashboard/directory") === 0 },
             { href: "/dashboard/jobs/", icon: "bxs-briefcase", label: "Jobs", active: path.indexOf("/dashboard/jobs") === 0 },
-            { href: "/dashboard/onboarding/", icon: "bxs-user-plus", label: "Invite", active: path.indexOf("/dashboard/onboarding") === 0 }
+            { href: "/dashboard/onboarding/", icon: "bxs-user-plus", label: "Invite", active: path.indexOf("/dashboard/onboarding") === 0 },
+            { href: "/account/", icon: "bxs-user-circle", label: "Profile", active: path.indexOf("/account") === 0 }
         ];
         if (hasManage) {
             items.push({ href: "/dashboard/manage/", icon: "bxs-dashboard", label: "Manage", active: path.indexOf("/dashboard/manage") === 0 });

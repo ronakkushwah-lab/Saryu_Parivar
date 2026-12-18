@@ -90,19 +90,16 @@
     </header>
 {% endcomment %}
 
-    {# Mobile sidebar opener (top neo bar is disabled) #}
-    <button type="button" class="btn btn-sm text-2xl text-orange-600 floating-menu-btn" id="mobile-toggle">
-      <i class="bx bx-menu"></i>
-    </button>
-
-
     <div class="page_wrapper" style="margin-left:0;width:100%">
       <div class="page-content p-4 md:p-6 max-w-4xl mx-auto">
-        <div class="mb-4 flex items-start justify-between gap-3">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
+            <a href="{% url 'dashboard_home' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 border border-[#EFE4D8] rounded-full px-3 py-1 mb-2 no-underline hover:bg-orange-100">
+              <i class="bx bx-arrow-back"></i> Back to Home
+            </a>
             <h1 class="text-2xl font-bold montserrat mb-1" style="color:#1E293B">Edit Account Profile</h1>
             <p class="mb-0 poppins" style="color:#64748B;font-size:0.9rem">
-              Update your member details and photo. This is your owner profile for Directory — separate from matrimonial biodata.
+              Update your member details and profile photo.
             </p>
           </div>
           {% include 'includes/lang_toggle.html' %}
@@ -137,8 +134,16 @@
               </div>
               <div class="flex-1 min-w-[200px]">
                 <label class="account-label" for="upload-pic">Profile photo</label>
-                <input type="file" name="profile_pic" id="upload-pic" accept="image/*" class="account-field">
-                <p class="mb-0 mt-1 text-xs" style="color:#64748B">Upload a new photo to replace the current one. Leave empty to keep the existing photo.</p>
+                <div class="flex flex-wrap gap-2 mb-2">
+                  <button type="button" onclick="triggerEditPhoto('camera')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold border-0 shadow-sm hover:bg-orange-700 transition">
+                    <i class="bx bxs-camera text-sm"></i> Take Photo
+                  </button>
+                  <button type="button" onclick="triggerEditPhoto('gallery')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-orange-700 text-xs font-bold border border-[#EFE4D8] hover:bg-orange-50 transition">
+                    <i class="bx bxs-image-add text-sm"></i> Choose from Gallery
+                  </button>
+                </div>
+                <input type="file" name="profile_pic" id="upload-pic" accept="image/*" class="hidden" onchange="previewEditPhoto(this)">
+                <p id="photo-status" class="mb-0 mt-1 text-xs" style="color:#64748B">Take a new photo or choose from gallery. Leave unchanged to keep your current photo.</p>
               </div>
             </div>
 
@@ -208,5 +213,28 @@
     </div>
   </section>
   <script src="{% static 'js/i18n.js' %}?v=2"></script>
+  <script>
+    function triggerEditPhoto(mode) {
+      var input = document.getElementById('upload-pic');
+      if (mode === 'camera') {
+        input.setAttribute('capture', 'user');
+      } else {
+        input.removeAttribute('capture');
+      }
+      input.click();
+    }
+    function previewEditPhoto(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var box = document.getElementById('avatar-preview');
+        box.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+        var status = document.getElementById('photo-status');
+        if (status) status.textContent = 'Selected: ' + file.name + ' (click Save Account Profile to update)';
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
 </body>
 </html>
