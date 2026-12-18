@@ -250,11 +250,11 @@ $(function () {
 
     if (!document.querySelector(".sp-bottom-nav")) {
         var items = [
-            { href: "/dashboard/", icon: "bxs-home-circle", label: "Home", active: path === "/dashboard/" || path === "/dashboard/home/" },
+            { href: "/dashboard/jobs/", icon: "bxs-briefcase", label: "Jobs", active: path.indexOf("/dashboard/jobs") === 0 },
             { href: "/dashboard/matrimonial/", icon: "bxs-heart", label: "Matrimonial", active: path.indexOf("/dashboard/matrimonial") === 0 || path.indexOf("/dashboard/my_profile") === 0 },
-            { href: "/dashboard/newspaper/", icon: "bxs-news", label: "Newspaper", active: path.indexOf("/dashboard/newspaper") === 0 },
+            { href: "/dashboard/", icon: "bxs-home-circle", label: "Home", active: path === "/dashboard/" || path === "/dashboard/home/" },
             { href: "/dashboard/directory/", icon: "bxs-contact", label: "Directory", active: path.indexOf("/dashboard/directory") === 0 },
-            { href: "/dashboard/jobs/", icon: "bxs-briefcase", label: "Jobs", active: path.indexOf("/dashboard/jobs") === 0 }
+            { href: "/dashboard/newspaper/", icon: "bxs-news", label: "Newspaper", active: path.indexOf("/dashboard/newspaper") === 0 }
         ];
 
         var nav = document.createElement("nav");
