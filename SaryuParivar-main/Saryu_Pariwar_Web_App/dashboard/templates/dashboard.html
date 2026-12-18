@@ -286,141 +286,41 @@
           </a>
         </div>
 
-        <!-- Core Community Services (All 5 Sections) -->
-        <div class="mb-8">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-lg md:text-xl font-bold text-gray-900 montserrat mb-0.5">Community Services</h2>
-              <p class="text-xs md:text-sm text-gray-500 mb-0">Quick access to every section of Saryu Parivar</p>
+        <!-- Quick Member Onboarding / Referrals -->
+        <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+                <i class="bx bxs-user-plus"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-gray-900 mb-0 montserrat">Quick Member Onboarding</h2>
+                <p class="text-xs text-gray-500 mb-0">Invite a friend or relative to join Saryu Parivar</p>
+              </div>
             </div>
+            <a href="{% url 'onboarding' %}" class="text-xs font-bold text-orange-600 hover:text-orange-700 no-underline shrink-0">
+              My Referrals &rarr;
+            </a>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- 1. Matrimonial -->
-            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="bx bxs-heart"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">Matrimonial</span>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 mb-1.5 montserrat">Matrimonial Profiles</h3>
-                <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-4">
-                  Browse verified biodata, filter by Gotra, city, or education, and manage your own profile.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-[#F3E9DE] flex gap-2">
-                <a href="{% url 'all_profiles' %}" class="flex-1 text-center py-2 px-3 rounded-xl bg-orange-600 text-white font-semibold text-xs hover:bg-orange-700 transition no-underline">
-                  <i class="bx bx-search-alt me-1"></i> All Profiles
-                </a>
-                <a href="{% url 'profile' %}" class="py-2 px-3 rounded-xl bg-orange-50 text-orange-700 font-semibold text-xs hover:bg-orange-100 transition no-underline">
-                  <i class="bx bx-edit me-1"></i> My Profile
-                </a>
-              </div>
+          <form method="post" action="{% url 'onboarding' %}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            {% csrf_token %}
+            <div class="sm:col-span-5">
+              <input type="text" name="name" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
             </div>
-
-            <!-- 2. Newspaper -->
-            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="bx bxs-news"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">E-Magazine</span>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 mb-1.5 montserrat">Community Newspaper</h3>
-                <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-4">
-                  Read monthly and special issues of Saryuparin Brahmin Sandesh online or download PDFs.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-[#F3E9DE]">
-                <a href="{% url 'newspaper' %}" class="w-full block text-center py-2 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 transition no-underline">
-                  <i class="bx bx-book-open me-1"></i> Read Newspaper &rarr;
-                </a>
-              </div>
+            <div class="sm:col-span-4">
+              <input type="text" name="phone_number" required minlength="10" maxlength="10" pattern="\d{10}" placeholder="10-digit Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
             </div>
-
-            <!-- 3. Directory -->
-            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="bx bxs-contact"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Directory</span>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 mb-1.5 montserrat">Family Directory</h3>
-                <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-4">
-                  Search community members by name, native village, district, tehsil, or city.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-[#F3E9DE]">
-                <a href="{% url 'directory' %}" class="w-full block text-center py-2 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition no-underline">
-                  <i class="bx bx-group me-1"></i> Open Directory &rarr;
-                </a>
-              </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs md:text-sm shadow-sm transition border-0">
+                <i class="bx bx-send me-1"></i> Create Invite
+              </button>
             </div>
+          </form>
 
-            <!-- 4. Jobs -->
-            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center text-2xl shadow-sm">
-                    <i class="bx bxs-briefcase"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full">Careers</span>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 mb-1.5 montserrat">Jobs & Opportunities</h3>
-                <p class="text-gray-600 text-xs md:text-sm leading-relaxed mb-4">
-                  Explore job openings shared by community members or post a vacancy for others.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-[#F3E9DE]">
-                <a href="{% url 'jobs' %}" class="w-full block text-center py-2 px-3 rounded-xl bg-orange-600 text-white font-semibold text-xs hover:bg-orange-700 transition no-underline">
-                  <i class="bx bx-briefcase-alt-2 me-1"></i> Explore Jobs &rarr;
-                </a>
-              </div>
-            </div>
-
-            <!-- 5. Quick Onboarding / Referrals -->
-            <div class="card-hover bg-[#FFFDF9] rounded-2xl p-5 border border-[#EFE4D8] shadow-sm flex flex-col justify-between md:col-span-2 lg:col-span-2">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-2xl shadow-sm">
-                      <i class="bx bxs-user-plus"></i>
-                    </div>
-                    <div>
-                      <h3 class="text-base font-bold text-gray-900 mb-0 montserrat">Quick Member Onboarding</h3>
-                      <p class="text-xs text-gray-500 mb-0">Invite a friend or relative to join Saryu Parivar</p>
-                    </div>
-                  </div>
-                  <a href="{% url 'onboarding' %}" class="text-xs font-bold text-orange-600 hover:text-orange-700 no-underline shrink-0">
-                    My Referrals &rarr;
-                  </a>
-                </div>
-
-                <form method="post" action="{% url 'onboarding' %}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mt-3">
-                  {% csrf_token %}
-                  <div class="sm:col-span-5">
-                    <input type="text" name="name" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
-                  </div>
-                  <div class="sm:col-span-4">
-                    <input type="text" name="phone_number" required minlength="10" maxlength="10" pattern="\d{10}" placeholder="10-digit Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE4D8] text-xs md:text-sm focus:outline-none focus:border-orange-500">
-                  </div>
-                  <div class="sm:col-span-3">
-                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs md:text-sm shadow-sm transition border-0">
-                      <i class="bx bx-send me-1"></i> Create Invite
-                    </button>
-                  </div>
-                </form>
-              </div>
-              <div class="pt-3 mt-3 border-t border-[#F3E9DE] flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
-                <span>Generates an instant WhatsApp invite &amp; login link</span>
-                <a href="{% url 'onboarding' %}" class="font-semibold text-amber-700 hover:underline no-underline">View all referred members &rarr;</a>
-              </div>
-            </div>
+          <div class="pt-3 mt-3 border-t border-[#F3E9DE] flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+            <span>Generates an instant WhatsApp invite &amp; login link</span>
+            <a href="{% url 'onboarding' %}" class="font-semibold text-amber-700 hover:underline no-underline">View all referred members &rarr;</a>
           </div>
         </div>
 
